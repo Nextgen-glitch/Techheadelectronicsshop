@@ -1,0 +1,438 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --color-brand-bg: #F5F5F2;
+  --color-brand-secondary: #FAFAF8;
+  --color-brand-card: #FFFFFF;
+  --color-brand-soft: #EEEEEB;
+  --color-brand-primary-text: #111111;
+  --color-brand-secondary-text: #5F6368;
+  --color-brand-muted: #8A8A8A;
+  --color-brand-accent: #1687C7; /* TechHead Blue */
+  --color-brand-hover: #0B5F91;  /* Deep Blue */
+  --color-brand-luxury: #000000;
+  --color-brand-electric: #1687C7;
+  --color-brand-success: #3DDC84;
+  --color-brand-warning: #FFB020;
+  --color-brand-error: #FF5C5C;
+
+  --font-sans: "Inter", "Geist", "Satoshi", "Helvetica Neue", "Arial", sans-serif;
+  --font-display: "Inter", "Geist", "Satoshi", "Helvetica Neue", "Arial", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+  
+  --radius-brand-sm: 8px;
+  --radius-brand-md: 16px;
+  --radius-brand-lg: 24px;
+  --radius-brand-xl: 36px;
+}
+
+/* Custom premium ambient styles */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #FAFAF8;
+}
+::-webkit-scrollbar-thumb {
+  background: #D5D5D2;
+  border-radius: 10px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #1687C7;
+}
+
+body {
+  background-color: #F5F5F2;
+  color: #111111;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* Premium Navigation & Text rules */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  letter-spacing: -0.025em; /* tight tracking for headlines */
+  color: #111111;
+}
+
+.body-text {
+  font-family: var(--font-sans);
+  color: #5F6368;
+  line-height: 1.6;
+}
+
+.nav-link {
+  font-weight: 500; /* medium weight for navigation text */
+  letter-spacing: 0.01em;
+  transition: colors 200ms ease;
+}
+
+.product-name {
+  font-weight: 600; /* semibold for product names */
+}
+
+.price-text {
+  font-weight: 700;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums; /* tabular bold prices */
+}
+
+/* Custom premium layouts & Glass */
+.glass {
+  background: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.glass-panel {
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+}
+
+.glass-panel-dark {
+  background: rgba(17, 17, 17, 0.85);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.pill-btn {
+  border-radius: 999px;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 500;
+}
+.pill-btn:hover {
+  transform: translateY(-2px);
+}
+.pill-btn:active {
+  transform: scale(0.97);
+}
+
+/* Bento Card Hover/Active System */
+.bento-card {
+  background: #FFFFFF;
+  border-radius: 32px;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  padding: 24px;
+  position: relative;
+  overflow: hidden;
+  transition: all 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (min-width: 768px) {
+  .bento-card:hover {
+    transform: translateY(-8px) scale(1.015);
+    box-shadow: 0 16px 36px -12px rgba(22, 135, 199, 0.15), 0 8px 18px -8px rgba(0, 0, 0, 0.04);
+    border-color: rgba(22, 135, 199, 0.35);
+  }
+  
+  .bento-card:hover img {
+    transform: scale(1.04);
+  }
+}
+
+@media (max-width: 767px) {
+  .bento-card:active {
+    transform: scale(0.98);
+  }
+}
+
+.bento-card img {
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Dot patterns */
+.dot-pattern {
+  background-image: radial-gradient(#1687C7 1.2px, transparent 0);
+  background-size: 16px 16px;
+  opacity: 0.04;
+}
+
+.dot-pattern-white {
+  background-image: radial-gradient(rgba(22, 135, 199, 0.4) 1.2px, transparent 0);
+  background-size: 16px 16px;
+  opacity: 0.12;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.shadow-premium {
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.015), 0 20px 50px rgba(0, 0, 0, 0.03);
+}
+
+.shadow-heavy {
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.12), 0 2px 10px rgba(0, 0, 0, 0.06);
+}
+
+/* Snapping carousels on mobile */
+.scroll-snap-x {
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+}
+
+.scroll-snap-align-start {
+  scroll-snap-align: start;
+}
+
+/* Horizontal hide scrollbars but keep swipeability on mobile touch devices */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;  /* Firefox */
+}
+
+/* KEYFRAMES & TRANSITIONS */
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+.hero-float {
+  animation: float 5.5s ease-in-out infinite;
+}
+
+@keyframes blurClear {
+  from {
+    opacity: 0;
+    filter: blur(8px);
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0);
+  }
+}
+.animate-blur-clear {
+  animation: blurClear 700ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.hero-fade-up {
+  animation: fadeUp 600ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes fadeUpDelayed {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.hero-fade-up-delay {
+  animation: fadeUpDelayed 600ms cubic-bezier(0.22, 1, 0.36, 1) 320ms forwards;
+  opacity: 0;
+}
+
+@keyframes slideInBadge {
+  from {
+    opacity: 0;
+    transform: translateX(-15px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+.hero-badge-slide {
+  animation: slideInBadge 500ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Page transitions */
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.animate-page-enter {
+  animation: pageEnter 300ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Slide Drawer Overlays */
+@keyframes slideInRight {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+@keyframes slideUpBottom {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+@keyframes slideInLeft {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(0); }
+}
+@keyframes slideDownSearch {
+  from { opacity: 0; transform: translateY(-20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.animate-slide-in-right {
+  animation: slideInRight 320ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.animate-slide-up-bottom {
+  animation: slideUpBottom 320ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.animate-slide-in-left {
+  animation: slideInLeft 320ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.animate-slide-down-search {
+  animation: slideDownSearch 240ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.animate-fade-in-overlay {
+  animation: fadeIn 320ms ease forwards;
+}
+
+/* Scroll Reveal Classes */
+.reveal-on-scroll {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 600ms cubic-bezier(0.22, 1, 0.36, 1), transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+.reveal-on-scroll.is-revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.stagger-container > * {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 600ms cubic-bezier(0.22, 1, 0.36, 1), transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.stagger-container.is-revealed > * {
+  opacity: 1;
+  transform: translateY(0);
+}
+.stagger-container.is-revealed > *:nth-child(1) { transition-delay: 0ms; }
+.stagger-container.is-revealed > *:nth-child(2) { transition-delay: 80ms; }
+.stagger-container.is-revealed > *:nth-child(3) { transition-delay: 160ms; }
+.stagger-container.is-revealed > *:nth-child(4) { transition-delay: 240ms; }
+.stagger-container.is-revealed > *:nth-child(5) { transition-delay: 320ms; }
+.stagger-container.is-revealed > *:nth-child(6) { transition-delay: 400ms; }
+.stagger-container.is-revealed > *:nth-child(7) { transition-delay: 480ms; }
+.stagger-container.is-revealed > *:nth-child(8) { transition-delay: 560ms; }
+
+/* Parallax scroll alignment */
+.parallax-subtle {
+  transform: translateY(calc(var(--scroll-y, 0px) * -0.06));
+  will-change: transform;
+}
+.parallax-bg {
+  transform: translateY(calc(var(--scroll-y, 0px) * -0.12));
+  will-change: transform;
+}
+
+/* Micro Interactions */
+.btn-micro {
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.btn-micro:hover {
+  transform: translateY(-2px);
+}
+.btn-micro:active {
+  transform: scale(0.97);
+}
+.btn-micro:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(22, 135, 199, 0.4);
+}
+
+.icon-micro {
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.icon-micro:hover {
+  transform: scale(1.08);
+}
+.icon-micro:active {
+  transform: scale(0.95);
+}
+
+.nav-link-underline {
+  position: relative;
+}
+.nav-link-underline::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: 0;
+  width: 100%;
+  height: 2.5px;
+  background-color: #1687C7;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 250ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.nav-link-underline:hover::after,
+.nav-link-underline.active::after {
+  transform: scaleX(1);
+}
+
+/* Bouncing Cart Animation */
+@keyframes cartBounce {
+  0%, 100% { transform: scale(1); }
+  30% { transform: scale(1.25) rotate(-6deg); }
+  50% { transform: scale(0.9) rotate(3deg); }
+  75% { transform: scale(1.1) rotate(-1deg); }
+}
+.animate-cart-bounce {
+  animation: cartBounce 650ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Reduced Motion overrides */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-delay: 0s !important;
+    animation-duration: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0s !important;
+    scroll-behavior: auto !important;
+    transform: none !important;
+    filter: none !important;
+  }
+}
+
+@media (max-width: 767px) {
+  .parallax-subtle, .parallax-bg {
+    transform: none !important;
+  }
+}

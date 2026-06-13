@@ -1,0 +1,6 @@
+{
+  "name": "TechHead Electronics",
+  "description": "A premium high-end electronics store and custom repair service, featuring an elegant warm-light aesthetic inspired by Apple, Nothing, and Sonos.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

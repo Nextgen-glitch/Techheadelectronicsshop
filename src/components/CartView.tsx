@@ -43,13 +43,13 @@ export default function CartView({
     const code = promoCode.trim().toUpperCase();
     if (code === 'TECHHEAD10' || code === 'CREATOR10') {
       setAppliedDiscount(10); // 10% coupon
-      setPromoMessage('Promo code applied successfully: 10% discount subtracted.');
+      setPromoMessage('Promo code applied! 10% discount subtracted.');
     } else if (code === 'LABS25' || code === 'UPGRADE25') {
       setAppliedDiscount(25); // 25% coupon
-      setPromoMessage('Special Laboratory Developer Promo applied: 25% discount subtracted.');
+      setPromoMessage('Promo code applied! 25% discount subtracted.');
     } else {
       setAppliedDiscount(0);
-      setPromoMessage('Invalid checkout coupon code entered.');
+      setPromoMessage('Invalid promo code.');
     }
   };
 
@@ -89,10 +89,10 @@ export default function CartView({
       {/* Page Title */}
       <div>
         <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-brand-primary-text font-display">
-          Your Curated Bag ({cartItems.length} items)
+          Your Cart ({cartItems.length} items)
         </h1>
         <p className="text-sm text-brand-secondary-text mt-1">
-          Review your configured hardware before entering our secure distraction-free checkout corridor.
+          Review your items before you check out.
         </p>
       </div>
 
@@ -106,16 +106,16 @@ export default function CartView({
             <ShoppingBag className="w-7 h-7 text-brand-primary-text" />
           </div>
           <div className="space-y-1">
-            <h2 className="text-lg font-bold text-brand-primary-text font-display">Shopping bag is completely empty</h2>
+            <h2 className="text-lg font-bold text-brand-primary-text font-display">Your cart is empty</h2>
             <p className="text-xs text-brand-secondary-text max-w-sm mx-auto leading-relaxed">
-              You haven't reserved any digital laboratories or precision devices yet. Check out our high-performance laptops, headphones, or charger blocks page.
+              You haven't added any items to your cart yet.
             </p>
           </div>
           <button
             onClick={() => onNavigate('catalog')}
             className="px-8 py-4 bg-brand-luxury text-white text-xs font-bold rounded-full hover:bg-black/95 active:scale-95 transition-all inline-flex items-center gap-2 cursor-pointer shadow-md"
           >
-            Explore Active Inventory
+            Shop Products
             <ArrowRight className="w-4 h-4 text-white" />
           </button>
         </div>
@@ -206,7 +206,7 @@ export default function CartView({
                         <button
                           onClick={() => handleSaveForLater(item, idx)}
                           className="w-8.5 h-8.5 rounded-full border border-black/5 bg-white text-brand-muted hover:text-black/80 flex items-center justify-center active:scale-90"
-                          title="Save this device for later list"
+                          title="Save for later"
                         >
                           <Heart className="w-4 h-4" />
                         </button>
@@ -214,7 +214,7 @@ export default function CartView({
                         <button
                           onClick={() => onRemoveItem(idx)}
                           className="w-8.5 h-8.5 rounded-full border border-black/5 bg-white text-brand-muted hover:text-brand-error flex items-center justify-center active:scale-90"
-                          title="Remove item entirely"
+                          title="Remove item"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -237,7 +237,7 @@ export default function CartView({
                 
                 <h3 className="text-sm font-bold uppercase tracking-wider text-brand-primary-text flex items-center gap-1.5 leading-none relative z-10">
                   <Sparkles className="w-4.5 h-4.5 text-brand-accent animate-pulse" />
-                  Recommended Lab Accessories to complete your setup
+                  Add accessories
                 </h3>
                 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -251,7 +251,7 @@ export default function CartView({
                       <button
                         onClick={() => onAddToCart(prod, 1, prod.colors[0])}
                         className="p-1.5 bg-brand-luxury text-white text-xs rounded-full hover:bg-black/90 active:scale-90 shrink-0"
-                        title="Add to setup"
+                        title="Add to cart"
                       >
                         <Plus className="w-3.5 h-3.5" />
                       </button>
@@ -270,27 +270,27 @@ export default function CartView({
               <div className="absolute inset-0 dot-pattern pointer-events-none" />
               
               <h3 className="text-sm font-bold uppercase tracking-wider text-brand-primary-text border-b border-black/10 pb-3 leading-none relative z-10">
-                Hardware Order Summary
+                Order Summary
               </h3>
 
               {/* Subtotal mathematics lines */}
               <div className="space-y-3.5 text-xs text-brand-secondary-text font-medium font-sans">
                 <div className="flex justify-between">
-                  <span>Hardware Subtotal</span>
+                  <span>Subtotal</span>
                   <span className="font-mono text-brand-primary-text font-bold">${metrics.subtotal}</span>
                 </div>
 
                 {metrics.discountVal > 0 && (
                   <div className="flex justify-between text-brand-electric">
-                    <span>Applied Laboratory Coupon</span>
+                    <span>Promo Code</span>
                     <span className="font-mono font-bold">-${metrics.discountVal}</span>
                   </div>
                 )}
 
                 <div className="flex justify-between">
                   <span className="inline-flex items-center gap-1">
-                    Shipping & Dispatch Priority
-                    <HelpCircle className="w-3.5 h-3.5 text-brand-muted" title="Free priority carrier dispatch on subtotal bounds above $350." />
+                    Shipping
+                    <HelpCircle className="w-3.5 h-3.5 text-brand-muted" title="Free shopping on orders over $350." />
                   </span>
                   <span className="font-mono text-brand-primary-text font-bold">
                     {metrics.shipping === 0 ? 'FREE' : `$${metrics.shipping}`}
@@ -298,13 +298,13 @@ export default function CartView({
                 </div>
 
                 <div className="flex justify-between">
-                  <span>Estimated National Sales Tax (8%)</span>
+                  <span>Estimated Tax (8%)</span>
                   <span className="font-mono text-brand-primary-text font-bold">${metrics.tax}</span>
                 </div>
 
                 {/* Shipping priority picker */}
                 <div className="p-3 bg-white/60 rounded-xl space-y-1.5 border border-white/40">
-                  <div className="text-[10px] font-bold text-brand-muted uppercase tracking-wider">Priority Transit Speed</div>
+                  <div className="text-[10px] font-bold text-brand-muted uppercase tracking-wider">Shipping Method</div>
                   <div className="flex gap-2">
                     <button
                       onClick={() => setShippingMethod('standard')}
@@ -314,7 +314,7 @@ export default function CartView({
                           : 'bg-white/80 text-brand-primary-text border border-black/5 hover:bg-white'
                       }`}
                     >
-                      Ground Transit (3-5 days)
+                      Standard Ground (3-5 days)
                     </button>
                     <button
                       onClick={() => setShippingMethod('express')}
@@ -324,13 +324,13 @@ export default function CartView({
                           : 'bg-white/80 text-brand-primary-text border border-black/5 hover:bg-white'
                       }`}
                     >
-                      Express Courier (Overnight)
+                      Express Shipping (Overnight)
                     </button>
                   </div>
                 </div>
 
                 <div className="flex justify-between text-base font-extrabold text-brand-primary-text border-t border-black/10 pt-4 leading-none">
-                  <span>Final Total</span>
+                  <span>Total</span>
                   <span className="font-mono">${metrics.total}</span>
                 </div>
               </div>
@@ -341,13 +341,13 @@ export default function CartView({
                 onClick={() => onNavigate('checkout')}
                 className="w-full py-4 bg-brand-luxury text-white hover:bg-black/90 text-xs font-extrabold rounded-full active:scale-95 transition-all text-center flex items-center justify-center gap-2 shadow-heavy cursor-pointer"
               >
-                Proceed to Secure Checkout
+                Checkout
                 <ArrowRight className="w-4 h-4 text-white" />
               </button>
 
               <div className="flex items-center justify-center gap-1 text-[10px] font-bold text-brand-muted uppercase tracking-widest text-center">
                 <ShieldCheck className="w-4 h-4 text-brand-success" />
-                Zero-Knowledge SSL Encryption Active
+                Your checkout is secure
               </div>
             </div>
 
@@ -355,7 +355,7 @@ export default function CartView({
             <div className="bg-white border border-black/5 rounded-[24px] p-5 shadow-sm space-y-3">
               <h4 className="text-xs font-bold text-brand-primary-text uppercase tracking-wider flex items-center gap-1.5">
                 <Tag className="w-4 h-4 text-brand-muted" />
-                Have a Developer Coupon?
+                Have a Promo Code?
               </h4>
               
               <form onSubmit={handleApplyPromo} className="flex gap-2">
@@ -363,7 +363,7 @@ export default function CartView({
                   type="text" 
                   value={promoCode}
                   onChange={(e) => setPromoCode(e.target.value)}
-                  placeholder="e.g. TECHHEAD10 / LABS25" 
+                  placeholder="e.g., TECHHEAD10" 
                   className="flex-1 bg-neutral-50 border border-black/10 px-4 py-3 rounded-xl text-xs font-mono uppercase text-brand-primary-text placeholder-brand-muted focus:outline-none"
                 />
                 <button 
@@ -389,7 +389,7 @@ export default function CartView({
       {savedForLater.length > 0 && (
         <section className="pt-12 border-t border-black/5 text-left">
           <h3 className="text-xl font-bold text-brand-primary-text font-display mb-6">
-            Saved for Later Shelf ({savedForLater.length})
+            Saved for Later ({savedForLater.length})
           </h3>
           
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
@@ -405,12 +405,12 @@ export default function CartView({
                     onClick={() => handleReturnToCart(prod, idx)}
                     className="flex-1 py-1 px-2.5 rounded-full bg-brand-luxury text-white text-[10px] font-bold active:scale-95 transition-transform"
                   >
-                    Add back to bag
+                    Add back to cart
                   </button>
                   <button
                     onClick={() => setSavedForLater((prev) => prev.filter((_, i) => i !== idx))}
                     className="p-1 text-brand-muted hover:text-brand-error active:scale-90"
-                    title="Remove item Entirely"
+                    title="Remove item"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>

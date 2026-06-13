@@ -381,14 +381,14 @@ export default function App() {
       <div className="bg-stone-950 text-[#1687C7] text-[10px] py-2 px-5 flex justify-between items-center font-mono font-bold select-none tracking-wider font-sans">
         <span className="flex items-center gap-1">
           <Terminal className="w-3.5 h-3.5 text-[#1687C7]" />
-          TechHead Electronics Control Gateway — Sandbox Simulation Node
+          TechHead Electronics — Mock Sandbox Store Demo
         </span>
         <button 
           onClick={() => handleNavigate(currentView === 'admin' ? 'home' : 'admin')}
           className="underline hover:brightness-110 flex items-center gap-1 cursor-pointer"
         >
           <Settings className="w-3 h-3" />
-          {currentView === 'admin' ? 'Exit Admin Dock' : 'Manage Administration Workspace'}
+          {currentView === 'admin' ? 'Exit Store Manager' : 'Open Store Manager'}
         </button>
       </div>
 
@@ -406,8 +406,8 @@ export default function App() {
                 <img src="/techhead_logo.png" alt="TechHead Logo" className="w-full h-full object-contain p-0.5" referrerPolicy="no-referrer" />
               </div>
               <div className="text-left leading-none font-sans">
-                <span className="text-base font-extrabold tracking-tight text-brand-primary-text uppercase tracking-widest block font-sans">TechHead</span>
-                <span className="text-[8.5px] font-bold text-brand-muted uppercase tracking-wider block mt-0.5 font-sans">Hardware & Service Labs</span>
+                <span className="text-base font-extrabold tracking-tight text-brand-primary-text uppercase block font-sans">TechHead</span>
+                <span className="text-[8.5px] font-bold text-brand-muted uppercase tracking-wider block mt-0.5 font-sans">Great Tech & Easy Repairs</span>
               </div>
             </div>
 
@@ -417,25 +417,25 @@ export default function App() {
                 onClick={() => handleNavigate('catalog')}
                 className={`nav-link nav-link-underline py-2 hover:text-stone-950 transition-colors cursor-pointer ${currentView === 'catalog' ? 'text-[#1687C7] active' : ''}`}
               >
-                Explore Hardware
+                Shop Products
               </button>
               <button 
                 onClick={() => handleNavigate('repairs')}
                 className={`nav-link nav-link-underline py-2 hover:text-stone-950 transition-colors cursor-pointer ${currentView === 'repairs' ? 'text-[#1687C7] active' : ''}`}
               >
-                Device Repairs
+                Book a Repair
               </button>
               <button 
                 onClick={() => handleNavigate('tracking')}
                 className={`nav-link nav-link-underline py-2 hover:text-stone-950 transition-colors cursor-pointer ${currentView === 'tracking' ? 'text-[#1687C7] active' : ''}`}
               >
-                Shipment Tracker
+                Track Your Order
               </button>
               <button 
                 onClick={() => handleNavigate('contact')}
                 className={`nav-link nav-link-underline py-2 hover:text-stone-950 transition-colors cursor-pointer ${currentView === 'contact' ? 'text-[#1687C7] active' : ''}`}
               >
-                Flagship Support
+                Need Help
               </button>
             </nav>
 
@@ -446,7 +446,7 @@ export default function App() {
               <button 
                 onClick={() => setIsSearchOpen(true)}
                 className="w-10 h-10 rounded-full hover:bg-white border border-black/[0.04] flex items-center justify-center text-stone-700 transition-all icon-micro btn-micro cursor-pointer"
-                title="Search Hardware nodes"
+                title="Search products"
               >
                 <Search className="w-4.5 h-4.5" />
               </button>
@@ -454,7 +454,7 @@ export default function App() {
               <button 
                 onClick={() => handleNavigate('account')}
                 className="w-10 h-10 rounded-full hover:bg-white border border-black/[0.04] flex items-center justify-center text-stone-700 transition-all icon-micro btn-micro cursor-pointer relative"
-                title="Client Workspace Account"
+                title="My Account"
               >
                 <User className="w-4.5 h-4.5" />
                 {wishlist.length > 0 && (
@@ -467,7 +467,7 @@ export default function App() {
               <button 
                 onClick={() => setIsMiniCartOpen(true)}
                 className={`w-10 h-10 rounded-full hover:bg-white border border-black/[0.04] bg-white flex items-center justify-center text-stone-700 transition-all icon-micro btn-micro cursor-pointer relative ${cartBounce ? 'animate-cart-bounce' : ''}`}
-                title="Your Reserved Bag"
+                title="My Cart"
               >
                 <ShoppingBag className="w-4.5 h-4.5" />
                 {cart.length > 0 && (
@@ -495,22 +495,28 @@ export default function App() {
         <div className="md:hidden fixed top-18 inset-x-0 bg-white/95 backdrop-blur-lg border-b border-black/10 z-40 p-6 space-y-4 text-left transition-all">
           <div className="grid grid-cols-2 gap-4 pb-4 border-b border-black/5">
             <button
-              onClick={() => handleNavigate('catalog')}
+              onClick={() => {
+                setIsMobileMenuOpen(false);
+                handleNavigate('catalog');
+              }}
               className="p-3 bg-neutral-50 rounded-xl text-center text-xs font-bold text-stone-850"
             >
-              Browse Hardware
+              Shop Products
             </button>
             <button
-              onClick={() => handleNavigate('repairs')}
+              onClick={() => {
+                setIsMobileMenuOpen(false);
+                handleNavigate('repairs');
+              }}
               className="p-3 bg-neutral-50 rounded-xl text-center text-xs font-bold text-stone-850"
             >
-              Awaiting Repairs
+              Book a Repair
             </button>
           </div>
           <div className="flex flex-col gap-3.5 text-xs font-bold uppercase tracking-wider text-stone-700">
-            <button onClick={() => handleNavigate('tracking')} className="text-left py-1">Shipment Tracker</button>
-            <button onClick={() => handleNavigate('contact')} className="text-left py-1">Flagship Coordinates</button>
-            <button onClick={() => handleNavigate('account')} className="text-left py-1">My Wishlist & Account</button>
+            <button onClick={() => { setIsMobileMenuOpen(false); handleNavigate('tracking'); }} className="text-left py-1">Track Your Order</button>
+            <button onClick={() => { setIsMobileMenuOpen(false); handleNavigate('contact'); }} className="text-left py-1">Need Help</button>
+            <button onClick={() => { setIsMobileMenuOpen(false); handleNavigate('account'); }} className="text-left py-1">My Account & Favorites</button>
           </div>
         </div>
       )}
@@ -534,54 +540,54 @@ export default function App() {
                 <h3 className="text-sm font-extrabold tracking-widest text-[#1687C7] uppercase">TECHHEAD ELECTRONICS</h3>
               </div>
               <p className="text-[11px] text-neutral-400 max-w-xs leading-relaxed">
-                Premium micro-electronics, isolated engineering diagnostic labs, and precision accessory blocks configured under strict ISO dustless protocols.
+                High-quality phones, laptops, quiet headphones, and useful accessories from a friendly team you can trust.
               </p>
               <div className="text-[10px] font-mono text-neutral-500">
-                Authorized Node Location: Sandbox Client Cluster 2026.
+                TechHead Electronics Store Demo (2026).
               </div>
             </div>
 
             {/* Footer links segment 2 */}
             <div className="md:col-span-2 space-y-3 text-xs">
-              <h4 className="font-extrabold text-[#FF5C5C] text-[10px] uppercase tracking-wider">Explore Platforms</h4>
+              <h4 className="font-extrabold text-[#FF5C5C] text-[10px] uppercase tracking-wider">Shop Tech</h4>
               <ul className="space-y-2 text-neutral-400 font-medium font-sans">
-                <li><button onClick={() => handleNavigate('catalog')} className="hover:text-white transition-colors cursor-pointer text-left">Configure Workstations</button></li>
-                <li><button onClick={() => handleNavigate('catalog')} className="hover:text-white transition-colors cursor-pointer text-left">Studio acoustics</button></li>
-                <li><button onClick={() => handleNavigate('catalog')} className="hover:text-white transition-colors cursor-pointer text-left">Handheld Chargers</button></li>
+                <li><button onClick={() => handleNavigate('catalog')} className="hover:text-white transition-colors cursor-pointer text-left">Laptops</button></li>
+                <li><button onClick={() => handleNavigate('catalog')} className="hover:text-white transition-colors cursor-pointer text-left">Headphones & Audio</button></li>
+                <li><button onClick={() => handleNavigate('catalog')} className="hover:text-white transition-colors cursor-pointer text-left">Chargers & Plugs</button></li>
               </ul>
             </div>
 
             {/* Footer links segment 3 */}
             <div className="md:col-span-2 space-y-3 text-xs">
-              <h4 className="font-extrabold text-neutral-400 text-[10px] uppercase tracking-wider">Device Services</h4>
+              <h4 className="font-extrabold text-neutral-400 text-[10px] uppercase tracking-wider">Repairs</h4>
               <ul className="space-y-2 text-neutral-400 font-medium font-sans">
-                <li><button onClick={() => handleNavigate('repairs')} className="hover:text-white transition-colors cursor-pointer text-left">Display Replacement</button></li>
-                <li><button onClick={() => handleNavigate('repairs')} className="hover:text-white transition-colors cursor-pointer text-left">Oxidation Clean</button></li>
-                <li><button onClick={() => handleNavigate('repairs')} className="hover:text-white transition-colors cursor-pointer text-left">Case Diagnostic Triage</button></li>
+                <li><button onClick={() => handleNavigate('repairs')} className="hover:text-white transition-colors cursor-pointer text-left">Screen Replacement</button></li>
+                <li><button onClick={() => handleNavigate('repairs')} className="hover:text-white transition-colors cursor-pointer text-left">Water Damage Repair</button></li>
+                <li><button onClick={() => handleNavigate('repairs')} className="hover:text-white transition-colors cursor-pointer text-left">Diagnostic Check</button></li>
               </ul>
             </div>
 
             {/* Footer credentials segment 4 */}
             <div className="md:col-span-4 space-y-4 text-xs">
-              <h4 className="font-extrabold text-[#1687C7] text-[10px] uppercase tracking-wider">Flagship Laboratories Security</h4>
+              <h4 className="font-extrabold text-[#1687C7] text-[10px] uppercase tracking-wider">Why Shop with Us?</h4>
               <p className="text-[11px] text-neutral-400 leading-relaxed">
-                Our facilities operate localized testing benches verifying memory curves with cryogenic heat shielding. Zero-knowledge authentication binds customer credentials to safety logs.
+                We test every single device to make sure it works perfectly before we ship it to you. Your personal details are always kept safe and secure with us.
               </p>
               <div className="flex items-center gap-1 text-[10px] font-bold text-neutral-400 tracking-wider">
                 <ShieldCheck className="w-4 h-4 text-brand-success" />
-                Verified AES-256 Security Architecture Active
+                Safe and Secure Checkout
               </div>
             </div>
 
           </div>
 
           {/* Sub signature */}
-          <div className="max-w-7xl mx-auto pt-10 mt-10 border-t border-white/5 flex flex-col sm:flex-row justify-between items-center gap-4 text-[10px] text-neutral-500 font-mono">
-            <span>© 2026 TechHead Electronics Inc. All diagnostics, software flashes, and carbon-neutral transit lanes reserved globally.</span>
+          <div className="max-w-7xl mx-auto pt-10 mt-10 border-t border-white/5 flex flex-col sm:flex-row justify-between items-center gap-4 text-[10px] text-neutral-500 font-sans">
+            <span>© 2026 TechHead Electronics. All rights reserved. Free delivery on orders over $350.</span>
             <div className="flex gap-4">
-              <span className="hover:text-neutral-400 cursor-pointer">Sitemaps & coordinates</span>
+              <span className="hover:text-neutral-400 cursor-pointer">Store Locations</span>
               <span>•</span>
-              <span className="hover:text-neutral-400 cursor-pointer">Client credentials policies</span>
+              <span className="hover:text-neutral-400 cursor-pointer">Privacy Policy</span>
             </div>
           </div>
         </footer>
@@ -603,7 +609,7 @@ export default function App() {
               <div className="px-5 py-5 border-b border-black/5 flex items-center justify-between text-stone-950 bg-[#FAFAF8]">
                 <div className="flex items-center gap-2">
                   <ShoppingBag className="w-5 h-5 text-[#1687C7]" />
-                  <h3 className="text-base font-extrabold leading-none font-sans">Your Curated Bag ({cart.reduce((tot, i) => tot + i.quantity, 0)})</h3>
+                  <h3 className="text-base font-extrabold leading-none font-sans">My Cart ({cart.reduce((tot, i) => tot + i.quantity, 0)})</h3>
                 </div>
                 <button 
                   onClick={() => setIsMiniCartOpen(false)}
@@ -617,12 +623,12 @@ export default function App() {
               <div className="flex-1 overflow-y-auto p-5 space-y-4 divide-y divide-black/5">
                 {cart.length === 0 ? (
                   <div className="h-full flex flex-col items-center justify-center text-center space-y-3.5 py-20 text-xs">
-                    <span className="p-3 bg-neutral-50 border rounded-full text-brand-muted">Bag is empty</span>
-                    <p className="text-brand-secondary-text max-w-xs leading-normal">Fill in high-end computing gear to configure diagnostic checkout setups.</p>
+                    <span className="p-3 bg-neutral-50 border rounded-full text-brand-muted">Your cart is empty</span>
+                    <p className="text-brand-secondary-text max-w-xs leading-normal">Browse our shop to find beautiful tech devices and add them to your cart.</p>
                   </div>
                 ) : (
                   cart.map((item, idx) => (
-                    <div key={idx} className="flex gap-4 pt-4 leading-tight text-xs items-center justify-between text-left">
+                     <div key={idx} className="flex gap-4 pt-4 leading-tight text-xs items-center justify-between text-left">
                       <img src={item.product.images[0]} alt="" className="w-14 h-14 object-cover rounded-lg bg-neutral-50 border border-black/5 shrink-0" />
                       <div className="flex-1 min-w-0">
                         <h4 className="font-bold text-stone-950 truncate">{item.product.name}</h4>
@@ -654,7 +660,7 @@ export default function App() {
                           onClick={() => handleRemoveCartItem(idx)}
                           className="text-[9px] font-bold uppercase tracking-wider text-brand-error mt-2.5 hover:underline"
                         >
-                          Delete
+                          Remove
                         </button>
                       </div>
                     </div>
@@ -666,9 +672,9 @@ export default function App() {
               {cart.length > 0 && (
                 <div className="p-5 border-t border-black/5 bg-[#FAFAF8] space-y-4.5 text-xs text-stone-700">
                   <div className="flex justify-between items-baseline font-bold font-sans">
-                    <span className="uppercase text-[10px] tracking-widest text-[#555]">Dispatch Subtotal</span>
+                    <span className="uppercase text-[10px] tracking-widest text-[#555]">Subtotal</span>
                     <span className="font-mono text-base font-extrabold text-stone-950">${cartSubtotal}</span>
-                    <span className="font-light text-[9px] text-[#1687C7] uppercase font-sans">Free transit over $350</span>
+                    <span className="font-light text-[9px] text-[#1687C7] uppercase font-sans">Free shipping over $350</span>
                   </div>
 
                   <div className="grid grid-cols-2 gap-3.5">
@@ -676,13 +682,13 @@ export default function App() {
                       onClick={() => handleNavigate('cart')}
                       className="py-3.5 border border-black/10 text-stone-950 font-bold hover:bg-neutral-100 rounded-full text-center"
                     >
-                      Refine Bag
+                      View Cart
                     </button>
                     <button
                       onClick={() => handleNavigate('checkout')}
                       className="py-3.5 bg-brand-luxury text-white hover:bg-black/95 font-extrabold rounded-full text-center flex items-center justify-center gap-1"
                     >
-                      Checkout Secure
+                      Buy Now
                       <ArrowRight className="w-3.5 h-3.5 text-white" />
                     </button>
                   </div>
@@ -719,7 +725,7 @@ export default function App() {
             <button 
               onClick={() => handleNavigate('cart')}
               className={`w-14 h-14 bg-stone-950 border-4 border-brand-warm-bg rounded-full flex items-center justify-center text-white active:scale-95 transition-transform shadow-heavy relative ${cartBounce ? 'animate-cart-bounce' : ''}`}
-              title="Reserved hardware checkout container"
+              title="Your cart"
             >
               <ShoppingBag className="w-5.5 h-5.5 text-[#1687C7] shrink-0" />
               {cart.length > 0 && (
@@ -759,7 +765,7 @@ export default function App() {
                 <input 
                   type="text"
                   autoFocus
-                  placeholder="Search premium micro-electronics, diagnostic lab services..."
+                  placeholder="Search phones, laptops, chargers..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   onKeyDown={(e) => {
@@ -797,7 +803,7 @@ export default function App() {
                     </div>
                   ))}
                   {PRODUCTS.filter(p => p.name.toLowerCase().includes(searchQuery.toLowerCase())).length === 0 && (
-                    <div className="text-xs text-brand-muted text-center py-4">No matching hardware nodes found.</div>
+                    <div className="text-xs text-brand-muted text-center py-4">No products found. Try searching for something else!</div>
                   )}
                 </div>
               )}

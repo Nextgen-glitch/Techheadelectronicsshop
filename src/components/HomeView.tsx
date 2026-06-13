@@ -79,7 +79,7 @@ export default function HomeView({
             <div className="space-y-6 md:space-y-8 text-left max-w-xl">
               <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/80 border border-black/5 text-[11px] font-semibold text-brand-primary-text uppercase tracking-widest shadow-sm">
                 <Sparkles className="w-3.5 h-3.5 text-brand-accent animate-pulse" />
-                Next Generation Storefront
+                A Store You Can Trust
               </div>
               
               <h1 className="text-4xl md:text-5xl xl:text-6xl font-extrabold tracking-tight text-brand-primary-text leading-[1.1] font-display">
@@ -88,7 +88,7 @@ export default function HomeView({
               </h1>
               
               <p className="text-base md:text-lg text-brand-secondary-text leading-relaxed font-sans">
-                Shop phones, laptops, audio, gaming gear, accessories, and smart devices from a trusted electronics expert. Engineered for continuous power, tactile luxury, and seamless repair support.
+                Shop phones, laptops, gaming gear, audio devices, and accessories from a store you can trust.
               </p>
               
               <div className="flex flex-col sm:flex-row gap-3 pt-4">
@@ -105,23 +105,23 @@ export default function HomeView({
                   onClick={() => onNavigate('catalog')} // Can filter deals or go to catalog
                   className="px-8 py-4 bg-white/85 text-brand-primary-text hover:bg-white text-sm font-semibold rounded-full border border-black/5 active:scale-95 transition-all text-center"
                 >
-                  Explore Deals
+                  View Deals
                 </button>
               </div>
 
               {/* Mini specs spotlight on hero */}
               <div className="grid grid-cols-3 gap-4 pt-6 border-t border-black/5">
                 <div>
-                  <div className="text-[10px] font-bold text-brand-muted uppercase tracking-wider">Acoustic Standards</div>
-                  <div className="text-sm font-bold text-brand-primary-text font-mono">Beryllium Pure</div>
+                  <div className="text-[10px] font-bold text-brand-muted uppercase tracking-wider">Clear Sound</div>
+                  <div className="text-sm font-bold text-brand-primary-text font-mono">Amazing Quality</div>
                 </div>
                 <div>
-                  <div className="text-[10px] font-bold text-brand-muted uppercase tracking-wider">Laptop Thermals</div>
-                  <div className="text-sm font-bold text-brand-primary-text font-mono">Vapor-Active</div>
+                  <div className="text-[10px] font-bold text-brand-muted uppercase tracking-wider">Fast & Quiet</div>
+                  <div className="text-sm font-bold text-brand-primary-text font-mono">Never Gets Hot</div>
                 </div>
                 <div>
-                  <div className="text-[10px] font-bold text-brand-muted uppercase tracking-wider">Client Guarantee</div>
-                  <div className="text-sm font-bold text-brand-primary-text font-mono">100% Genuine</div>
+                  <div className="text-[10px] font-bold text-brand-muted uppercase tracking-wider">Happy Customers</div>
+                  <div className="text-sm font-bold text-brand-primary-text font-mono">100% Real Gear</div>
                 </div>
               </div>
 
@@ -133,7 +133,7 @@ export default function HomeView({
                 }}
                 className="pt-2 flex items-center gap-1.5 text-[9px] uppercase font-mono font-bold tracking-widest text-[#1687C7] hover:opacity-85 cursor-pointer select-none w-max animate-pulse"
               >
-                <span>Scroll to Configure Nodes</span>
+                <span>Scroll to Shop Categories</span>
                 <ChevronDown className="w-3.5 h-3.5 animate-bounce" />
               </div>
             </div>
@@ -184,12 +184,12 @@ export default function HomeView({
       {/* 2. CATEGORY SHOWCASE (Editorial Mosaic / Flex layout) */}
       <section id="category-showcase" className="reveal-on-scroll px-5 md:px-8 xl:px-16 max-w-7xl mx-auto">
         <div className="text-center md:text-left max-w-xl mb-8 md:mb-12">
-          <div className="text-[11px] font-bold tracking-widest text-[#1687C7] uppercase mb-2">Designed Segments</div>
+          <div className="text-[11px] font-bold tracking-widest text-[#1687C7] uppercase mb-2">Categories</div>
           <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight text-brand-primary-text font-display">
-            Browse Curated Collections
+            Browse Our Collections
           </h2>
           <p className="text-sm text-brand-secondary-text mt-2 font-sans">
-            Minimal aesthetics, ultra-performance. Select a category to explore engineered setups.
+            Choose a category below to find the perfect device for you.
           </p>
         </div>
 
@@ -263,7 +263,7 @@ export default function HomeView({
                 />
                 <div className="absolute bottom-6 right-6 bg-brand-luxury/90 backdrop-blur-md border border-white/10 px-4 py-2 rounded-full text-xs font-mono font-bold text-white flex items-center gap-1.5 shadow-heavy">
                   <Terminal className="w-3.5 h-3.5 text-brand-accent" />
-                  M4 Nano Powered
+                  Super Fast Chip
                 </div>
               </div>
 
@@ -271,7 +271,7 @@ export default function HomeView({
               <div className="space-y-6 md:space-y-8 text-left">
                 <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/10 text-[10px] font-bold text-white uppercase tracking-widest">
                   <Sparkles className="w-3.5 h-3.5 text-brand-accent" />
-                  Engineering Masterpiece
+                  Our Favorite Pick
                 </div>
 
                 <div>
@@ -300,7 +300,7 @@ export default function HomeView({
                     onClick={() => onNavigate('product-detail', spotlightProduct)}
                     className="px-8 py-4 bg-brand-accent text-[#FAFAF8] hover:bg-[#0B5F91] text-sm font-bold rounded-full active:scale-95 transition-all shadow-heavy flex items-center gap-2 cursor-pointer btn-micro icon-micro"
                   >
-                    Configure Hardware
+                    See Details
                     <ArrowRight className="w-4 h-4 text-white" />
                   </button>
                   <button
@@ -308,7 +308,7 @@ export default function HomeView({
                     onClick={() => onAddToCart(spotlightProduct, 1)}
                     className="px-8 py-4 bg-transparent text-white border border-white/10 hover:bg-white/5 text-sm font-bold rounded-full active:scale-95 transition-all"
                   >
-                    Quick Reserve — ${spotlightProduct.price}
+                    Quick Add — ${spotlightProduct.price}
                   </button>
                 </div>
               </div>
@@ -322,12 +322,12 @@ export default function HomeView({
       <section id="new-arrivals" className="reveal-on-scroll px-5 md:px-8 xl:px-16 max-w-7xl mx-auto position-relative">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end mb-8 md:mb-12">
           <div className="max-w-xl text-left">
-            <div className="text-[11px] font-bold tracking-widest text-[#1687C7] uppercase mb-2">Just Released</div>
+            <div className="text-[11px] font-bold tracking-widest text-[#1687C7] uppercase mb-2">New Arrivals</div>
             <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight text-brand-primary-text font-display">
-              Latest Lab Innovations
+              New Arrivals
             </h2>
             <p className="text-sm text-brand-secondary-text mt-2">
-              The vanguard of industrial electronics. Fresh additions direct from custom acoustic and power testing.
+              Check out our newest products that just arrived in our store.
             </p>
           </div>
 
@@ -430,12 +430,12 @@ export default function HomeView({
       {/* 5. BEST SELLERS (Premium Product Grid) */}
       <section id="best-sellers" className="reveal-on-scroll px-5 md:px-8 xl:px-16 max-w-7xl mx-auto">
         <div className="text-center md:text-left max-w-xl mb-10 md:mb-16">
-          <div className="text-[11px] font-bold tracking-widest text-[#1687C7] uppercase mb-2">Consumer Favorites</div>
+          <div className="text-[11px] font-bold tracking-widest text-[#1687C7] uppercase mb-2">Best Sellers</div>
           <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight text-brand-primary-text font-display">
-            The Best Sellers
+            Best Sellers
           </h2>
           <p className="text-sm text-brand-secondary-text mt-2">
-            Engineered standards tested, proven, and loved by our global creative and developer community.
+            Here are the devices our customers love the most.
           </p>
         </div>
 
@@ -528,16 +528,16 @@ export default function HomeView({
             {/* Left Content */}
             <div className="lg:col-span-7 space-y-6 text-left">
               <div className="inline-flex items-center gap-1 bg-white/10 border border-white/10 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest text-brand-accent">
-                Sustainability & Saving
+                Trade In and Save
               </div>
               
               <h2 className="text-3xl md:text-5xl font-extrabold tracking-tight font-display text-white leading-tight">
-                Upgrade to the future.<br />
-                Save your wallet & the planet.
+                Trade in your old device<br />
+                and save money today.
               </h2>
               
               <p className="text-sm md:text-base text-gray-300 leading-relaxed font-sans font-light max-w-xl">
-                Trade in your old smartphone, laptop, or legacy tablet. Get valuation credit immediately toward your and premium brand upgrade. Compliments of TechHead Recycle Program.
+                Bring us your old phone, tablet, or laptop. We will give you store credit to buy a brand new one. It is easy and helps keep old tech out of landfills.
               </p>
 
               <div className="pt-2">
@@ -546,7 +546,7 @@ export default function HomeView({
                   onClick={() => onNavigate('repairs')} // Leverage form routing or similar view
                   className="px-8 py-4 bg-brand-accent text-brand-primary-text hover:bg-brand-accent/90 text-sm font-bold rounded-full cursor-pointer active:scale-95 transition-all shadow-heavy flex items-center gap-2"
                 >
-                  Start Trade-In Estimate
+                  Get an Estimate
                   <ArrowRight className="w-4 h-4 text-brand-primary-text" />
                 </button>
               </div>
@@ -576,12 +576,12 @@ export default function HomeView({
       <section id="storytelling-section" className="px-5 md:px-8 xl:px-16 max-w-7xl mx-auto space-y-16 md:space-y-24">
         
         <div className="text-center max-w-2xl mx-auto mb-12">
-          <div className="text-[11px] font-bold tracking-widest text-[#4F46E5] uppercase mb-2">Our Craft Philosophy</div>
+          <div className="text-[11px] font-bold tracking-widest text-[#4F46E5] uppercase mb-2">Why Choose Us</div>
           <h2 className="text-3xl md:text-5xl font-extrabold tracking-tight text-brand-primary-text font-display leading-[1.12]">
-            Hardware Designed Without Boundaries
+            Premium Tech. Built Around You.
           </h2>
           <p className="text-sm text-brand-secondary-text mt-3 text-center">
-            Every millimeter is custom-engineered to optimize performance, ergonomics, and daily pleasure of usage.
+            We offer phones, laptops, quiet headphones, and useful accessories from a store you can trust.
           </p>
         </div>
 
@@ -595,16 +595,16 @@ export default function HomeView({
             />
           </div>
           <div className="md:col-span-6 text-left order-2 md:order-2 space-y-4">
-            <span className="text-xs font-bold text-brand-electric bg-brand-soft border border-black/5 px-3 py-1 rounded-full uppercase tracking-wider">Unthrottled Power</span>
+            <span className="text-xs font-bold text-brand-electric bg-brand-soft border border-black/5 px-3 py-1 rounded-full uppercase tracking-wider">Fast and Reliable</span>
             <h3 className="text-2xl md:text-3.5xl font-extrabold tracking-tight font-display text-brand-primary-text">
-              Performance for professional creators.
+              Laptops built to stay fast.
             </h3>
             <p className="text-sm md:text-base text-brand-secondary-text leading-relaxed font-sans">
-              Unlike typical laptops that dial down speeds when temperatures rise, TechHead electronics prioritize continuous power. Custom active-cooling loops and large unified memory buffers ensure heavy workloads compile, render, or export silently without stutter.
+              Our laptops have super quiet fans and fast chips. This means you can work or play for hours without any slowdown or noise.
             </p>
             <ul className="space-y-2.5 pt-2 text-sm text-brand-primary-text font-semibold">
-              <li className="flex items-center gap-2"><CheckCircle className="w-4 h-4 text-brand-accent" /> Active copper dual vapor loop controls</li>
-              <li className="flex items-center gap-2"><CheckCircle className="w-4 h-4 text-brand-accent" /> Sustainable unified memory configurations</li>
+              <li className="flex items-center gap-2"><CheckCircle className="w-4 h-4 text-brand-accent" /> Quiet cooling system</li>
+              <li className="flex items-center gap-2"><CheckCircle className="w-4 h-4 text-brand-accent" /> Super fast memory storage</li>
             </ul>
           </div>
         </div>
@@ -612,16 +612,16 @@ export default function HomeView({
         {/* Story Part 2: Acoustic Bliss (Text Left, Image Right) */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 items-center">
           <div className="md:col-span-6 order-2 md:order-1 text-left space-y-4">
-            <span className="text-xs font-bold text-[#8BC34A] bg-brand-soft border border-black/5 px-3 py-1 rounded-full uppercase tracking-wider">Pure Listening</span>
+            <span className="text-xs font-bold text-[#8BC34A] bg-brand-soft border border-black/5 px-3 py-1 rounded-full uppercase tracking-wider">Clear Sound</span>
             <h3 className="text-2xl md:text-3.5xl font-extrabold tracking-tight font-display text-brand-primary-text">
-              Audio that encircles you.
+              Headphones that block out noise.
             </h3>
             <p className="text-sm md:text-base text-brand-secondary-text leading-relaxed font-sans">
-              Our acoustic products rely on beryllium transducers built to reproduce high-resolution frequencies with zero structural distortions. Complete with 3D Spatial Audio, sound stays tethered to the environment, wrapping you in rich studio-grade acoustic depth.
+              Our headphones have soft ear cups and make music sound amazing. They block out outside noise so you can focus or enjoy your favorite songs.
             </p>
             <ul className="space-y-2.5 pt-2 text-sm text-brand-primary-text font-semibold">
-              <li className="flex items-center gap-2"><CheckCircle className="w-4 h-4 text-brand-accent" /> 40mm beryllium high-speed armatures</li>
-              <li className="flex items-center gap-2"><CheckCircle className="w-4 h-4 text-brand-accent" /> Adaptive hybrid multi-grid cancel isolation</li>
+              <li className="flex items-center gap-2"><CheckCircle className="w-4 h-4 text-brand-accent" /> Premium speakers to make music clear</li>
+              <li className="flex items-center gap-2"><CheckCircle className="w-4 h-4 text-brand-accent" /> Block out outside noise</li>
             </ul>
           </div>
           <div className="md:col-span-6 order-1 md:order-2">
@@ -643,16 +643,16 @@ export default function HomeView({
             />
           </div>
           <div className="md:col-span-6 text-left order-2 space-y-4">
-            <span className="text-xs font-bold text-[#FFB020] bg-brand-soft border border-black/5 px-3 py-1 rounded-full uppercase tracking-wider">Matter Companion</span>
+            <span className="text-xs font-bold text-[#FFB020] bg-brand-soft border border-black/5 px-3 py-1 rounded-full uppercase tracking-wider">Smart Home</span>
             <h3 className="text-2xl md:text-3.5xl font-extrabold tracking-tight font-display text-brand-primary-text">
-              Smart ecosystems for modern life.
+              Control your home with a tap.
             </h3>
             <p className="text-sm md:text-base text-brand-secondary-text leading-relaxed font-sans">
-              Tethered with open standards like Matter and Zigbee, our ambient home controllers unite your temperature grids, smart lighting modules, and custom security sensors under one beautiful walnut smart interface that functions offline.
+              Our smart home hubs let you control your lights, heating, and cameras easily from a single beautiful wooden screen.
             </p>
             <ul className="space-y-2.5 pt-2 text-sm text-brand-primary-text font-semibold">
-              <li className="flex items-center gap-2"><CheckCircle className="w-4 h-4 text-brand-accent" /> Organic natural wood materials build</li>
-              <li className="flex items-center gap-2"><CheckCircle className="w-4 h-4 text-brand-accent" /> 100% offline local privacy processing</li>
+              <li className="flex items-center gap-2"><CheckCircle className="w-4 h-4 text-brand-accent" /> Made from beautiful walnut wood</li>
+              <li className="flex items-center gap-2"><CheckCircle className="w-4 h-4 text-brand-accent" /> Works safely without stealing your data</li>
             </ul>
           </div>
         </div>
@@ -661,12 +661,12 @@ export default function HomeView({
       {/* 8. WHY SHOP WITH TECHHEAD (Glass trust cards) */}
       <section id="why-shop-section" className="px-5 md:px-8 xl:px-16 max-w-7xl mx-auto">
         <div className="text-center max-w-xl mx-auto mb-10 md:mb-16">
-          <div className="text-[11px] font-bold tracking-widest text-[#8BC34A] uppercase mb-2">Our Guarantees</div>
+          <div className="text-[11px] font-bold tracking-widest text-[#8BC34A] uppercase mb-2">Why Choose Us</div>
           <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight text-brand-primary-text font-display">
-            The TechHead Promise
+            Why Choose Us
           </h2>
           <p className="text-sm text-brand-secondary-text mt-2">
-            Why professional creators, developers, and local studios select us for hardware supply and services.
+            Here is why people love shopping with us.
           </p>
         </div>
 
@@ -677,9 +677,9 @@ export default function HomeView({
             <div className="w-12 h-12 rounded-2xl bg-brand-accent/10 border border-brand-accent/20 flex items-center justify-center text-brand-primary-text">
               <ShieldCheck className="w-6 h-6 text-brand-luxury" />
             </div>
-            <h3 className="text-lg font-bold text-brand-primary-text font-display">100% Genuine Products</h3>
+            <h3 className="text-lg font-bold text-brand-primary-text font-display">Genuine Products</h3>
             <p className="text-xs text-brand-secondary-text leading-relaxed font-sans">
-              We source directly from leading architectural chip labs and brand manufacturers. Every box is certified 100% authentic with factory cryptographic seals.
+              We only sell 100% authentic items. Everything comes straight from the maker in a sealed box.
             </p>
           </div>
 
@@ -687,9 +687,9 @@ export default function HomeView({
             <div className="w-12 h-12 rounded-2xl bg-[#4F46E5]/10 border border-[#4F46E5]/20 flex items-center justify-center text-brand-primary-text">
               <Truck className="w-6 h-6 text-[#4F46E5]" />
             </div>
-            <h3 className="text-lg font-bold text-brand-primary-text font-display">Fast Dispatch Delivery</h3>
+            <h3 className="text-lg font-bold text-brand-primary-text font-display">Fast Delivery</h3>
             <p className="text-xs text-brand-secondary-text leading-relaxed font-sans">
-              Expedited priority dispatch with carbon-neutral transit services. Your items arrive securely in luxury temperature-stabilized corrugated safety hulls.
+              We pack and ship your order quickly. It will arrive safely at your doorstep in no time.
             </p>
           </div>
 
@@ -697,9 +697,9 @@ export default function HomeView({
             <div className="w-12 h-12 rounded-2xl bg-[#3DDC84]/10 border border-[#3DDC84]/20 flex items-center justify-center text-brand-primary-text">
               <Headset className="w-6 h-6 text-[#3DDC84]" />
             </div>
-            <h3 className="text-lg font-bold text-brand-primary-text font-display">Premium Expert Advice</h3>
+            <h3 className="text-lg font-bold text-brand-primary-text font-display">Friendly Support</h3>
             <p className="text-xs text-brand-secondary-text leading-relaxed font-sans">
-              Chat directly with electrical hardware engineers, not text bots. We assist in customizing storage profiles, visual monitors, and memory channels.
+              Talk to real people, not computer bots. We are happy to help you pick the right device or answer any questions.
             </p>
           </div>
 
@@ -707,9 +707,9 @@ export default function HomeView({
             <div className="w-12 h-12 rounded-2xl bg-[#FFB020]/10 border border-[#FFB020]/20 flex items-center justify-center text-[#FFB020]">
               <HelpCircle className="w-6 h-6" />
             </div>
-            <h3 className="text-lg font-bold text-brand-primary-text font-display">Local Repair Specialists</h3>
+            <h3 className="text-lg font-bold text-brand-primary-text font-display">Easy Repairs</h3>
             <p className="text-xs text-brand-secondary-text leading-relaxed font-sans">
-              Our engineering workshops operate advanced physical repair stations locally. Fix screens, restore power circuits, or service liquid damage in record time.
+              Our local shop can fix screens, clean water damage, and replace batteries quickly.
             </p>
           </div>
 
@@ -717,9 +717,9 @@ export default function HomeView({
             <div className="w-12 h-12 rounded-2xl bg-red-100 border border-red-200 flex items-center justify-center text-[#FF5C5C]">
               <CheckCircle className="w-6 h-6" />
             </div>
-            <h3 className="text-lg font-bold text-brand-primary-text font-display">Warranty Coverage</h3>
+            <h3 className="text-lg font-bold text-brand-primary-text font-display">Free Warranty</h3>
             <p className="text-xs text-brand-secondary-text leading-relaxed font-sans">
-              Every curated hardware asset is pre-packed with our bespoke 24-month TechHead Care protection. We repair or replace faulty memory or screens.
+              Every device comes with a free 2-year warranty. If something breaks, we will fix it or replace it for free.
             </p>
           </div>
 
@@ -727,9 +727,9 @@ export default function HomeView({
             <div className="w-12 h-12 rounded-2xl bg-teal-100 border border-teal-200 flex items-center justify-center text-teal-600">
               <Star className="w-6 h-6" />
             </div>
-            <h3 className="text-lg font-bold text-brand-primary-text font-display">Secure Transaction Shield</h3>
+            <h3 className="text-lg font-bold text-brand-primary-text font-display">Safe Checkout</h3>
             <p className="text-xs text-brand-secondary-text leading-relaxed font-sans">
-              Encrypted, decentralized payment gateways isolate transaction metadata. We support secure credentials and zero-knowledge card verification.
+              Your payment details are always encrypted. We make sure your personal information is kept completely safe.
             </p>
           </div>
 
@@ -741,7 +741,7 @@ export default function HomeView({
         <div className="max-w-7xl mx-auto px-5 overflow-hidden">
           <div className="flex flex-col md:flex-row items-center gap-6 md:gap-12 justify-center">
             <span className="text-xs font-bold tracking-widest text-brand-muted uppercase shrink-0">
-              AUTHORIZED DISTRIBUTOR
+              OUR BRANDS
             </span>
             <div className="flex flex-wrap items-center justify-center gap-8 md:gap-12 grayscale opacity-65 group">
               {BRANDS.map((b) => (
@@ -763,7 +763,7 @@ export default function HomeView({
           {/* Bento Dot Pattern Background */}
           <div className="absolute inset-0 dot-pattern pointer-events-none" />
           
-          <div className="text-[11px] font-bold tracking-widest text-[#4F46E5] uppercase mb-2 relative z-10">Verified Testimonials</div>
+          <div className="text-[11px] font-bold tracking-widest text-[#4F46E5] uppercase mb-2 relative z-10">Customer Reviews</div>
           
           <div className="relative">
             {/* Quote Icon Background */}
@@ -793,7 +793,7 @@ export default function HomeView({
                     {REVIEWS[reviewIndex].userName}
                   </h4>
                   <span className="text-xs text-brand-secondary-text">
-                    Verified Buyer • Sourced <span className="font-semibold text-brand-primary-text">{REVIEWS[reviewIndex].productName}</span>
+                    Verified Customer • Bought <span className="font-semibold text-brand-primary-text">{REVIEWS[reviewIndex].productName}</span>
                   </span>
                 </div>
               </div>
@@ -823,12 +823,12 @@ export default function HomeView({
       {/* 11. TECHHEAD SERVICES (Repair secondary focus block) */}
       <section id="techhead-services" className="px-5 md:px-8 xl:px-16 max-w-7xl mx-auto">
         <div className="text-center md:text-left max-w-xl mb-10">
-          <div className="text-[11px] font-bold tracking-widest text-[#FF5C5C] uppercase mb-2">Technical Operations</div>
+          <div className="text-[11px] font-bold tracking-widest text-[#FF5C5C] uppercase mb-2">Services we offer</div>
           <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight text-brand-primary-text font-display">
-            Support & Specialist Services
+            Repairs & Help
           </h2>
           <p className="text-sm text-brand-secondary-text mt-2">
-            Beyond elite sales, we preserve and restore. Connect with engineering specialists to maintain setup integrity.
+            We do not just sell great tech. We also help you keep it running perfectly for years.
           </p>
         </div>
 
@@ -836,43 +836,43 @@ export default function HomeView({
           
           <div className="bg-brand-card hover:bg-brand-secondary border border-black/5 p-6 rounded-brand-lg text-left shadow-sm hover:shadow-premium transition-all duration-300">
             <Smartphone className="w-7 h-7 text-[#FF5C5C] mb-4" />
-            <h3 className="text-lg font-bold text-brand-primary-text font-display">Device Repairs</h3>
+            <h3 className="text-lg font-bold text-brand-primary-text font-display">Book a Repair</h3>
             <p className="text-xs text-brand-secondary-text leading-relaxed mt-2">
-              Surgically replace glass displays, restore oxidized motherboard pathways, active lithium batteries or microswitches.
+              We fix screens, replace dead batteries, and clean water damage to make your device feel brand new.
             </p>
             <button 
               onClick={() => onNavigate('repairs')}
               className="mt-4 text-xs font-bold text-brand-electric hover:underline inline-flex items-center gap-1"
             >
-              Book Physical Diagnostic <ArrowRight className="w-3.5 h-3.5" />
+              Book a Repair <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
 
           <div className="bg-brand-card hover:bg-brand-secondary border border-black/5 p-6 rounded-brand-lg text-left shadow-sm hover:shadow-premium transition-all duration-300">
             <Compass className="w-7 h-7 text-indigo-500 mb-4" />
-            <h3 className="text-lg font-bold text-brand-primary-text font-display">Domestic Engineering Visits</h3>
+            <h3 className="text-lg font-bold text-brand-primary-text font-display">Home Setups</h3>
             <p className="text-xs text-brand-secondary-text leading-relaxed mt-2">
-              Our direct mobile team travels to your local studio or residence to align acoustic structures, mesh wifi arrays, or configure workstation rigs.
+              We can come straight to your home or office to set up your new computer, internet router, or sound system.
             </p>
             <button 
               onClick={() => onNavigate('tracking')} // Links to track or contact
               className="mt-4 text-xs font-bold text-brand-electric hover:underline inline-flex items-center gap-1"
             >
-              Check Local Availability <ArrowRight className="w-3.5 h-3.5" />
+              Book a Visit <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
 
           <div className="bg-brand-card hover:bg-brand-secondary border border-black/5 p-6 rounded-brand-lg text-left shadow-sm hover:shadow-premium transition-all duration-300">
             <Laptop className="w-7 h-7 text-emerald-500 mb-4" />
-            <h3 className="text-lg font-bold text-brand-primary-text font-display">Business IT Deployments</h3>
+            <h3 className="text-lg font-bold text-brand-primary-text font-display">Business Accounts</h3>
             <p className="text-xs text-brand-secondary-text leading-relaxed mt-2">
-              Scale storage servers, secure client metadata pipelines, and set up multi-user workflows.
+              We help schools and offices buy laptops, set up secure files, and save money on big orders.
             </p>
             <button 
               onClick={() => onNavigate('support')}
               className="mt-4 text-xs font-bold text-brand-electric hover:underline inline-flex items-center gap-1"
             >
-              Enterprise Consultation <ArrowRight className="w-3.5 h-3.5" />
+              Contact Sales <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
 
@@ -883,16 +883,16 @@ export default function HomeView({
       <section id="tech-insights" className="px-5 md:px-8 xl:px-16 max-w-7xl mx-auto">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end mb-10">
           <div className="max-w-xl text-left">
-            <div className="text-[11px] font-bold tracking-widest text-brand-electric uppercase mb-2">Editorial Hub</div>
+            <div className="text-[11px] font-bold tracking-widest text-brand-electric uppercase mb-2">Latest Tech News</div>
             <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight text-brand-primary-text font-display">
-              Latest Insights from our Laboratories
+              Latest Tech News
             </h2>
           </div>
           <button 
             onClick={() => onNavigate('catalog')}
             className="mt-3 sm:mt-0 text-sm font-bold text-brand-primary-text hover:text-brand-electric transition-colors flex items-center gap-1 underline underline-offset-4"
           >
-            Explore Tech Catalog <ArrowRight className="w-4 h-4" />
+            Shop Products <ArrowRight className="w-4 h-4" />
           </button>
         </div>
 
@@ -957,10 +957,10 @@ export default function HomeView({
             </div>
 
             <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight text-brand-primary-text font-display">
-              Stay Ahead of the Curve.
+              Join Our Newsletter
             </h2>
             <p className="text-sm text-brand-secondary-text max-w-md mx-auto">
-              Get premium early access to dynamic hardware beta lists, direct repair voucher releases, and specialist tech deepdives.
+              Sign up today to get early news about new products, helpful tech tips, and special store discounts.
             </p>
 
             {/* Email Form */}
@@ -970,7 +970,7 @@ export default function HomeView({
                 animate={{ opacity: 1, scale: 1 }}
                 className="bg-white/85 text-brand-primary-text px-4 py-3 rounded-full border border-brand-accent/20 text-xs font-bold font-display"
               >
-                🎉 Submission successful. You are registered to receive Laboratory Insights.
+                🎉 Thank you for subscribing!
               </motion.div>
             ) : (
               <form onSubmit={handleSubscribe} className="flex flex-col sm:flex-row gap-2.5 max-w-md mx-auto pt-2">
@@ -978,7 +978,7 @@ export default function HomeView({
                   type="email" 
                   value={emailInput}
                   onChange={(e) => setEmailInput(e.target.value)}
-                  placeholder="Your professional email" 
+                  placeholder="Your email" 
                   required
                   className="flex-1 bg-white border border-black/10 px-6 py-4 rounded-full text-xs text-brand-primary-text placeholder-brand-muted focus:outline-none focus:border-brand-primary focus:ring-1 focus:ring-brand-primary shadow-sm"
                 />
@@ -986,13 +986,13 @@ export default function HomeView({
                   type="submit"
                   className="px-6 py-4 bg-brand-luxury text-white hover:bg-black/95 text-xs font-bold rounded-full cursor-pointer active:scale-95 transition-all shadow-md inline-flex items-center justify-center gap-1"
                 >
-                  Subscribe List
+                  Subscribe
                 </button>
               </form>
             )}
             
             <div className="text-[10px] text-brand-muted font-semibold tracking-wider uppercase pt-2">
-              ZERO SPAM SECURITY PROTECTION FOR CLIENT METADATA
+              We never share your email with anyone else.
             </div>
           </div>
         </div>
@@ -1009,7 +1009,7 @@ export default function HomeView({
                 TechHead<span className="text-brand-accent">.</span>
               </span>
               <p className="text-xs text-brand-secondary-text leading-relaxed max-w-sm">
-                Premium architectural electronics curated for creators, developers, designers, and home studios. Serving clients with absolute hardware integrity since 2018.
+                High-quality phones, laptops, quiet headphones, and useful accessories from a store you can trust. Serving you since 2018.
               </p>
             </div>
 
@@ -1039,39 +1039,39 @@ export default function HomeView({
 
           {/* Shop Columns */}
           <div>
-            <h4 className="text-xs font-bold uppercase tracking-wider text-brand-primary-text mb-4">Shop Products</h4>
+            <h4 className="text-xs font-bold uppercase tracking-wider text-brand-primary-text mb-4">Shop</h4>
             <ul className="space-y-2.5 text-xs text-brand-secondary-text">
-              <li><button onClick={() => onNavigate('catalog')} className="hover:text-brand-electric">Smartphones</button></li>
-              <li><button onClick={() => onNavigate('catalog')} className="hover:text-brand-electric">Premium Notebooks</button></li>
-              <li><button onClick={() => onNavigate('catalog')} className="hover:text-brand-electric">Acoustic Audio Max</button></li>
-              <li><button onClick={() => onNavigate('catalog')} className="hover:text-brand-electric">Handheld Game Decks</button></li>
-              <li><button onClick={() => onNavigate('catalog')} className="hover:text-brand-electric">Chargers & Accessories</button></li>
-              <li><button onClick={() => onNavigate('catalog')} className="hover:text-brand-electric">Specials & Trade-Ins</button></li>
+              <li><button onClick={() => onNavigate('catalog')} className="hover:text-brand-electric">Phones</button></li>
+              <li><button onClick={() => onNavigate('catalog')} className="hover:text-brand-electric">Laptops</button></li>
+              <li><button onClick={() => onNavigate('catalog')} className="hover:text-brand-electric">Audio & Headphones</button></li>
+              <li><button onClick={() => onNavigate('catalog')} className="hover:text-brand-electric">Gaming Gear</button></li>
+              <li><button onClick={() => onNavigate('catalog')} className="hover:text-brand-electric">Accessories</button></li>
+              <li><button onClick={() => onNavigate('catalog')} className="hover:text-brand-electric">Deals</button></li>
             </ul>
           </div>
 
           {/* Technical Services */}
           <div>
-            <h4 className="text-xs font-bold uppercase tracking-wider text-brand-primary-text mb-4">Technical Services</h4>
+            <h4 className="text-xs font-bold uppercase tracking-wider text-brand-primary-text mb-4">Repairs</h4>
             <ul className="space-y-2.5 text-xs text-brand-secondary-text">
-              <li><button onClick={() => onNavigate('repairs')} className="hover:text-brand-electric">Display Replacement</button></li>
-              <li><button onClick={() => onNavigate('repairs')} className="hover:text-brand-electric">Motherboard Diagnostic</button></li>
-              <li><button onClick={() => onNavigate('repairs')} className="hover:text-brand-electric">Lithium Battery Service</button></li>
-              <li><button onClick={() => onNavigate('repairs')} className="hover:text-brand-electric">Smart Matter Align</button></li>
-              <li><button onClick={() => onNavigate('status')} className="hover:text-brand-electric">Service Pricing Table</button></li>
-              <li><button onClick={() => onNavigate('repairs')} className="hover:text-brand-electric">In-Home Consultation</button></li>
+              <li><button onClick={() => onNavigate('repairs')} className="hover:text-brand-electric">Screen Repair</button></li>
+              <li><button onClick={() => onNavigate('repairs')} className="hover:text-brand-electric">Diagnostic Check</button></li>
+              <li><button onClick={() => onNavigate('repairs')} className="hover:text-brand-electric">Battery Replacement</button></li>
+              <li><button onClick={() => onNavigate('repairs')} className="hover:text-brand-electric">Smart Home Setup</button></li>
+              <li><button onClick={() => onNavigate('status')} className="hover:text-brand-electric">Repair Pricing</button></li>
+              <li><button onClick={() => onNavigate('repairs')} className="hover:text-brand-electric">Home Support</button></li>
             </ul>
           </div>
 
           {/* Corporate Support */}
           <div>
-            <h4 className="text-xs font-bold uppercase tracking-wider text-brand-primary-text mb-4">Support & Company</h4>
+            <h4 className="text-xs font-bold uppercase tracking-wider text-brand-primary-text mb-4">Help & Account</h4>
             <ul className="space-y-2.5 text-xs text-brand-secondary-text">
-              <li><button onClick={() => onNavigate('support')} className="hover:text-brand-electric">Frequently Asked FAQs</button></li>
-              <li><button onClick={() => onNavigate('tracking')} className="hover:text-brand-electric">Track Active Shipment</button></li>
-              <li><button onClick={() => onNavigate('support')} className="hover:text-brand-electric">Talk with Lab Engineer</button></li>
-              <li><button onClick={() => onNavigate('support')} className="hover:text-brand-electric">Sponsorship & Creator program</button></li>
-              <li><button onClick={() => onNavigate('admin')} className="hover:text-brand-electric text-stone-900 font-bold">Admin Management Panel</button></li>
+              <li><button onClick={() => onNavigate('support')} className="hover:text-brand-electric">FAQ</button></li>
+              <li><button onClick={() => onNavigate('tracking')} className="hover:text-brand-electric">Track Your Order</button></li>
+              <li><button onClick={() => onNavigate('support')} className="hover:text-brand-electric">Contact Us</button></li>
+              <li><button onClick={() => onNavigate('support')} className="hover:text-brand-electric">About Us</button></li>
+              <li><button onClick={() => onNavigate('admin')} className="hover:text-brand-electric text-stone-900 font-bold">Store Manager</button></li>
             </ul>
           </div>
 
@@ -1080,14 +1080,14 @@ export default function HomeView({
         {/* Closing details */}
         <div className="flex flex-col sm:flex-row justify-between items-center pt-8 text-[11px] text-brand-muted font-sans gap-4">
           <div>
-            © 2026 TechHead Electronics Inc. All engineered rights reserved.
+            © 2026 TechHead Electronics. All rights reserved.
           </div>
           <div className="flex gap-4">
-            <a href="#home-view" className="hover:underline">Privacy Statement</a>
+            <a href="#home-view" className="hover:underline">Privacy Policy</a>
             <span>•</span>
-            <a href="#home-view" className="hover:underline">Terms of Hardware Contract</a>
+            <a href="#home-view" className="hover:underline">Terms of Service</a>
             <span>•</span>
-            <a href="#home-view" className="hover:underline">Consumer Security Act</a>
+            <a href="#home-view" className="hover:underline">Customer Safety</a>
           </div>
         </div>
 

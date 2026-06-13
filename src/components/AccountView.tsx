@@ -47,12 +47,12 @@ export default function AccountView({
             <User className="w-7 h-7 text-stone-700" />
           </div>
           <div>
-            <span className="text-[10px] font-bold text-brand-electric uppercase tracking-widest leading-none block">Verified member profile</span>
+            <span className="text-[10px] font-bold text-brand-electric uppercase tracking-widest leading-none block">Verified Member</span>
             <h1 className="text-2.5xl font-extrabold text-brand-primary-text font-display mt-1 leading-none">
               Welcome back, techheadelectronics15
             </h1>
             <p className="text-xs text-brand-secondary-text mt-1.5">
-              Email: techheadelectronics15@gmail.com • Sourced client since 2026
+              Email: techheadelectronics15@gmail.com • Member since 2026
             </p>
           </div>
         </div>
@@ -74,10 +74,10 @@ export default function AccountView({
       <div className="flex overflow-x-auto gap-2 border-b border-black/[0.04] pb-2 no-scrollbar">
         {[
           { id: 'orders', label: 'Order History', icon: Box },
-          { id: 'repairs', label: 'Specialist Repairs', icon: Wrench },
-          { id: 'wishlist', label: 'My Saved Wishlist', icon: Heart },
-          { id: 'addresses', label: 'Sitemap Addresses', icon: MapPin },
-          { id: 'profile', label: 'Security & Access', icon: KeyRound },
+          { id: 'repairs', label: 'Repairs', icon: Wrench },
+          { id: 'wishlist', label: 'Wishlist', icon: Heart },
+          { id: 'addresses', label: 'Addresses', icon: MapPin },
+          { id: 'profile', label: 'Security & Profile', icon: KeyRound },
         ].map((tab) => {
           const TabIcon = tab.icon;
           const active = activeTab === tab.id;
@@ -111,24 +111,24 @@ export default function AccountView({
               <div className="w-12 h-12 bg-neutral-100 rounded-full flex items-center justify-center text-brand-muted mx-auto">
                 <Box className="w-6 h-6" />
               </div>
-              <h3 className="text-base font-bold text-brand-primary-text font-display">No registered order transactions</h3>
+              <h3 className="text-base font-bold text-brand-primary-text font-display">No orders yet</h3>
               <p className="text-xs text-brand-secondary-text leading-relaxed">
-                You haven't completed any device checkouts or shipping requests. Explore our premium inventory to test transactions.
+                You haven't placed any orders yet. View our shop to find beautiful devices.
               </p>
               <button
                 onClick={() => onNavigate('catalog')}
                 className="px-5 py-2.5 bg-brand-luxury text-white text-xs font-bold rounded-full cursor-pointer"
               >
-                Launch Catalog Directory
+                Shop Products
               </button>
             </div>
           ) : (
             <div className="space-y-6">
               {orders.map((ord) => (
                 <div key={ord.id} className="bg-white border border-black/5 rounded-[24px] p-6 shadow-premium space-y-4">
-                  <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4 pb-4 border-b border-black/[0.04]">
+                  <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4 pb-4 border-b border-b-black/[0.04]">
                     <div className="text-xs space-y-1">
-                      <span className="text-[10px] uppercase font-bold text-brand-muted">Unique Invoice Code</span>
+                      <span className="text-[10px] uppercase font-bold text-brand-muted">Order Number</span>
                       <div className="font-mono font-bold text-[#111111] text-sm flex items-center gap-1.5">
                         {ord.id}
                         <span className="px-2 py-0.5 bg-brand-soft border text-[8px] font-bold rounded uppercase tracking-wider text-brand-muted">
@@ -141,13 +141,13 @@ export default function AccountView({
                       <span className="text-[10px] uppercase font-bold text-brand-muted">Placed Date</span>
                       <div className="font-semibold text-brand-primary-text">{ord.date}</div>
                     </div>
-
+                    
                     <button
                       onClick={() => onNavigate('tracking')} // Automatically passes context or goes to search
                       className="px-4 py-2 bg-[#FAFAF8] hover:bg-neutral-100 border border-black/10 text-brand-primary-text rounded-full text-xs font-bold flex items-center gap-1 shrink-0 self-start"
                     >
                       <Eye className="w-3.5 h-3.5" />
-                      Track Route
+                      Track Order
                     </button>
                   </div>
 
@@ -167,13 +167,13 @@ export default function AccountView({
 
                   <div className="pt-4 border-t border-black/[0.04] flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 text-xs font-semibold">
                     <div className="text-brand-secondary-text font-medium leading-relaxed max-w-sm">
-                      Billing Charged: <span className="font-mono font-bold text-stone-900">{ord.paymentMethod}</span><br />
-                      Dispatch address: <span className="text-stone-900">{ord.shippingAddress.address}, {ord.shippingAddress.city}</span>
+                      Payment Method: <span className="font-mono font-bold text-stone-900">{ord.paymentMethod}</span><br />
+                      Shipping Address: <span className="text-stone-900">{ord.shippingAddress.address}, {ord.shippingAddress.city}</span>
                     </div>
 
                     <div className="sm:text-right font-sans font-medium text-brand-secondary-text">
                       Subtotal: <span className="font-mono text-stone-900 font-bold">${ord.subtotal}</span> • Tax (8%): <span className="font-mono text-stone-900 font-bold">${ord.tax}</span><br />
-                      Total Sourced: <b className="font-mono text-base font-extrabold text-stone-900 block pt-0.5">${ord.total}</b>
+                      Total Price: <b className="font-mono text-base font-extrabold text-stone-900 block pt-0.5">${ord.total}</b>
                     </div>
                   </div>
                 </div>
@@ -191,15 +191,15 @@ export default function AccountView({
               <div className="w-12 h-12 bg-neutral-100 rounded-full flex items-center justify-center text-brand-muted mx-auto">
                 <Wrench className="w-6 h-6" />
               </div>
-              <h3 className="text-base font-bold text-brand-primary-text font-display">No Active Triage Repair cases</h3>
+              <h3 className="text-base font-bold text-brand-primary-text font-display">No repairs booked yet</h3>
               <p className="text-xs text-brand-secondary-text leading-relaxed">
-                You haven't booked any display alignments or screen replacements with our engineers. If your personal devices are experiencing faults, create an estimate now.
+                You haven't booked any repairs with us. If you need a device fixed, we can help write up an estimate now.
               </p>
               <button
                 onClick={() => onNavigate('repairs')}
                 className="px-5 py-2.5 bg-[#FF5C5C] text-white text-xs font-bold rounded-full cursor-pointer"
               >
-                Configure Diagnostics Estimate
+                Book a Repair
               </button>
             </div>
           ) : (
@@ -209,7 +209,7 @@ export default function AccountView({
                   
                   <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4 pb-4 border-b border-black/[0.04]">
                     <div className="space-y-1">
-                      <span className="text-[10px] uppercase font-bold text-brand-muted">Engineering Repair case code</span>
+                      <span className="text-[10px] uppercase font-bold text-brand-muted">Repair Ticket Code</span>
                       <div className="font-mono font-bold text-brand-primary-text text-sm flex items-center gap-1.5">
                         {rep.id}
                         <span className="px-2 py-0.5 bg-red-50 border border-red-200 text-red-600 text-[8px] font-bold rounded uppercase tracking-wider">
@@ -226,19 +226,19 @@ export default function AccountView({
 
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-2">
                     <div className="space-y-1">
-                      <div className="text-[10px] uppercase text-brand-muted font-bold font-sans">Faulty Device & Model</div>
+                      <div className="text-[10px] uppercase text-brand-muted font-bold font-sans">Device & Model</div>
                       <div className="font-bold text-brand-primary-text text-sm leading-tight font-display">{rep.brandModel}</div>
                       <span className="inline-block text-[9px] bg-brand-soft border border-black/10 px-1.5 py-0.2 rounded uppercase font-bold text-brand-secondary-text">{rep.deviceType}</span>
                     </div>
 
                     <div className="space-y-1">
-                      <div className="text-[10px] uppercase text-brand-muted font-bold font-sans">Identified symptoms triage</div>
+                      <div className="text-[10px] uppercase text-brand-muted font-bold font-sans">Issue</div>
                       <div className="font-bold text-brand-primary-text text-sm leading-tight font-display">{rep.issue}</div>
                       <p className="text-[10px] text-brand-secondary-text truncate italic">Notes: "{rep.notes || 'No extra symptoms.'}"</p>
                     </div>
 
                     <div className="space-y-1">
-                      <div className="text-[10px] uppercase text-brand-muted font-bold font-sans">Simulated Price Estimate</div>
+                      <div className="text-[10px] uppercase text-brand-muted font-bold font-sans">Price Quote</div>
                       <div className="font-mono font-extrabold text-[#111111] text-base">${rep.priceQuote}</div>
                       <span className="inline-block text-[9px] bg-emerald-50 text-emerald-700 border border-emerald-100 px-1.5 py-0.2 rounded uppercase font-bold leading-none">{rep.serviceMode}</span>
                     </div>
@@ -247,9 +247,9 @@ export default function AccountView({
                   {/* repair progress visual timeline */}
                   <div className="pt-4 border-t border-black/[0.04]">
                     <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-brand-muted mb-2">
-                      <span>Triaged diagnostic</span>
-                      <span>Motherboard Alignment</span>
-                      <span>Quality check verify</span>
+                      <span>Inspecting</span>
+                      <span>Repairing</span>
+                      <span>Testing</span>
                       <span>Ready for Pickup</span>
                     </div>
                     {/* Visual bar */}
@@ -274,15 +274,15 @@ export default function AccountView({
               <div className="w-12 h-12 bg-neutral-100 rounded-full flex items-center justify-center text-brand-muted mx-auto">
                 <Heart className="w-6 h-6" />
               </div>
-              <h3 className="text-base font-bold text-brand-primary-text font-display">Your saved wishlist shelf is clean</h3>
+              <h3 className="text-base font-bold text-brand-primary-text font-display">Your wishlist is empty</h3>
               <p className="text-xs text-brand-secondary-text leading-relaxed">
-                Keep track of elite creative workstations or acoustic headsets. Save them direct from dynamic listings to audit pricing shifts.
+                Save your favorite items here while you shop so you can easily find them later.
               </p>
               <button
                 onClick={() => onNavigate('catalog')}
                 className="px-5 py-2.5 bg-brand-luxury text-white text-xs font-bold rounded-full cursor-pointer"
               >
-                Go browse catalog
+                Shop Products
               </button>
             </div>
           ) : (
@@ -325,7 +325,7 @@ export default function AccountView({
                       className="px-3.5 py-2 bg-brand-luxury hover:bg-black/90 text-white rounded-full text-[10px] font-semibold active:scale-90 flex items-center gap-1 cursor-pointer"
                     >
                       <ShoppingBag className="w-3.5 h-3.5" />
-                      Add to basket
+                      Add to cart
                     </button>
                   </div>
                 </div>
@@ -339,9 +339,9 @@ export default function AccountView({
       {activeTab === 'addresses' && (
         <div className="space-y-6">
           <div className="flex justify-between items-center pb-2 border-b border-black/[0.04]">
-            <h3 className="text-sm font-bold text-brand-primary-text uppercase tracking-wider">Saved Dispatch Logistics hubs</h3>
+            <h3 className="text-sm font-bold text-brand-primary-text uppercase tracking-wider">Saved Shipping Addresses</h3>
             <button className="px-4.5 py-2 bg-[#FAFAF8] hover:bg-neutral-100 border border-black/10 text-brand-primary-text rounded-full text-xs font-bold leading-none">
-              Add new Hub address
+              Add new Address
             </button>
           </div>
 
@@ -361,9 +361,9 @@ export default function AccountView({
                 </div>
 
                 <div className="pt-2 border-t border-neutral-50 flex justify-between items-center text-[10px] font-bold text-brand-muted uppercase tracking-wider font-mono">
-                  <span>Phone link: {addr.phone}</span>
+                  <span>Phone: {addr.phone}</span>
                   <div className="flex gap-2.5">
-                    <button className="text-brand-electric hover:underline">Modify</button>
+                    <button className="text-brand-electric hover:underline">Edit</button>
                     <span>•</span>
                     <button className="text-brand-error hover:underline">Remove</button>
                   </div>
@@ -378,28 +378,28 @@ export default function AccountView({
       {activeTab === 'profile' && (
         <div className="bg-white p-6 md:p-8 rounded-[28px] border border-black/5 shadow-premium max-w-xl text-left space-y-6 text-xs">
           <div className="space-y-1">
-            <h3 className="text-sm font-bold text-brand-primary-text uppercase tracking-wider font-display">Client security Profile & Access</h3>
-            <p className="text-brand-secondary-text">Instructed configurations of credentials, API locks, and private dynamic keys.</p>
+            <h3 className="text-sm font-bold text-brand-primary-text uppercase tracking-wider font-display">Profile Security</h3>
+            <p className="text-brand-secondary-text">Manage your password and security details below.</p>
           </div>
 
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1">
-                <span className="text-[10px] font-bold text-brand-muted uppercase">Authorized Identity Node</span>
-                <div className="font-mono font-bold text-[#111111] leading-none">TH-CLIENT-NODE-904X</div>
+                <span className="text-[10px] font-bold text-brand-muted uppercase">Account Identifier</span>
+                <div className="font-mono font-bold text-[#111111] leading-none">techhead-customer-904</div>
               </div>
               <div className="space-y-1">
-                <span className="text-[10px] font-bold text-brand-muted uppercase">Account Shield code</span>
-                <div className="font-mono font-bold text-brand-success leading-none">● MULTI-FACTOR ACTIVE</div>
+                <span className="text-[10px] font-bold text-brand-muted uppercase">Account Protection</span>
+                <div className="font-mono font-bold text-brand-success leading-none">● Secure</div>
               </div>
             </div>
 
             <div className="space-y-1.5 border-t border-neutral-100 pt-4 text-brand-secondary-text leading-relaxed">
-              <span className="font-bold text-[#111111]">Simulated OAuth Key Isolation:</span> All tokens, checkout parameters, and local physical variables reside entirely within sandboxed client storage elements, conforming to global private client security protocols.
+              <span className="font-bold text-[#111111]">Your Privacy:</span> We value your security. All data, checkout info, and profile details are saved safely inside your secure browser data so your privacy is completely respected.
             </div>
 
             <button className="px-5 py-3 border border-black/10 hover:border-black text-brand-primary-text rounded-full text-xs font-bold w-full text-center active:scale-95 transition-all">
-              Rotate Cryptographic Access Keys
+              Change Password
             </button>
           </div>
         </div>

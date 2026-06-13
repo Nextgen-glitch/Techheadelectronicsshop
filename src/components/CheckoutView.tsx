@@ -143,8 +143,8 @@ export default function CheckoutView({
               <ArrowLeft className="w-4 h-4" />
             </button>
             <div className="text-left">
-              <span className="text-[9px] font-bold text-brand-muted uppercase tracking-wider">Distraction-Free Tunnel</span>
-              <h1 className="text-xl font-bold text-brand-primary-text font-display leading-none">Checkout secure channel</h1>
+              <span className="text-[9px] font-bold text-brand-muted uppercase tracking-wider">Secure Checkout</span>
+              <h1 className="text-xl font-bold text-brand-primary-text font-display leading-none">Checkout</h1>
             </div>
           </div>
 
@@ -164,30 +164,30 @@ export default function CheckoutView({
           
           <form onSubmit={handleStep1Submit} className="md:col-span-7 bg-white p-6 md:p-8 rounded-[28px] border border-black/5 shadow-premium space-y-5 text-left">
             <div className="space-y-1">
-              <div className="text-[10px] uppercase font-bold text-brand-electric">Secure Verification Step 1</div>
-              <h2 className="text-xl font-extrabold text-brand-primary-text font-display">Client Contact Credentials</h2>
-              <p className="text-xs text-brand-secondary-text">Identify yourself to track real-time laboratory updates and receipts.</p>
+              <div className="text-[10px] uppercase font-bold text-brand-electric">Step 1 of 3</div>
+              <h2 className="text-xl font-extrabold text-brand-primary-text font-display">Your Contact Info</h2>
+              <p className="text-xs text-brand-secondary-text">Enter your contact details below to get order updates and receipts.</p>
             </div>
 
             <div className="space-y-2">
-              <label className="text-xs font-bold text-brand-primary-text uppercase tracking-wider block">Professional Email Contact</label>
+              <label className="text-xs font-bold text-brand-primary-text uppercase tracking-wider block">Email Address</label>
               <input 
                 type="email" 
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="e.g. creator@workstation.com" 
+                placeholder="e.g., mail@example.com" 
                 required
                 className="w-full bg-[#FAFAF8] border border-black/10 px-5 py-3.5 rounded-xl text-xs text-brand-primary-text focus:outline-none focus:border-brand-primary focus:ring-1"
               />
             </div>
 
             <div className="space-y-2">
-              <label className="text-xs font-bold text-brand-primary-text uppercase tracking-wider block">Telephone Gateway number</label>
+              <label className="text-xs font-bold text-brand-primary-text uppercase tracking-wider block">Phone Number</label>
               <input 
                 type="tel" 
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                placeholder="e.g. +1 (555) 904-8392" 
+                placeholder="e.g., (555) 019-2834" 
                 required
                 className="w-full bg-[#FAFAF8] border border-black/10 px-5 py-3.5 rounded-xl text-xs text-brand-primary-text focus:outline-none focus:border-brand-primary focus:ring-1"
               />
@@ -199,13 +199,13 @@ export default function CheckoutView({
               type="submit"
               className="w-full py-4 bg-brand-luxury hover:bg-black/90 text-white text-xs font-bold rounded-full active:scale-95 transition-transform flex items-center justify-center gap-1 cursor-pointer"
             >
-              Continue to delivery parameters
+              Continue to Shipping
               <ArrowRight className="w-4 h-4 text-white" />
             </button>
             
             <div className="flex items-center justify-center gap-1.5 text-[10px] text-brand-muted font-bold tracking-wider uppercase text-center pt-2">
               <Lock className="w-3.5 h-3.5 text-brand-success" />
-              AES-256 secure network corridor active
+              Your connection is secure
             </div>
           </form>
 
@@ -223,9 +223,9 @@ export default function CheckoutView({
           
           <form onSubmit={handleStep2Submit} className="md:col-span-7 bg-white p-6 md:p-8 rounded-[28px] border border-black/5 shadow-premium space-y-5">
             <div className="space-y-1">
-              <div className="text-[10px] uppercase font-bold text-brand-electric">Secure Verification Step 2</div>
-              <h2 className="text-xl font-extrabold text-brand-primary-text font-display">Logistics & Delivering parameters</h2>
-              <p className="text-xs text-brand-secondary-text">Instruct our Priority Dispatch Hub where to configure carbon-neutral transit lanes.</p>
+              <div className="text-[10px] uppercase font-bold text-brand-electric">Step 2 of 3</div>
+              <h2 className="text-xl font-extrabold text-brand-primary-text font-display">Where should we ship your order?</h2>
+              <p className="text-xs text-brand-secondary-text">Enter your delivery address below.</p>
             </div>
 
             <div className="grid grid-cols-2 gap-4">
@@ -254,7 +254,7 @@ export default function CheckoutView({
             </div>
 
             <div className="space-y-2">
-              <label className="text-xs font-bold text-brand-primary-text uppercase block">Physical Street Address</label>
+              <label className="text-xs font-bold text-brand-primary-text uppercase block">Street Address</label>
               <input 
                 type="text" 
                 value={address}
@@ -325,17 +325,17 @@ export default function CheckoutView({
           
           <form onSubmit={handleStep3Submit} className="md:col-span-7 bg-white p-6 md:p-8 rounded-[28px] border border-black/5 shadow-premium space-y-5 text-left">
             <div className="space-y-1">
-              <div className="text-[10px] uppercase font-bold text-brand-electric">Secure Verification Step 3</div>
-              <h2 className="text-xl font-extrabold text-[#111111] font-display">Secure Transaction Gateway</h2>
-              <p className="text-xs text-brand-secondary-text">Fill in standard testing payment credentials safely. Zero genuine billing is processed.</p>
+              <div className="text-[10px] uppercase font-bold text-brand-electric">Step 3 of 3</div>
+              <h2 className="text-xl font-extrabold text-[#111111] font-display">Payment Info</h2>
+              <p className="text-xs text-brand-secondary-text">Enter your card details. We will not charge your card as this is a test store.</p>
             </div>
 
             <div className="p-4 rounded-xl bg-orange-50/50 border border-orange-200 text-xs text-brand-secondary-text leading-relaxed">
-              💡 <span className="font-bold text-brand-primary-text">Safe Simulator Mode:</span> Type mock numeric credentials (e.g. 4111 8888 2222 5555) to register order success without physical card exposure.
+              💡 <span className="font-bold text-brand-primary-text">Demo Card:</span> You can type any card number (like 4111 1111 1111 1111) to test checkout.
             </div>
 
             <div className="space-y-2 text-left">
-              <label className="text-xs font-bold text-brand-primary-text uppercase block">Cardholder Legal Name</label>
+              <label className="text-xs font-bold text-brand-primary-text uppercase block">Name on Card</label>
               <input 
                 type="text" 
                 value={cardName}
@@ -347,7 +347,7 @@ export default function CheckoutView({
             </div>
 
             <div className="space-y-2 text-left">
-              <label className="text-xs font-bold text-brand-primary-text uppercase block">16-Digit Card Credentials</label>
+              <label className="text-xs font-bold text-brand-primary-text uppercase block">Card Number</label>
               <div className="relative">
                 <CreditCard className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-brand-muted" />
                 <input 
@@ -364,7 +364,7 @@ export default function CheckoutView({
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2 text-left">
-                <label className="text-xs font-bold text-brand-primary-text uppercase block">Expiry Bounds</label>
+                <label className="text-xs font-bold text-brand-primary-text uppercase block">Expiry Date</label>
                 <input 
                   type="text" 
                   value={cardExpiry}
@@ -376,7 +376,7 @@ export default function CheckoutView({
                 />
               </div>
               <div className="space-y-2 text-left">
-                <label className="text-xs font-bold text-brand-primary-text uppercase block">CVV Pin</label>
+                <label className="text-xs font-bold text-brand-primary-text uppercase block">Security Code (CVV)</label>
                 <input 
                   type="password" 
                   value={cardCVV}
@@ -406,7 +406,7 @@ export default function CheckoutView({
                 className="flex-[2] py-4 bg-brand-success text-brand-primary-text hover:bg-emerald-400 text-xs font-extrabold rounded-full active:scale-95 transition-all text-center flex items-center justify-center gap-1.5 cursor-pointer shadow-heavy"
               >
                 <Lock className="w-3.5 h-3.5 text-brand-primary-text" />
-                Submit Testing Order — ${calculations.total}
+                Pay Now — ${calculations.total}
               </button>
             </div>
           </form>
@@ -429,34 +429,34 @@ export default function CheckoutView({
             </div>
             
             <div className="space-y-1">
-              <div className="text-[10px] font-bold text-brand-electric uppercase tracking-widest">TRANSACTION PERFECTED</div>
-              <h1 className="text-3xl font-extrabold text-[#111111] font-display">Hardware Reserved Successfully</h1>
-              <p className="text-xs text-brand-secondary-text">Congratulations! We verified mock payment details. Your active shipment timeline starts today.</p>
+              <div className="text-[10px] font-bold text-brand-electric uppercase tracking-widest">ORDER PLACED</div>
+              <h1 className="text-3xl font-extrabold text-[#111111] font-display">Thank you for your order!</h1>
+              <p className="text-xs text-brand-secondary-text">Your mock order has been placed. We will prepare your test package soon.</p>
             </div>
           </div>
 
           {/* Generated Code Invoice Block */}
           <div className="bg-white rounded-2xl border border-black/5 p-5 md:p-6 space-y-4 text-xs">
             <div className="flex justify-between items-baseline border-b border-black/5 pb-3">
-              <span className="font-bold text-brand-secondary-text uppercase tracking-wider">Unique Delivery Code</span>
+              <span className="font-bold text-brand-secondary-text uppercase tracking-wider">Order Number</span>
               <span className="font-mono font-bold text-stone-900 text-sm">{generatedOrderId}</span>
             </div>
 
             <div className="space-y-2.5">
               <div className="flex justify-between">
-                <span>Receiver Identity</span>
+                <span>Name</span>
                 <span className="font-bold text-[#111111]">{firstName} {lastName}</span>
               </div>
               <div className="flex justify-between">
-                <span>Physical Hub address</span>
+                <span>Shipping Address</span>
                 <span className="font-bold text-[#111111]">{address}, {city}, USA</span>
               </div>
               <div className="flex justify-between">
-                <span>Priority Carrier dispatch</span>
-                <span className="font-bold text-brand-electric">Ground Transit Priority (3-5 Days)</span>
+                <span>Shipping Method</span>
+                <span className="font-bold text-brand-electric">Standard Ground (3-5 Days)</span>
               </div>
               <div className="flex justify-between">
-                <span>Receipt Total charged</span>
+                <span>Total Price</span>
                 <span className="font-mono font-bold text-stone-900 text-sm">${calculations.total}</span>
               </div>
             </div>
@@ -469,14 +469,14 @@ export default function CheckoutView({
                 </div>
               </div>
               <div className="space-y-0.5 text-right">
-                <span className="text-[10px] font-bold text-brand-muted uppercase tracking-wider text-right">Carrier Code link</span>
-                <div className="font-mono text-xs font-bold text-brand-electric">TH-TRACK-PENDING</div>
+                <span className="text-[10px] font-bold text-brand-muted uppercase tracking-wider text-right">Tracking Code</span>
+                <div className="font-mono text-xs font-bold text-brand-electric">Pending</div>
               </div>
             </div>
           </div>
 
           <div className="p-4 bg-[#EEEEEB] rounded-xl text-xs text-brand-secondary-text text-center space-y-1 leading-relaxed">
-            <span className="font-bold text-[#111111]">💡 Test your Order Timeline:</span> Copy your unique delivery code <b className="font-mono text-stone-900">{generatedOrderId}</b> and click "Track Live Shipment Route" below to view transit checkpoints!
+            <span className="font-bold text-[#111111]">💡 Test your Order Tracking:</span> Copy your order number <b className="font-mono text-stone-900">{generatedOrderId}</b> and click "Track My Order" below to see where your package is!
           </div>
 
           {/* Conclude navigation links */}
@@ -489,14 +489,14 @@ export default function CheckoutView({
               className="px-6 py-4 bg-brand-luxury text-white hover:bg-black/95 text-xs font-bold rounded-full text-center flex items-center justify-center gap-2 cursor-pointer shadow-md"
             >
               <Truck className="w-4 h-4" />
-              Track Live Shipment Route
+              Track My Order
             </button>
             
             <button
               onClick={handleFinishAndClear}
               className="px-6 py-4 bg-transparent border border-black/10 text-brand-primary-text hover:bg-neutral-100 text-xs font-bold rounded-full text-center"
             >
-              Conclude checkout & reset
+              Finish Shopping
             </button>
           </div>
 
@@ -513,7 +513,7 @@ function OrdersSidebarCalculations({ calculations, items }: { calculations: any,
     <div className="bg-brand-soft border border-black/5 rounded-[24px] p-5 space-y-4 text-left">
       <h3 className="text-xs font-bold uppercase tracking-wider text-[#111111] flex items-center gap-1.5 border-b border-black/10 pb-3">
         <ShoppingBag className="w-4 h-4 text-brand-muted" />
-        Items under transaction
+        Your Order
       </h3>
 
       <div className="space-y-3 overflow-y-auto max-h-52 divide-y divide-black/[0.04]">
@@ -537,17 +537,17 @@ function OrdersSidebarCalculations({ calculations, items }: { calculations: any,
           <span className="font-mono text-brand-primary-text font-bold">${calculations.subtotal}</span>
         </div>
         <div className="flex justify-between">
-          <span>Courier dispatch shipping</span>
+          <span>Shipping</span>
           <span className="font-mono text-brand-primary-text font-bold">
             {calculations.shipping === 0 ? 'FREE' : `$${calculations.shipping}`}
           </span>
         </div>
         <div className="flex justify-between">
-          <span>Estimated Sales Tax (8%)</span>
+          <span>Estimated Tax</span>
           <span className="font-mono text-brand-primary-text font-bold">${calculations.tax}</span>
         </div>
         <div className="flex justify-between text-sm font-extrabold text-brand-primary-text pt-2 leading-none border-t border-black/[0.04]">
-          <span>Total Balance</span>
+          <span>Total</span>
           <span className="font-mono">${calculations.total}</span>
         </div>
       </div>

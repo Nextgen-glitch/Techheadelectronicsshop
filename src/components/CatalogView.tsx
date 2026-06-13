@@ -159,19 +159,19 @@ export default function CatalogView({
         <div className="space-y-2 relative z-10">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-luxury text-white text-[10px] font-bold uppercase tracking-wider">
             <Sparkles className="w-3.5 h-3.5 text-brand-accent" />
-            Lab Engineered Stock
+            Genuine Products
           </div>
           <h1 className="text-3xl md:text-4.5xl font-extrabold tracking-tight text-brand-primary-text font-display">
-            {selectedCategory === 'All' ? 'Complete Tech Directory' : selectedCategory}
+            {selectedCategory === 'All' ? 'Shop Products' : selectedCategory}
           </h1>
           <p className="text-sm text-brand-secondary-text max-w-lg">
-            A specialized collection of {filteredProducts.length} certified high-end electrical devices calibrated for precision work, domestic acoustics, and unthrottled compiling speeds.
+            Choose from our collection of {filteredProducts.length} high-quality, authentic products that we can deliver to your door.
           </p>
         </div>
 
         {/* Short stats counter */}
         <div className="bg-white/80 border border-black/5 px-6 py-4 rounded-brand-lg text-xs space-y-1 shadow-sm">
-          <div className="text-brand-muted font-bold tracking-wider uppercase">Active Inventory</div>
+          <div className="text-brand-muted font-bold tracking-wider uppercase">Total Products</div>
           <div className="text-2xl font-bold font-mono text-brand-primary-text">{filteredProducts.length} <span className="text-xs font-sans text-brand-muted font-normal">Devices Matching</span></div>
         </div>
       </div>
@@ -184,7 +184,7 @@ export default function CatalogView({
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search products, brands, specific chipsets or audio standards..."
+            placeholder="Search for products, brands, or names..."
             className="w-full bg-[#FAFAF8] border border-black/10 py-3.5 pl-12 pr-10 rounded-full text-xs text-brand-primary-text placeholder-brand-muted focus:outline-none focus:border-brand-primary focus:ring-1 focus:ring-brand-primary shadow-sm"
           />
           {searchQuery && (
@@ -215,11 +215,11 @@ export default function CatalogView({
               onChange={(e) => setSortBy(e.target.value)}
               className="w-full lg:w-56 appearance-none bg-white border border-black/10 py-3.5 pl-11 pr-10 rounded-full text-xs font-bold text-brand-primary-text focus:outline-none focus:border-brand-primary shadow-sm cursor-pointer"
             >
-              <option value="featured">Sort: Featured Spotlight</option>
-              <option value="newest">Sort: Newly Released</option>
+              <option value="featured">Sort: Featured</option>
+              <option value="newest">Sort: Newest</option>
               <option value="price-asc">Sort: Price (Low → High)</option>
               <option value="price-desc">Sort: Price (High → Low)</option>
-              <option value="rating">Sort: High Customer Rating</option>
+              <option value="rating">Sort: Best Rated</option>
             </select>
           </div>
         </div>
@@ -228,7 +228,7 @@ export default function CatalogView({
       {/* Active Filter Chips Bar */}
       {hasActiveFilters && (
         <div className="flex flex-wrap items-center gap-2 py-1">
-          <span className="text-[10px] font-bold text-brand-muted uppercase tracking-wider">FILTER CRITERIA:</span>
+          <span className="text-[10px] font-bold text-brand-muted uppercase tracking-wider font-mono">Active Filters:</span>
           {selectedCategory !== 'All' && (
             <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-white border border-black/5 text-xs text-brand-primary-text rounded-full shadow-sm">
               Category: {selectedCategory}
@@ -291,21 +291,21 @@ export default function CatalogView({
           <div className="flex justify-between items-center pb-4 border-b border-black/5 relative z-10">
             <h3 className="text-sm font-bold text-brand-primary-text uppercase tracking-wider flex items-center gap-2">
               <Filter className="w-4 h-4 text-brand-muted" />
-              Store Filters
+              Filters
             </h3>
             {hasActiveFilters && (
               <button 
                 onClick={handleResetFilters}
                 className="text-xs font-bold text-brand-electric hover:underline"
               >
-                Reset
+                Clear
               </button>
             )}
           </div>
 
           {/* Categories */}
           <div className="space-y-2.5 text-left">
-            <h4 className="text-xs font-bold text-brand-primary-text uppercase tracking-wider">Device categories</h4>
+            <h4 className="text-xs font-bold text-brand-primary-text uppercase tracking-wider">Categories</h4>
             <div className="space-y-1.5">
               {categories.map((cat) => (
                 <button
@@ -326,7 +326,7 @@ export default function CatalogView({
 
           {/* Brands */}
           <div className="space-y-2.5">
-            <h4 className="text-xs font-bold text-brand-primary-text uppercase tracking-wider">Authorized Brand</h4>
+            <h4 className="text-xs font-bold text-brand-primary-text uppercase tracking-wider">Brand</h4>
             <div className="relative">
               <select
                 value={selectedBrand}
@@ -343,7 +343,7 @@ export default function CatalogView({
 
           {/* Price Range */}
           <div className="space-y-2.5">
-            <h4 className="text-xs font-bold text-brand-primary-text uppercase tracking-wider">Price Bounds</h4>
+            <h4 className="text-xs font-bold text-brand-primary-text uppercase tracking-wider">Price</h4>
             <div className="space-y-1.5 flex flex-col">
               {[
                 { label: 'All prices', value: 'All' },
@@ -368,12 +368,12 @@ export default function CatalogView({
 
           {/* Rating */}
           <div className="space-y-2.5">
-            <h4 className="text-xs font-bold text-brand-primary-text uppercase tracking-wider">Acoustic & Build Rating</h4>
+            <h4 className="text-xs font-bold text-brand-primary-text uppercase tracking-wider">Rating</h4>
             <div className="space-y-1.5 flex flex-col">
               {[
                 { label: 'All Reviews', value: 'All' },
-                { label: '4.8+ Stars Excellent', value: '4.8' },
-                { label: '4.5+ Stars Solid', value: '4.5' },
+                { label: 'Highly Rated', value: '4.8' },
+                { label: 'Good Rating', value: '4.5' },
               ].map((opt) => (
                 <label key={opt.value} className="flex items-center gap-2 cursor-pointer text-xs font-medium text-brand-secondary-text hover:text-brand-primary-text select-none">
                   <input
@@ -391,7 +391,7 @@ export default function CatalogView({
 
           {/* Condition type */}
           <div className="space-y-2.5">
-            <h4 className="text-xs font-bold text-brand-primary-text uppercase tracking-wider">Hardware Condition</h4>
+            <h4 className="text-xs font-bold text-brand-primary-text uppercase tracking-wider">Condition</h4>
             <div className="space-y-1.5 flex flex-col">
               {conditions.map((cond) => (
                 <label key={cond} className="flex items-center gap-2 cursor-pointer text-xs font-medium text-brand-secondary-text hover:text-brand-primary-text select-none">
@@ -431,15 +431,15 @@ export default function CatalogView({
               <div className="w-14 h-14 bg-brand-soft rounded-full flex items-center justify-center text-brand-muted mx-auto">
                 <Search className="w-6 h-6 text-brand-muted" />
               </div>
-              <h3 className="text-lg font-bold text-brand-primary-text font-display">No hardware matched filters</h3>
+              <h3 className="text-lg font-bold text-brand-primary-text font-display">No products found</h3>
               <p className="text-xs text-brand-secondary-text leading-relaxed">
-                We couldn't find any physical electronic devices matching your selected filter parameters. Adjust your price boundaries or clear active queries.
+                We couldn't find any products matching those filters. Try changing your filters or search terms.
               </p>
               <button
                 onClick={handleResetFilters}
                 className="px-6 py-3 bg-brand-luxury text-white text-xs font-bold rounded-full hover:bg-black/95 active:scale-95 transition-all inline-block"
               >
-                Reset Store Directory
+                Reset Filters
               </button>
             </div>
           ) : (
@@ -510,7 +510,7 @@ export default function CatalogView({
                       className="h-9 px-3.5 rounded-full bg-brand-luxury text-white hover:bg-black/90 text-xs font-semibold active:scale-95 transition-all flex items-center gap-1.5 cursor-pointer shadow-sm"
                     >
                       <ShoppingBag className="w-3.5 h-3.5" />
-                      Add to Card
+                      Add to Cart
                     </button>
                   </div>
                 </div>
@@ -521,7 +521,7 @@ export default function CatalogView({
           {/* Bottom Pagination Info */}
           {filteredProducts.length > 0 && (
             <div className="mt-12 pt-6 border-t border-black/5 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs font-semibold text-brand-muted">
-              <span>SHOWING 1 - {filteredProducts.length} OF {filteredProducts.length} CERTIFIED CURATIONS</span>
+              <span>Showing all {filteredProducts.length} products</span>
               <div className="flex gap-1">
                 <button disabled className="px-3 py-1.5 rounded-md border border-black/5 bg-gray-100 cursor-not-allowed">First</button>
                 <button disabled className="px-3 py-1.5 rounded-md border border-black/5 bg-gray-100 cursor-not-allowed">Previous</button>
@@ -542,7 +542,7 @@ export default function CatalogView({
             <div className="flex justify-between items-center pb-3 border-b border-black/5">
               <h3 className="text-sm font-bold text-brand-primary-text uppercase tracking-wider flex items-center gap-2">
                 <SlidersHorizontal className="w-4 h-4 text-brand-muted" />
-                Configure Directory Filters
+                Filters
               </h3>
               <button 
                 onClick={() => setIsMobileFilterOpen(false)}
@@ -554,7 +554,7 @@ export default function CatalogView({
 
             {/* Categories */}
             <div className="space-y-2">
-              <h4 className="text-xs font-bold text-brand-primary-text uppercase tracking-wider">Device categories</h4>
+              <h4 className="text-xs font-bold text-brand-primary-text uppercase tracking-wider">Categories</h4>
               <div className="flex flex-wrap gap-1.5">
                 {categories.map((cat) => (
                   <button
@@ -574,7 +574,7 @@ export default function CatalogView({
 
             {/* Brands */}
             <div className="space-y-2 text-left">
-              <h4 className="text-xs font-bold text-brand-primary-text uppercase tracking-wider font-display">Authorized Brand Selection</h4>
+              <h4 className="text-xs font-bold text-brand-primary-text uppercase tracking-wider font-display">Brands</h4>
               <div className="flex flex-wrap gap-1.5">
                 {brands.map((b) => (
                   <button
@@ -594,7 +594,7 @@ export default function CatalogView({
 
             {/* Price Ranges */}
             <div className="space-y-2">
-              <h4 className="text-xs font-bold text-brand-primary-text uppercase tracking-wider">Price Limits</h4>
+              <h4 className="text-xs font-bold text-brand-primary-text uppercase tracking-wider">Price Range</h4>
               <div className="grid grid-cols-2 gap-2">
                 {[
                   { label: 'All prices', value: 'All' },
@@ -620,7 +620,7 @@ export default function CatalogView({
 
             {/* Stock switch */}
             <div className="flex justify-between items-center py-2.5 border-y border-black/5">
-              <span className="text-xs font-bold text-brand-primary-text">Show Only Available Devices (In-Stock)</span>
+              <span className="text-xs font-bold text-brand-primary-text">In Stock Only</span>
               <input
                 type="checkbox"
                 checked={inStockOnly}
@@ -643,7 +643,7 @@ export default function CatalogView({
                 onClick={() => setIsMobileFilterOpen(false)}
                 className="flex-[2] py-3.5 bg-brand-luxury text-white text-xs font-bold rounded-full active:scale-95 transition-all text-center shadow-md"
               >
-                Apply Directory Matching
+                Show Products
               </button>
             </div>
           </div>

@@ -30,24 +30,24 @@ export default function ContactView() {
 
   const faqs = [
     {
-      q: "Do you have certified physical repair specialists locally?",
-      a: "Yes. Our registered TechHead workshop centers are staffed by master electrical engineers capable of executing motherboard micro-soldering, restoring liquid oxidized ports, and replacing display panels under absolute dustless conditions."
+      q: "Can you fix my devices locally?",
+      a: "Yes! Our store has a real repair workshop. Our friendly team can fix cracked screens, water damage, and other common hardware issues right here."
     },
     {
-      q: "How long does priority carrier dispatch and transit take?",
-      a: "Orders completed before 14:00 are compiled and dispatched on the same business day. Delivery bounds vary: Priority Ground transit takes 3-5 days, while Priority Overnight Express guarantees arrival on the very next morning."
+      q: "How long does shipping take?",
+      a: "If you order before 2:00 PM, we ship it out the same day! Standard ground shipping takes 3 to 5 days, and express shipping takes 1 day."
     },
     {
-      q: "Can I inspect pre-built creative workstations in person before purchasing?",
-      a: "Absolutely. Our flagship offices contain hands-on demo bays where you can load your personal creator software (e.g. video rendering, visual tools) onto our X1 Ultra Workstation or CoreBook Air to inspect thermodynamic and frame metrics directly."
+      q: "Can I try out products in your store?",
+      a: "Yes, of course! We have a hands-on demo table in our store where you can test out our phones, laptops, and accessories to see how they feel before you buy."
     },
     {
-      q: "What does the standard 24-Month TechHead Care protection cover?",
-      a: "Our warranty covers physical hardware components against failure, including memory degradation, thermal fan friction, battery capacity limits, and controller drift. It does not cover user water accidents (unless registered under our premium Accidental Care tier)."
+      q: "What does your 2-year warranty cover?",
+      a: "Our warranty covers any natural hardware problems, like a screen stops working or a battery doesn't hold a charge. It does not cover accidental damage like drops or spills."
     },
     {
-      q: "How do you secure dynamic transaction metadata under checkout?",
-      a: "Our checkout corridors utilize isolated Zero-Knowledge payment encryption. Card data compiles directly into verified cryptographic token signatures, ensuring credit card details resides completely invisible to our local servers."
+      q: "Is my credit card safe here?",
+      a: "Yes, completely! We use secure checkout systems. Your credit card details are handled safely and are never stored on our servers."
     }
   ];
 
@@ -56,12 +56,12 @@ export default function ContactView() {
       
       {/* Page Title */}
       <div className="space-y-2">
-        <span className="text-[10px] font-bold text-brand-electric uppercase tracking-widest leading-none block">Helpdesk Terminal</span>
+        <span className="text-[10px] font-bold text-brand-electric uppercase tracking-widest leading-none block">Need Help?</span>
         <h1 className="text-3xl md:text-4.5xl font-extrabold tracking-tight text-brand-primary-text font-display">
-          Support & Local Lab Sitemaps
+          Contact Us
         </h1>
         <p className="text-xs sm:text-sm text-brand-secondary-text">
-          Connect directly with lab engineers or explore answers inside our curated hardware knowledge directory.
+          Get in touch with us or check our common questions below.
         </p>
       </div>
 
@@ -71,17 +71,17 @@ export default function ContactView() {
         <div className="md:col-span-5 space-y-6">
           <div className="bg-white border border-black/5 rounded-[24px] p-6 shadow-premium space-y-5">
             <h3 className="text-xs font-bold uppercase tracking-wider text-brand-primary-text border-b border-black/[0.04] pb-2 leading-none">
-              Lab Flagship Coordinates
+              Store Location
             </h3>
 
             <div className="space-y-4 text-xs">
               <div className="flex gap-3 align-start">
                 <MapPin className="w-5 h-5 text-brand-muted shrink-0" />
                 <div className="space-y-0.5">
-                  <h4 className="font-bold text-brand-primary-text leading-tight font-display">TechHead Flagship Labs</h4>
+                  <h4 className="font-bold text-brand-primary-text leading-tight font-display">TechHead Store</h4>
                   <p className="text-brand-secondary-text leading-normal">
                     100 Electronics Ave, Suite 300<br />
-                    TechCity Center, CA 94103
+                    San Francisco, CA 94103
                   </p>
                 </div>
               </div>
@@ -89,11 +89,11 @@ export default function ContactView() {
               <div className="flex gap-3 align-start border-t border-black/[0.02] pt-3">
                 <Clock className="w-5 h-5 text-brand-muted shrink-0" />
                 <div className="space-y-0.5">
-                  <h4 className="font-bold text-brand-primary-text leading-tight font-display">Laboratory Hours</h4>
+                  <h4 className="font-bold text-brand-primary-text leading-tight font-display">Store Hours</h4>
                   <p className="text-brand-secondary-text leading-normal">
                     Mon - Fri: 08:30 - 18:30<br />
                     Saturday: 10:00 - 16:00<br />
-                    Sunday: Closed (Diagnostics testing only)
+                    Sunday: Closed
                   </p>
                 </div>
               </div>
@@ -101,7 +101,7 @@ export default function ContactView() {
               <div className="flex gap-3 align-start border-t border-black/[0.02] pt-3">
                 <Phone className="w-5 h-5 text-brand-muted shrink-0" />
                 <div className="space-y-0.5">
-                  <h4 className="font-bold text-brand-primary-text leading-tight">Direct Phone Desk</h4>
+                  <h4 className="font-bold text-brand-primary-text leading-tight">Call Us</h4>
                   <p className="text-brand-secondary-text font-semibold font-mono">
                     +1 (800) 555-TECH
                   </p>
@@ -114,10 +114,10 @@ export default function ContactView() {
           <div className="p-5 rounded-[24px] bg-[#EEEEEB] border border-white text-xs space-y-3 shadow-premium">
             <span className="font-extrabold text-stone-900 uppercase tracking-wider flex items-center gap-1">
               <ShieldCheck className="w-4 h-4 text-brand-success" />
-              100% Secure Communications
+              Your Privacy is Protected
             </span>
             <p className="text-brand-secondary-text leading-released">
-              All communications, message metadata, and service questions transit through end-to-end SSL encryption filters.
+              We keep all your messages and info safe and private. We never share your email with anyone else.
             </p>
           </div>
         </div>
@@ -125,20 +125,20 @@ export default function ContactView() {
         {/* Right Side: Message form (7 columns) */}
         <div className="md:col-span-7 bg-white p-6 md:p-8 rounded-[28px] border border-black/5 shadow-premium space-y-5">
           <div className="space-y-0.5">
-            <span className="text-[10px] font-bold text-brand-muted uppercase tracking-wider">SECURE MESSAGING PANEL</span>
-            <h2 className="text-lg font-bold text-brand-primary-text font-display">Send secure dispatch request</h2>
+            <span className="text-[10px] font-bold text-brand-muted uppercase tracking-wider">SEND A MESSAGE</span>
+            <h2 className="text-lg font-bold text-brand-primary-text font-display">Send a message to our team</h2>
           </div>
 
           {formSubmitted ? (
             <div className="p-5 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-brand-primary-text font-semibold space-y-2 text-center">
               <CheckCircle className="w-8 h-8 text-emerald-600 mx-auto animate-bounce" />
-              <div className="text-sm font-bold text-stone-900">Message Transferred</div>
-              <p className="text-brand-secondary-text font-normal">Our laboratory dispatcher has received your message and will reply via email shortly.</p>
+              <div className="text-sm font-bold text-stone-900">Message Sent!</div>
+              <p className="text-brand-secondary-text font-normal">We got your message! Our team will reply to your email soon.</p>
             </div>
           ) : (
             <form onSubmit={handleMessageSubmit} className="space-y-4 text-xs">
               <div className="space-y-1 text-left">
-                <label className="font-bold text-brand-primary-text uppercase">Caller Name</label>
+                <label className="font-bold text-brand-primary-text uppercase">Your Name</label>
                 <input 
                   type="text" 
                   value={name}
@@ -150,38 +150,38 @@ export default function ContactView() {
               </div>
 
               <div className="space-y-1 text-left">
-                <label className="font-bold text-brand-primary-text uppercase">Verified return email</label>
+                <label className="font-bold text-brand-primary-text uppercase">Your Email</label>
                 <input 
                   type="email" 
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="jane@creativestudios.com" 
+                  placeholder="jane@example.com" 
                   required
                   className="w-full bg-[#FAFAF8] border border-black/10 px-4 py-3 rounded-xl text-xs text-brand-primary-text focus:outline-none focus:border-brand-primary"
                 />
               </div>
 
               <div className="space-y-1 text-left">
-                <label className="font-bold text-brand-primary-text uppercase block">Subject Category</label>
+                <label className="font-bold text-brand-primary-text uppercase block">What is this about?</label>
                 <select
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
                   className="w-full bg-[#FAFAF8] border border-black/10 px-4 py-3 rounded-xl text-xs font-bold text-brand-primary-text focus:outline-none"
                 >
-                  <option value="Product Question">Product Specification inquiry</option>
-                  <option value="Repair Status">Active Repair diagnostic check</option>
-                  <option value="Corporate Order">Enterprise volume quote</option>
-                  <option value="Refund Help">Return or Carrier shipping issue</option>
+                  <option value="Product Question">Questions about a product</option>
+                  <option value="Repair Status">Check my repair status</option>
+                  <option value="Corporate Order">Buying in bulk</option>
+                  <option value="Refund Help">Help with returns or shipping</option>
                 </select>
               </div>
 
               <div className="space-y-1 text-left">
-                <label className="font-bold text-brand-primary-text uppercase">Detailed Support Message</label>
+                <label className="font-bold text-brand-primary-text uppercase">Your Message</label>
                 <textarea 
                   rows={4}
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
-                  placeholder="Draft your query details..." 
+                  placeholder="Write your message here..." 
                   required
                   className="w-full bg-[#FAFAF8] border border-black/10 px-4 py-3 rounded-xl text-xs text-brand-primary-text focus:outline-none"
                 />
@@ -192,7 +192,7 @@ export default function ContactView() {
                 className="w-full py-4 bg-brand-luxury text-white hover:bg-black/95 text-xs font-bold rounded-full active:scale-95 transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-md"
               >
                 <Send className="w-3.5 h-3.5" />
-                Transfer secure message
+                Send Message
               </button>
             </form>
           )}
@@ -205,7 +205,7 @@ export default function ContactView() {
       <section className="pt-12 border-t border-black/10 text-left space-y-6">
         <h2 className="text-2xl font-extrabold text-brand-primary-text font-display flex items-center gap-1.5 leading-none">
           <HelpCircle className="w-5.5 h-5.5 text-brand-muted shrink-0" />
-          Hardware & Service Knowledge Directory
+          Frequently Asked Questions
         </h2>
 
         <div className="divide-y divide-black/5 bg-white border border-black/5 rounded-[28px] overflow-hidden shadow-premium">

@@ -46,17 +46,17 @@ export default function OrderTrackingView({
       setErrorMessage('');
     } else {
       setSearchedOrder(null);
-      setErrorMessage(`No shipment or order receipt matched "${query}". Verify code format (e.g. TH-2026-XXXX).`);
+      setErrorMessage(`We couldn't find any order with code "${query}". Please check your order number and try again.`);
     }
   };
 
   // Simulated live tracking milestones
   const milestones = [
-    { label: 'Order Placed & Secured', desc: 'Secure receipt registered under verified crypto shield.', completed: true },
-    { label: 'Thermodynamic Diagnostics Approved', desc: 'Hardware components compiled and checked under active load blocks.', completed: true },
-    { label: 'Priority Carrier Dispatched', desc: 'Parcel packaged in high-end corrugated safety hull.', completed: searchedOrder ? searchedOrder.status !== 'Order Placed' && searchedOrder.status !== 'Processing' : false },
-    { label: 'Out for Local Delivery', desc: 'Parcel resides inside delivery carrier transit corridor.', completed: searchedOrder ? searchedOrder.status === 'Out for Delivery' || searchedOrder.status === 'Delivered' : false },
-    { label: 'Delivered Sourced', desc: 'Hand-delivered to client receiver.', completed: searchedOrder ? searchedOrder.status === 'Delivered' : false }
+    { label: 'Order Placed', desc: 'We received your order and are preparing it.', completed: true },
+    { label: 'Quality Checked', desc: 'We checked each item to make sure everything works perfectly.', completed: true },
+    { label: 'Shipped', desc: 'Your package has been handed over to the delivery carrier.', completed: searchedOrder ? searchedOrder.status !== 'Order Placed' && searchedOrder.status !== 'Processing' : false },
+    { label: 'Out for Delivery', desc: 'Your order is with a local delivery driver and will arrive today.', completed: searchedOrder ? searchedOrder.status === 'Out for Delivery' || searchedOrder.status === 'Delivered' : false },
+    { label: 'Delivered', desc: 'Your package has been delivered to your door.', completed: searchedOrder ? searchedOrder.status === 'Delivered' : false }
   ];
 
   return (
@@ -66,13 +66,13 @@ export default function OrderTrackingView({
       <div className="space-y-2">
         <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-luxury text-white text-[10px] font-bold uppercase tracking-wider">
           <Truck className="w-3.5 h-3.5 text-brand-accent animate-pulse" />
-          Real-time Logistic Radar
+          Track Your Order
         </div>
         <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-brand-primary-text font-display">
-          Track Active Shipments
+          Track Your Order
         </h1>
         <p className="text-xs sm:text-sm text-brand-secondary-text leading-relaxed">
-          Input your unique delivery receipt or triage invoice code below to monitor live transit maps and dispatch timestamps.
+          Enter your order number or repair ticket below to see where your package is.
         </p>
       </div>
 
@@ -87,7 +87,7 @@ export default function OrderTrackingView({
               type="text" 
               value={searchVal}
               onChange={(e) => setSearchVal(e.target.value)}
-              placeholder="Enter Order Code (e.g. TH-2026-X84A or TH-2026-1142)"
+              placeholder="Enter your order number (e.g., TH-2026-1234)"
               required
               className="w-full bg-[#FAFAF8] border border-black/10 py-3.5 pl-12 pr-4 rounded-xl text-xs font-mono uppercase text-brand-primary-text placeholder-brand-muted focus:outline-none"
             />
@@ -117,23 +117,23 @@ export default function OrderTrackingView({
             <div className="absolute inset-0 dot-pattern pointer-events-none" />
             
             <div className="space-y-1 text-left relative z-10">
-              <span className="text-brand-muted font-bold uppercase text-[9px]">Parcel Transit Code</span>
+              <span className="text-brand-muted font-bold uppercase text-[9px]">Order Number</span>
               <div className="font-mono text-sm font-bold text-stone-900">{searchedOrder.id}</div>
-              <span className="text-brand-electric font-semibold">Carrier: TechHead FastTransit</span>
+              <span className="text-brand-electric font-semibold">Delivery: Courier Service</span>
             </div>
 
             <div className="space-y-1 text-left">
-              <span className="text-brand-muted font-bold uppercase text-[9px]">Sitemaped Destination</span>
+              <span className="text-brand-muted font-bold uppercase text-[9px]">Delivery Address</span>
               <div className="font-bold text-stone-900 leading-tight">{searchedOrder.shippingAddress.name}</div>
               <span className="text-brand-secondary-text truncate block">{searchedOrder.shippingAddress.address}, {searchedOrder.shippingAddress.city}</span>
             </div>
 
             <div className="space-y-1 text-left">
-              <span className="text-brand-muted font-bold uppercase text-[9px]">Delivery Estimates</span>
+              <span className="text-brand-muted font-bold uppercase text-[9px]">Expected Delivery</span>
               <div className="font-mono text-base font-extrabold text-[#111111]">{searchedOrder.estimatedDelivery}</div>
               <span className="text-brand-success font-semibold flex items-center gap-1 text-[11px]">
                 <Clock className="w-3.5 h-3.5" />
-                In Transit Route
+                In Transit
               </span>
             </div>
           </div>
@@ -145,7 +145,7 @@ export default function OrderTrackingView({
             
             <h3 className="text-sm font-bold text-brand-primary-text uppercase tracking-wider flex items-center gap-1.5 border-b border-black/[0.04] pb-3 relative z-10">
               <Box className="w-4.5 h-4.5 text-brand-muted animate-pulse" />
-              Detailed Shipment Logs
+              Shipping Updates
             </h3>
 
             <div className="space-y-6 relative pl-5 border-l border-neutral-100">
@@ -174,11 +174,11 @@ export default function OrderTrackingView({
           {/* Quiet support block */}
           <div className="p-4 bg-[#EEEEEB] rounded-2xl flex justify-between items-center text-xs">
             <div className="space-y-0.5">
-              <span className="font-bold text-brand-primary-text">Questions regarding shipment parameters?</span>
-              <p className="text-brand-secondary-text">Talk directly with our local transport dispatchers to reschedule timing details.</p>
+              <span className="font-bold text-brand-primary-text">Need help with your delivery?</span>
+              <p className="text-brand-secondary-text">Contact us or get in touch with our friendly team to update details.</p>
             </div>
             <button className="px-4 py-2 bg-white text-xs font-bold rounded-full shadow-sm text-brand-primary-text hover:bg-neutral-50 active:scale-95">
-              Contact Carrier
+              Contact Us
             </button>
           </div>
         </div>
@@ -192,9 +192,9 @@ export default function OrderTrackingView({
             <MapPin className="w-5 h-5 text-brand-muted" />
           </div>
           <div className="space-y-1.5 text-center">
-            <h3 className="text-base font-bold text-brand-primary-text font-display">No Shipment track selected</h3>
+            <h3 className="text-base font-bold text-brand-primary-text font-display">Track your package</h3>
             <p className="text-xs text-brand-secondary-text max-w-sm mx-auto leading-relaxed">
-              We need a valid unique delivery receipt key to track components. Try registering a buy transaction using our secure distraction-free checkout, or paste a typical code like:
+              Please enter an order number to track your package, or try clicking one of these codes:
             </p>
           </div>
           <div className="flex gap-2 justify-center max-w-xs mx-auto">

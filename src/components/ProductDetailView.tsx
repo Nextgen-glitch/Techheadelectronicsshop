@@ -88,7 +88,7 @@ export default function ProductDetailView({
         className="inline-flex items-center gap-1.5 text-xs font-bold text-brand-secondary-text hover:text-brand-luxury transition-colors"
       >
         <ArrowLeft className="w-4 h-4" />
-        Return to Catalog Directory
+        Return to Shop
       </button>
 
       {/* Main Structural Detail Segment */}
@@ -158,7 +158,7 @@ export default function ProductDetailView({
           {/* COLOR SWATCH SELECTOR */}
           <div className="space-y-3">
             <h4 className="text-xs font-bold text-brand-primary-text uppercase tracking-wider">
-              Enclosure color: <span className="font-mono text-brand-secondary-text font-semibold">{selectedColor.name}</span>
+              Color: <span className="font-mono text-brand-secondary-text font-semibold">{selectedColor.name}</span>
             </h4>
             <div className="flex gap-2.5">
               {product.colors.map((col) => {
@@ -190,7 +190,7 @@ export default function ProductDetailView({
           {product.storageOptions && (
             <div className="space-y-3 pt-2">
               <h4 className="text-xs font-bold text-brand-primary-text uppercase tracking-wider">
-                Configuration Capacity
+                Storage:
               </h4>
               <div className="flex flex-wrap gap-2">
                 {product.storageOptions.map((opt) => (
@@ -213,9 +213,9 @@ export default function ProductDetailView({
           {/* QUANTITY CONTROL & REAL-TIME AVAILABILITY */}
           <div className="space-y-3 pt-2">
             <h4 className="text-xs font-bold text-brand-primary-text uppercase tracking-wider flex justify-between">
-              <span>Quantity selection:</span>
+              <span>Quantity:</span>
               <span className={`text-[10px] font-mono font-bold ${product.stock < 15 ? 'text-brand-error' : 'text-brand-success'}`}>
-                {product.stock} items remaining in vault
+                {product.stock} left in stock
               </span>
             </h4>
             
@@ -261,7 +261,7 @@ export default function ProductDetailView({
               }}
               className="px-6 py-4 bg-transparent border-[2px] border-brand-luxury text-brand-primary-text text-xs font-bold rounded-full active:scale-95 transition-all outline-none text-center"
             >
-              Buy Directly Now
+              Buy Now
             </button>
             
             <button
@@ -277,11 +277,11 @@ export default function ProductDetailView({
           <div className="p-4 bg-brand-secondary border border-black/5 rounded-[20px] grid grid-cols-2 gap-3 text-xs leading-tight">
             <div className="flex items-center gap-2">
               <Shield className="w-4 h-4 text-indigo-500 shrink-0" />
-              <span>Full 24-Month TechHead Care Warranty Included</span>
+              <span>Full 24-Month Warranty Included</span>
             </div>
             <div className="flex items-center gap-2">
               <RotateCcw className="w-4 h-4 text-emerald-500 shrink-0" />
-              <span>Free returns on shipping within 30 days</span>
+              <span>Free 30-Day Returns</span>
             </div>
           </div>
 
@@ -290,10 +290,10 @@ export default function ProductDetailView({
             <div className="space-y-0.5 max-w-[80%]">
               <div className="font-bold inline-flex items-center gap-1">
                 <Wrench className="w-3.5 h-3.5 text-[#FF5C5C]" />
-                Accidental hardware damage?
+                Need a repair?
               </div>
               <p className="text-brand-secondary-text font-normal leading-normal">
-                Our local workshop repairs screens, batteries, motherboard ports, and services fluid damage.
+                We can fix screens, batteries, charging ports, and water damage in our store.
               </p>
             </div>
             <button
@@ -312,9 +312,9 @@ export default function ProductDetailView({
       <section className="pt-8 border-t border-black/5">
         <div className="flex justify-start gap-4 border-b border-black/5 pb-3">
           {[
-            { id: 'specs', label: 'Technical Specifications' },
-            { id: 'story', label: 'Product Story & Hardware' },
-            { id: 'warranty', label: 'TechHead Support Warranties' },
+            { id: 'specs', label: 'Product Details' },
+            { id: 'story', label: 'About This Product' },
+            { id: 'warranty', label: 'Warranty & Returns' },
           ].map((t) => (
             <button
               key={t.id}
@@ -361,7 +361,7 @@ export default function ProductDetailView({
               ))
             ) : (
               <div className="text-xs text-brand-secondary-text py-4 leading-relaxed max-w-md">
-                This {product.name} has been custom engineered under absolute precision. Sourced directly from our mechanical partner labs, each unit undergoes strict physical impedance, frequency feedback, and memory check verification loops.
+                This product is fully tested and ready to use. We check every single item carefully to make sure it works perfectly before we sell it.
               </div>
             )}
           </div>
@@ -370,18 +370,18 @@ export default function ProductDetailView({
         {/* Tab Content 3: Warranty */}
         {tabIndex === 'warranty' && (
           <div className="py-6 max-w-2xl text-left space-y-4">
-            <h3 className="text-base font-bold text-brand-primary-text font-display">TechHead Care Support Platform</h3>
+            <h3 className="text-base font-bold text-brand-primary-text font-display">Easy Repairs and Help</h3>
             <p className="text-xs text-brand-secondary-text leading-released">
-              Our 24-month warranty provides immediate, physical replacement of components or absolute factory replacement parts directly at our local repair counters. If you experience hardware failure, you can choose to skip shipping queues and visit one of our registered engineers in-person.
+              Our 12-month warranty covers all repairs or replacements. If anything goes wrong, you can bring it to our store and we will fix it for you.
             </p>
             <div className="grid grid-cols-2 gap-4 pt-2">
               <div className="space-y-1">
-                <div className="text-[10px] uppercase font-bold text-brand-muted">In-Store Diagnostic turnaround</div>
-                <div className="text-xs font-semibold text-brand-primary-text font-mono">Under 45 Minutes</div>
+                <div className="text-[10px] uppercase font-bold text-brand-muted">In-Store Repair Time</div>
+                <div className="text-xs font-semibold text-brand-primary-text font-mono">Usually under 45 minutes</div>
               </div>
               <div className="space-y-1">
-                <div className="text-[10px] uppercase font-bold text-brand-muted">Remote support contact</div>
-                <div className="text-xs font-semibold text-brand-primary-text font-mono">24/7 Engineers desk</div>
+                <div className="text-[10px] uppercase font-bold text-brand-muted">Need help online?</div>
+                <div className="text-xs font-semibold text-brand-primary-text font-mono">We are here 24/7</div>
               </div>
             </div>
           </div>
@@ -392,12 +392,12 @@ export default function ProductDetailView({
       <section className="pt-8 border-t border-black/5">
         <h3 className="text-xl font-bold text-brand-primary-text font-display mb-6 flex items-center gap-2">
           <MessageSquare className="w-5 h-5 text-brand-muted" />
-          Client Evaluation Records ({matchedReviews.length})
+          Customer Reviews ({matchedReviews.length})
         </h3>
 
         {matchedReviews.length === 0 ? (
           <div className="text-xs text-brand-muted italic py-2">
-            No specific client evaluation records listed for this device type yet. Register purchase to leave feedback.
+            No reviews for this product yet. Be the first to let us know what you think!
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -418,7 +418,7 @@ export default function ProductDetailView({
                   {rev.avatar && <img src={rev.avatar} alt="User Avatar" className="w-8 h-8 rounded-full border border-black/5 object-cover" />}
                   <div>
                     <h5 className="text-xs font-bold text-brand-primary-text">{rev.userName}</h5>
-                    <span className="text-[9px] text-brand-muted font-bold uppercase tracking-wider">VERIFIED RECIPIENT</span>
+                    <span className="text-[9px] text-brand-muted font-bold uppercase tracking-wider">Verified Buyer</span>
                   </div>
                 </div>
               </div>
@@ -431,7 +431,7 @@ export default function ProductDetailView({
       {relatedProducts.length > 0 && (
         <section className="pt-12 border-t border-black/5">
           <h3 className="text-xl font-bold text-brand-primary-text font-display mb-6">
-            Related Hardware Curations
+            Related Products
           </h3>
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
@@ -453,7 +453,7 @@ export default function ProductDetailView({
                 <div className="flex justify-between items-center pt-2.5 border-t border-black/5 mt-3 text-xs">
                   <span className="font-bold font-mono">${prod.price}</span>
                   <span className="text-[9px] font-bold text-brand-electric uppercase tracking-wider flex items-center gap-0.5">
-                    Configure <ArrowRight className="w-3 h-3" />
+                    View Details <ArrowRight className="w-3 h-3" />
                   </span>
                 </div>
               </div>

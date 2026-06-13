@@ -133,15 +133,15 @@ export default function RepairView({
           <div className="space-y-3 relative z-10">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/5 text-[10px] font-bold uppercase tracking-wider text-[#FF5C5C]">
               <Wrench className="w-3.5 h-3.5" />
-              Physical Laboratory Support
+              Need Help? Book a Repair
             </div>
             
             <h1 className="text-3xl md:text-4.5xl font-extrabold tracking-tight font-display leading-[1.12]">
-              Device Diagnostics & Restorations
+              Book a Repair
             </h1>
             
             <p className="text-xs md:text-sm text-gray-300 max-w-xl leading-relaxed">
-              Restore high-end machinery securely. Our registered electrical workshop replaces displays, revives power channels, and services oxidized motherboards under absolute ISO dustless standards.
+              Get your device fixed quickly. We repair broken screens, replace dead batteries, clean water damage, and fix charging ports right in our store.
             </p>
           </div>
         </div>
@@ -151,16 +151,16 @@ export default function RepairView({
       {step === 1 && (
         <div className="space-y-6">
           <div className="space-y-1">
-            <h2 className="text-lg font-bold text-brand-primary-text font-display">Step 1: Select Faulty Device Class</h2>
-            <p className="text-xs text-brand-secondary-text">Identify what platform structure requires diagnostic testing and configuration.</p>
+            <h2 className="text-lg font-bold text-brand-primary-text font-display">Step 1: What device needs help?</h2>
+            <p className="text-xs text-brand-secondary-text">Tell us the type of device you want us to repair.</p>
           </div>
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {[
-              { id: 'Phones', label: 'Smartphones Repairs', desc: 'Screen, port, battery swaps', icon: Smartphone, color: 'text-rose-500' },
-              { id: 'Laptops', label: 'Notebook workstation', desc: 'Motherboard, active fan diagnostics', icon: Laptop, color: 'text-indigo-500' },
-              { id: 'Tablets', label: 'Pro-Art Tablets', desc: 'Glass, micro-digitizers calibration', icon: Tablet, color: 'text-emerald-500' },
-              { id: 'Gaming', label: 'Handheld & Consoles', desc: 'Cooling checks, tactile keys', icon: Gamepad, color: 'text-orange-500' },
+              { id: 'Phones', label: 'Phones', desc: 'Screens, charging ports, and battery swaps', icon: Smartphone, color: 'text-rose-500' },
+              { id: 'Laptops', label: 'Laptops', desc: 'Battery replacements, fan issues, and diagnostics', icon: Laptop, color: 'text-indigo-500' },
+              { id: 'Tablets', label: 'Tablets', desc: 'Cracked screens, glass repairs, and calibration', icon: Tablet, color: 'text-emerald-500' },
+              { id: 'Gaming', label: 'Gaming Gear', desc: 'Console cleaning, stuck buttons, and power issues', icon: Gamepad, color: 'text-orange-500' },
             ].map((opt) => {
               const active = deviceType === opt.id;
               const IconComp = opt.icon;
@@ -191,7 +191,7 @@ export default function RepairView({
               onClick={handleStep1Submit}
               className="px-8 py-3.5 bg-brand-luxury text-white hover:bg-black/90 text-xs font-bold rounded-full active:scale-95 transition-transform flex items-center gap-1 shadow-md cursor-pointer"
             >
-              Configure Details
+              Next step
               <ArrowRight className="w-4 h-4 text-white" />
             </button>
           </div>
@@ -206,18 +206,18 @@ export default function RepairView({
           
           <div className="space-y-1 relative z-10">
             <span className="text-[10px] font-bold text-brand-muted uppercase tracking-wider">Step 2 of 4</span>
-            <h2 className="text-lg font-bold text-brand-primary-text font-display">Specify Brand & Issue Symptoms</h2>
-            <p className="text-xs text-brand-secondary-text">Identify system characteristics to calibrate diagnostics tools correctly.</p>
+            <h2 className="text-lg font-bold text-brand-primary-text font-display">Tell us about the issue</h2>
+            <p className="text-xs text-brand-secondary-text">Tell us the brand name and what needs fixing.</p>
           </div>
 
           <div className="space-y-4">
             <div className="space-y-2">
-              <label className="text-xs font-bold text-brand-primary-text uppercase block">Model Brand & Citation Name</label>
+              <label className="text-xs font-bold text-brand-primary-text uppercase block">Device Brand and Model</label>
               <input 
                 type="text" 
                 value={brandModel}
                 onChange={(e) => setBrandModel(e.target.value)}
-                placeholder="e.g. MacBook Pro M1 Max 16-inch or iPhone 15 Pro Max" 
+                placeholder="e.g., iPhone 15, MacBook Pro 2022" 
                 required
                 className="w-full bg-[#FAFAF8] border border-black/10 px-4 py-3 rounded-xl text-xs text-brand-primary-text focus:outline-none focus:border-brand-primary"
               />
@@ -225,35 +225,35 @@ export default function RepairView({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <label className="text-xs font-bold text-brand-primary-text uppercase block">Primary Fault Issue Category</label>
+                <label className="text-xs font-bold text-brand-primary-text uppercase block">What is the main problem?</label>
                 <select
                   value={issue}
                   onChange={(e) => setIssue(e.target.value)}
                   className="w-full bg-[#FAFAF8] border border-black/10 px-4 py-3 rounded-xl text-xs font-bold text-brand-primary-text focus:outline-none"
                 >
-                  <option value="Screen Glass Replacement">Broken Display / Glass Replacement</option>
-                  <option value="Lithium Battery swap">Lithium Battery replacement</option>
-                  <option value="Motherboard Power Service">Liquid damage or Motherboard loops</option>
-                  <option value="Fluid Oxidation clean">Oxidized charge port restoration</option>
-                  <option value="Software flash diagnostic">Software flash diagnostic</option>
+                  <option value="Screen Glass Replacement">Broken screen or glass repair</option>
+                  <option value="Lithium Battery swap">Battery replacement</option>
+                  <option value="Motherboard Power Service">Water damage or won't turn on</option>
+                  <option value="Fluid Oxidation clean">Charging port won't work</option>
+                  <option value="Software flash diagnostic">Software crashes or updates</option>
                 </select>
               </div>
 
               <div className="space-y-2 text-xs">
-                <span className="font-bold text-brand-primary-text uppercase block">Estimated Base Price quote</span>
+                <span className="font-bold text-brand-primary-text uppercase block">Estimated Price</span>
                 <div className="p-3 rounded-xl bg-orange-50/50 border border-orange-200 font-mono text-base font-extrabold text-brand-primary-text mt-1">
-                  ${estimatedPriceQuote} <span className="text-[10px] font-sans text-brand-muted font-normal uppercase tracking-wider">Including components</span>
+                  ${estimatedPriceQuote} <span className="text-[10px] font-sans text-brand-muted font-normal uppercase tracking-wider">Parts and labor included</span>
                 </div>
               </div>
             </div>
 
             <div className="space-y-2 text-left">
-              <label className="text-xs font-bold text-brand-primary-text uppercase block">Additional engineering symptoms (optional)</label>
+              <label className="text-xs font-bold text-brand-primary-text uppercase block">Other notes (optional)</label>
               <textarea 
                 rows={3}
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                placeholder="Describe performance details or specific fluid incidents..." 
+                placeholder="Describe any other problems or how it happened..." 
                 className="w-full bg-[#FAFAF8] border border-black/10 px-4 py-3 rounded-xl text-xs text-brand-primary-text focus:outline-none"
               />
             </div>
@@ -273,7 +273,7 @@ export default function RepairView({
               type="submit"
               className="flex-[2] py-3.5 bg-brand-luxury text-white hover:bg-black/90 text-xs font-bold rounded-full text-center active:scale-95 transition-all flex items-center justify-center gap-1 cursor-pointer"
             >
-              Choose Appointment Mode
+              Choose Service Mode
               <ArrowRight className="w-4 h-4 text-white" />
             </button>
           </div>
@@ -288,16 +288,16 @@ export default function RepairView({
           
           <div className="space-y-1 relative z-10">
             <span className="text-[10px] font-bold text-brand-muted uppercase tracking-wider">Step 3 of 4</span>
-            <h2 className="text-lg font-bold text-brand-primary-text font-display">Service Logistics Mode & Timing Check</h2>
-            <p className="text-xs text-brand-secondary-text">Select how our electrical engineers should coordinate diagnose operations.</p>
+            <h2 className="text-lg font-bold text-brand-primary-text font-display">How should we service your device?</h2>
+            <p className="text-xs text-brand-secondary-text">Choose whether you want to drop it off or mail it with ease.</p>
           </div>
 
           {/* Mode selections */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {[
-              { mode: 'Carry-In', desc: 'Diagnostics while you wait at local counter', sub: 'turnaround ~45m' },
-              { mode: 'Mail-In', desc: 'Secure safety corrugated kit sent to your door', sub: 'turnaround ~3-5 days' },
-              { mode: 'Home Visit', desc: 'Mobile technician visits home workspace setup', sub: 'Add $45 travel surcharge' },
+              { mode: 'Carry-In', desc: 'Bring it to us', sub: 'takes about 45 minutes' },
+              { mode: 'Mail-In', desc: 'Mail it to us', sub: 'takes about 3 to 5 days' },
+              { mode: 'Home Visit', desc: 'We come to you', sub: 'additional fee applies' },
             ].map((opt) => {
               const active = serviceMode === opt.mode;
               return (
@@ -322,7 +322,7 @@ export default function RepairView({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
             <div className="space-y-2 text-left">
-              <label className="text-xs font-bold text-brand-primary-text uppercase block">Pick Scheduled Date</label>
+              <label className="text-xs font-bold text-brand-primary-text uppercase block">Choose a date</label>
               <input 
                 type="date"
                 value={date}
@@ -333,17 +333,17 @@ export default function RepairView({
             </div>
             
             <div className="space-y-2 text-left">
-              <label className="text-xs font-bold text-brand-primary-text uppercase block">Calendar timing Block</label>
+              <label className="text-xs font-bold text-brand-primary-text uppercase block">Choose a time slot</label>
               <select
                 value={time}
                 onChange={(e) => setTime(e.target.value)}
                 required
                 className="w-full bg-[#FAFAF8] border border-black/10 px-4 py-3 rounded-xl text-xs font-bold text-brand-primary-text focus:outline-none"
               >
-                <option value="">Choose arrival block...</option>
-                <option value="Morning (08:30 - 12:00)">Morning block (08:30 - 12:00)</option>
-                <option value="Midday (12:00 - 15:30)">Midday block (12:00 - 15:30)</option>
-                <option value="Late Afternoon (15:30 - 18:30)">Late Afternoon block (15:30 - 18:30)</option>
+                <option value="">Select a time...</option>
+                <option value="Morning (08:30 - 12:00)">Morning (08:30am - 12:00pm)</option>
+                <option value="Midday (12:00 - 15:30)">Afternoon (12:00pm - 03:30pm)</option>
+                <option value="Late Afternoon (15:30 - 18:30)">Evening (03:30pm - 06:30pm)</option>
               </select>
             </div>
           </div>
@@ -362,7 +362,7 @@ export default function RepairView({
               type="submit"
               className="flex-[2] py-3.5 bg-brand-luxury text-white hover:bg-black/90 text-xs font-bold rounded-full text-center active:scale-95 transition-all flex items-center justify-center gap-1 cursor-pointer"
             >
-              Configure Client Info
+              Tell us how to reach you
               <ArrowRight className="w-4 h-4 text-white" />
             </button>
           </div>
@@ -377,13 +377,13 @@ export default function RepairView({
           
           <div className="space-y-1 relative z-10">
             <span className="text-[10px] font-bold text-brand-muted uppercase tracking-wider">Step 4 of 4</span>
-            <h2 className="text-lg font-bold text-brand-primary-text font-display">Configure Physical Client Info</h2>
-            <p className="text-xs text-brand-secondary-text">Identify yourself to bind with generated case keys and progress check notifications.</p>
+            <h2 className="text-lg font-bold text-brand-primary-text font-display">Your Contact Details</h2>
+            <p className="text-xs text-brand-secondary-text">Please enter your details so we can update you on your repair.</p>
           </div>
 
           <div className="space-y-4">
             <div className="space-y-2">
-              <label className="text-xs font-bold text-brand-primary-text uppercase block">Legal Contact Full Name</label>
+              <label className="text-xs font-bold text-brand-primary-text uppercase block">Your Full Name</label>
               <input 
                 type="text" 
                 value={contactName}
@@ -396,7 +396,7 @@ export default function RepairView({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <label className="text-xs font-bold text-brand-primary-text uppercase block">Notification Email Channel</label>
+                <label className="text-xs font-bold text-brand-primary-text uppercase block">Your Email Address</label>
                 <div className="relative">
                   <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-brand-muted" />
                   <input 
@@ -411,7 +411,7 @@ export default function RepairView({
               </div>
               
               <div className="space-y-2">
-                <label className="text-xs font-bold text-brand-primary-text uppercase block">Mobile Contact number</label>
+                <label className="text-xs font-bold text-brand-primary-text uppercase block">Your Phone Number</label>
                 <div className="relative">
                   <Phone className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-brand-muted" />
                   <input 
@@ -433,10 +433,10 @@ export default function RepairView({
           <div className="p-5 border border-dashed border-red-200 bg-red-50/10 rounded-[20px] text-xs space-y-2">
             <span className="font-extrabold text-[#111111] uppercase tracking-wider flex items-center gap-1 inline-block">
               <ShieldAlert className="w-4 h-4 text-[#FF5C5C]" />
-              Authorized diagnosis overview
+              Repair Details
             </span>
             <p className="text-brand-secondary-text leading-normal">
-              By confirming booking diagnostic, your device will be aligned with specialized engineer arrays. Estimations of ${estimatedPriceQuote} represent total component + labor guidelines. Final values undergo review on-site.
+              By booking this repair, your device will be assigned to a friendly expert helper. The estimate is a guide, and we will confirm the final price once we take a look.
             </p>
           </div>
 
@@ -453,7 +453,7 @@ export default function RepairView({
               id="repair-submit-booking-btn"
               className="flex-[2] py-4 bg-[#FF5C5C] text-white hover:bg-rose-600 text-xs font-extrabold rounded-full text-center active:scale-95 transition-all shadow-heavy flex items-center justify-center gap-1.5 cursor-pointer"
             >
-              Confirm diagnostic reservation — ${estimatedPriceQuote}
+              Book My Repair — ${estimatedPriceQuote}
             </button>
           </div>
         </form>
@@ -471,50 +471,50 @@ export default function RepairView({
             </div>
             
             <div className="space-y-1">
-              <span className="text-[10px] font-bold text-brand-electric uppercase tracking-widest">DIAGNOSTIC CASE OPENED</span>
-              <h1 className="text-3xl font-extrabold text-[#111111] font-display">Triage Ticket Registered</h1>
-              <p className="text-xs text-brand-secondary-text">Case registered securely. An electrical research engineer will take custom measurements shortly.</p>
+              <span className="text-[10px] font-bold text-brand-electric uppercase tracking-widest">REPAIR BOOKED</span>
+              <h1 className="text-3xl font-extrabold text-[#111111] font-display">Repair Request Received</h1>
+              <p className="text-xs text-brand-secondary-text">We received your request. A friendly helper will look at your device soon.</p>
             </div>
           </div>
 
           {/* Ticket Specs invoice */}
           <div className="bg-white rounded-[24px] border border-black/5 p-6 space-y-4 text-xs">
             <div className="flex justify-between items-baseline border-b border-black/5 pb-3">
-              <span className="font-bold text-brand-secondary-text uppercase tracking-wider">Diagnostic Case Ticket</span>
+              <span className="font-bold text-brand-secondary-text uppercase tracking-wider">Repair Ticket</span>
               <span className="font-mono font-bold text-stone-900 text-sm">{generatedCaseId}</span>
             </div>
 
             <div className="space-y-2.5">
               <div className="flex justify-between">
-                <span>Subject Hardware device</span>
+                <span>Device Type</span>
                 <span className="font-semibold text-[#111111]">{brandModel} ({deviceType})</span>
               </div>
               <div className="flex justify-between">
-                <span>Issue Symtoms Identified</span>
+                <span>What needs fixing</span>
                 <span className="font-semibold text-[#111111]">{issue}</span>
               </div>
               <div className="flex justify-between">
-                <span>Coordination Mode</span>
+                <span>Service Mode</span>
                 <span className="font-semibold text-brand-luxury bg-brand-soft border border-black/10 px-2 py-0.5 rounded text-[10px]">{serviceMode}</span>
               </div>
               <div className="flex justify-between">
-                <span>Calibration Timing Block</span>
+                <span>Scheduled Time</span>
                 <span className="font-semibold text-brand-electric">{date} @ {time}</span>
               </div>
               <div className="flex justify-between">
-                <span>Testing Estimate</span>
+                <span>Estimated Price</span>
                 <span className="font-mono font-bold text-stone-900 text-sm">${estimatedPriceQuote}</span>
               </div>
             </div>
 
             <div className="pt-4 border-t border-black/5 flex items-center gap-3 text-stone-800 text-[11px] leading-relaxed">
               <MapPin className="w-5 h-5 text-brand-muted shrink-0" />
-              <span>Diagnostic Center: <b>TechHead Workshop, 100 Electronics Ave, Suite 300 (Carry-In details sent to {contactEmail})</b></span>
+              <span>Repair Location: <b>TechHead Workshop, 100 Electronics Ave, Suite 300 (Carry-In details sent to {contactEmail})</b></span>
             </div>
           </div>
 
           <div className="p-4 bg-red-50/20 border border-dashed border-[#FF5C5C]/20 rounded-xl text-xs text-brand-secondary-text text-left leading-relaxed">
-            🔍 <span className="font-bold text-brand-primary-text">Want to audit engineering queues?</span> Go directly to the <b>Account Workspace</b> to review live status updates or modifications to active repair tickets.
+            🔍 <span className="font-bold text-brand-primary-text">Want to see your repair status?</span> Go to the <b>Account</b> tab to check status updates on your repair.
           </div>
 
           {/* Nav buttons */}
@@ -523,7 +523,7 @@ export default function RepairView({
               onClick={() => onNavigate('account')} // Navigate directly to Account panel where repair tickets reside
               className="px-6 py-4 bg-brand-luxury text-white hover:bg-black/95 text-xs font-bold rounded-full text-center flex items-center justify-center gap-1 cursor-pointer shadow-md"
             >
-              Audit booking status
+              Check status
               <ArrowRight className="w-4 h-4 text-white" />
             </button>
             
@@ -531,7 +531,7 @@ export default function RepairView({
               onClick={handleConclude}
               className="px-6 py-4 bg-transparent border border-black/10 text-brand-primary-text hover:bg-neutral-100 text-xs font-bold rounded-full text-center"
             >
-              Return Home Platform
+              Return to Home Page
             </button>
           </div>
 

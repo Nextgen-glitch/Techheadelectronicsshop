@@ -75,6 +75,7 @@ export interface Product {
 
   // Inventory
   stock: number;
+  quantity?: number;
   reservedStock: number;
   availableStock: number;
   lowStockThreshold: number;

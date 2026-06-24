@@ -1,8 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { db } from '../../firebase';
-import { doc, getDoc, setDoc, collection, query, orderBy, limit, getDocs } from 'firebase/firestore';
 import { toast } from 'sonner';
-import { Server, Link as LinkIcon, RefreshCw, AlertCircle, CheckCircle, Database, Package, Users, ShoppingCart, Clock, Wrench } from 'lucide-react';
+import { Server, Link as LinkIcon, RefreshCw, AlertCircle, CheckCircle, Database, Package, Users, ShoppingCart, Clock, Wrench, Bug } from 'lucide-react';
 
 export function PosIntegrationPage({ onNavigate }: { onNavigate: (view: string) => void }) {
   const [connectionName, setConnectionName] = useState('PHP POS Cloud');
@@ -29,57 +27,39 @@ export function PosIntegrationPage({ onNavigate }: { onNavigate: (view: string) 
   const [logs, setLogs] = useState<any[]>([]);
 
   useEffect(() => {
-    // Load config from Firestore
-    const loadConfig = async () => {
+    // Load config from Backend instead of Firestore directly
+    const loadData = async () => {
       try {
-        const docRef = doc(db, 'settings', 'phppos');
-        const snap = await getDoc(docRef);
-        if (snap.exists()) {
-          const data = snap.data();
+        const configRes = await fetch('/api/pos/config');
+        const configData = await configRes.json();
+        
+        if (configData.success) {
+          const data = configData.config;
           setConnectionName(data.connectionName || 'PHP POS Cloud');
           setAutoSync(data.autoSync || 'manual');
         }
         
-        // Load recent logs
-        const q = query(collection(db, 'syncLogs'), orderBy('startedAt', 'desc'), limit(5));
-        const logsSnap = await getDocs(q);
-        const recentLogs = logsSnap.docs.map(d => ({ id: d.id, ...(d.data() as any) }));
-        setLogs(recentLogs);
+        // Load stats and logs from Backend
+        const statsRes = await fetch('/api/pos/stats');
+        const statsData = await statsRes.json();
         
-        if (recentLogs.length > 0) {
-          setLastSync(new Date(recentLogs[0].completedAt));
+        if (statsData.success) {
+          setStats(statsData.stats);
+          setLogs(statsData.logs);
+          if (statsData.logs.length > 0) {
+            setLastSync(new Date(statsData.logs[0].completedAt || statsData.logs[0].timestamp));
+          }
         }
-        
-        // Calculate basic stats
-        const productsSnap = await getDocs(collection(db, 'products'));
-        let totalValue = 0;
-        productsSnap.forEach(d => {
-          const p = d.data();
-          totalValue += (p.price || 0) * (p.quantity || 0);
-        });
-        
-        const customersSnap = await getDocs(collection(db, 'customers'));
-        const salesSnap = await getDocs(collection(db, 'sales'));
-        const repairsSnap = await getDocs(collection(db, 'repairs'));
-        
-        setStats(prev => ({
-          ...prev,
-          productsInWeb: productsSnap.size,
-          inventoryValue: totalValue,
-          customersSynced: customersSnap.size,
-          ordersSynced: salesSnap.size,
-          repairsSynced: repairsSnap.size,
-          syncErrors: recentLogs.filter((l: any) => l.failureCount > 0).length
-        }));
         
         handleTestConnection(); // Test connection automatically on load
         
       } catch (err) {
-        console.error('Error loading POS config:', err);
+        console.error('Error loading POS data:', err);
+        toast.error('Error loading POS integration data');
       }
     };
     
-    loadConfig();
+    loadData();
   }, []);
 
   const handleTestConnection = async () => {
@@ -109,12 +89,17 @@ export function PosIntegrationPage({ onNavigate }: { onNavigate: (view: string) 
 
   const handleSaveConnection = async () => {
     try {
-      await setDoc(doc(db, 'settings', 'phppos'), {
-        connectionName,
-        autoSync,
-        updatedAt: new Date().toISOString()
-      }, { merge: true });
-      toast.success('Connection settings saved');
+      const res = await fetch('/api/pos/config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ connectionName, autoSync })
+      });
+      const data = await res.json();
+      if (data.success) {
+        toast.success('Connection settings saved');
+      } else {
+        throw new Error(data.message);
+      }
     } catch (err: any) {
       toast.error('Failed to save settings: ' + err.message);
     }
@@ -138,10 +123,29 @@ export function PosIntegrationPage({ onNavigate }: { onNavigate: (view: string) 
       setLastError(err.message);
     } finally {
       setSyncing(null);
-      // Reload logs
-      const q = query(collection(db, 'syncLogs'), orderBy('startedAt', 'desc'), limit(5));
-      const logsSnap = await getDocs(q);
-      setLogs(logsSnap.docs.map(d => ({ id: d.id, ...d.data() })));
+      // Reload stats and logs from Backend
+      const statsRes = await fetch('/api/pos/stats');
+      const statsData = await statsRes.json();
+      if (statsData.success) {
+        setStats(statsData.stats);
+        setLogs(statsData.logs);
+      }
+    }
+  };
+
+  const [diagnosticsData, setDiagnosticsData] = useState<any>(null);
+  const [showDiagnostics, setShowDiagnostics] = useState(false);
+
+  const runSystemDiagnostics = async () => {
+    setShowDiagnostics(true);
+    toast.loading('Running system diagnostics...');
+    try {
+      const res = await fetch('/api/admin/diagnostics');
+      const data = await res.json();
+      setDiagnosticsData(data);
+      toast.success('Diagnostics complete');
+    } catch (err: any) {
+      toast.error('Diagnostics failed: ' + err.message);
     }
   };
 
@@ -152,7 +156,74 @@ export function PosIntegrationPage({ onNavigate }: { onNavigate: (view: string) 
           <h1 className="text-xl font-medium text-admin-text hidden md:block">POS Integration Center</h1>
           <p className="text-sm text-admin-muted mt-1">Connect your store with PHP Point Of Sale Cloud</p>
         </div>
+        <button 
+          onClick={runSystemDiagnostics}
+          className="px-4 py-2 bg-admin-bg border border-admin-border text-admin-muted hover:text-admin-text rounded-lg text-sm font-medium flex items-center gap-2 transition-colors cursor-pointer"
+        >
+          <Bug className="w-4 h-4" /> Run System Diagnostics
+        </button>
       </div>
+
+      {showDiagnostics && diagnosticsData && (
+        <div className="bg-admin-sidebar text-white p-6 rounded-xl border border-admin-primary/20 shadow-xl overflow-hidden relative group">
+          <div className="absolute top-0 right-0 p-4">
+            <button onClick={() => setShowDiagnostics(false)} className="text-admin-muted hover:text-white transition-colors">✕</button>
+          </div>
+          <h3 className="text-lg font-medium mb-4 flex items-center gap-2">
+            <Bug className="w-5 h-5 text-admin-primary" /> System Diagnostics Report
+          </h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
+            <div className="space-y-3">
+              <div className="p-3 bg-white/5 rounded-lg border border-white/10">
+                <div className="font-semibold text-admin-primary mb-1">Firestore Service</div>
+                <div className="flex items-center gap-2">
+                  <div className={`w-2 h-2 rounded-full ${diagnosticsData.firestore.status === 'Connected' ? 'bg-green-500' : 'bg-red-500'}`} />
+                  <span>{diagnosticsData.firestore.status}</span>
+                </div>
+                <div className="text-xs text-white/60 mt-1">{diagnosticsData.firestore.details}</div>
+                {diagnosticsData.firestore.permissionStatus && (
+                  <div className="text-xs text-admin-success-text mt-1">Status: {diagnosticsData.firestore.permissionStatus}</div>
+                )}
+              </div>
+              <div className="p-3 bg-white/5 rounded-lg border border-white/10">
+                <div className="font-semibold text-admin-primary mb-1">PHP POS API</div>
+                <div className="flex items-center gap-2">
+                  <div className={`w-2 h-2 rounded-full ${diagnosticsData.pos.status === 'Connected' ? 'bg-green-500' : 'bg-red-500'}`} />
+                  <span>{diagnosticsData.pos.status}</span>
+                </div>
+                <div className="text-xs text-white/60 mt-1">{diagnosticsData.pos.details}</div>
+              </div>
+            </div>
+            <div className="space-y-3">
+              <div className="p-3 bg-white/5 rounded-lg border border-white/10">
+                <div className="font-semibold text-admin-primary mb-1">Environment Check</div>
+                <div className="space-y-1 text-xs">
+                  <div className="flex justify-between">
+                    <span className="text-white/60">Node Env:</span>
+                    <span>{diagnosticsData.environment.nodeEnv}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-white/60">Firebase Config:</span>
+                    <span>{diagnosticsData.environment.hasConfig ? 'Found' : 'Missing'}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-white/60">Config Loaded:</span>
+                    <span className={diagnosticsData.firestore.configLoaded ? 'text-green-400' : 'text-red-400'}>
+                      {diagnosticsData.firestore.configLoaded ? 'Yes' : 'No'}
+                    </span>
+                  </div>
+                </div>
+              </div>
+              <button 
+                onClick={runSystemDiagnostics}
+                className="w-full py-2 bg-admin-primary/20 hover:bg-admin-primary/40 text-admin-primary rounded-lg border border-admin-primary/30 transition-all font-medium"
+              >
+                Refresh Diagnostics
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Connection Setup */}

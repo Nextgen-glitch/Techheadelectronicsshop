@@ -17,6 +17,25 @@
   --color-brand-warning: #FFB020;
   --color-brand-error: #FF5C5C;
 
+  /* Admin Panel Theme */
+  --color-admin-primary: #266C86;
+  --color-admin-sidebar: #1B3747;
+  --color-admin-sidebar-hover: #23485C;
+  --color-admin-active: #00FFFE;
+  --color-admin-danger: #C53030;
+  --color-admin-danger-bg: #FCE9E9;
+  --color-admin-bg: #F4F6F8;
+  --color-admin-card: #FFFFFF;
+  --color-admin-border: #E7EBEF;
+  --color-admin-text: #1B3747;
+  --color-admin-muted: #8A95A1;
+  --color-admin-nav: #9DB2BF;
+  --color-admin-success-bg: #E3F3EC;
+  --color-admin-success-text: #1B7A53;
+  --color-admin-warning-bg: #FBEFD8;
+  --color-admin-warning-text: #95630B;
+  --color-admin-teal-bg: #E3EEF2;
+
   --font-sans: "Inter", "Geist", "Satoshi", "Helvetica Neue", "Arial", sans-serif;
   --font-display: "Inter", "Geist", "Satoshi", "Helvetica Neue", "Arial", sans-serif;
   --font-mono: "JetBrains Mono", monospace;

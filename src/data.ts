@@ -50,7 +50,7 @@ export const CATEGORIES = [
   },
 ];
 
-export const PRODUCTS: Product[] = [
+export const PRODUCTS: any[] = [
   // SPOTLIGHT PRODUCT
   {
     id: 'x1-ultra-workstation',

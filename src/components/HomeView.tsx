@@ -13,6 +13,8 @@ import {
 } from 'lucide-react';
 import { Product, TechInsight, Review } from '../types';
 import { CATEGORIES, PRODUCTS, TECH_INSIGHTS, REVIEWS, BRANDS } from '../data';
+import { CollectionProducts } from './CollectionProducts';
+import { CollectionShowcase } from './CollectionShowcase';
 
 interface HomeViewProps {
   onNavigate: (view: string, targetProduct?: Product) => void;
@@ -66,7 +68,7 @@ export default function HomeView({
     <div id="home-view" className="space-y-16 md:space-y-24 xl:space-y-32 pb-24">
       
       {/* 1. PREMIUM HERO SECTION */}
-      <section id="hero-section" className="relative pt-12 md:pt-20 px-5 md:px-8 xl:px-16 max-w-7xl mx-auto">
+      <section id="hero-section" className="relative pt-12 md:pt-20 px-4 md:px-4 lg:px-4 max-w-[1920px] mx-auto">
         <div className="relative bento-card bg-white p-8 md:p-12 xl:p-16 overflow-hidden">
           {/* Bento Dot Pattern Background */}
           <div className="absolute inset-0 dot-pattern pointer-events-none" />
@@ -182,7 +184,7 @@ export default function HomeView({
       </section>
 
       {/* 2. CATEGORY SHOWCASE (Editorial Mosaic / Flex layout) */}
-      <section id="category-showcase" className="reveal-on-scroll px-5 md:px-8 xl:px-16 max-w-7xl mx-auto">
+      <section id="category-showcase" className="reveal-on-scroll px-4 md:px-4 lg:px-4 max-w-[1920px] mx-auto">
         <div className="text-center md:text-left max-w-xl mb-8 md:mb-12">
           <div className="text-[11px] font-bold tracking-widest text-[#1687C7] uppercase mb-2">Categories</div>
           <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight text-brand-primary-text font-display">
@@ -194,54 +196,17 @@ export default function HomeView({
         </div>
 
         {/* Editorial Mosaic Grid for Desktop, Responsive Stack on Mobile */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {CATEGORIES.map((cat, idx) => {
-            // Apply different column spans on desktop to make a luxury mosaic
-            const colSpan = idx === 0 ? 'lg:col-span-2' : idx === 3 ? 'lg:col-span-2' : 'lg:col-span-1';
-            return (
-              <div
-                key={cat.id}
-                onClick={() => onNavigate('catalog')}
-                className={`${colSpan} group relative bento-card p-0 overflow-hidden cursor-pointer h-64 md:h-72 lg:h-80`}
-              >
-                {/* Image */}
-                <img 
-                  src={cat.image} 
-                  alt={cat.name} 
-                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                />
-                
-                {/* Overlay gradient */}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent pointer-events-none" />
-
-                {/* Content */}
-                <div className="absolute inset-0 p-6 flex flex-col justify-between">
-                  <div className="flex justify-between items-start">
-                    <span className="text-xs font-mono font-bold text-white/50 bg-white/10 px-2.5 py-1 rounded-full backdrop-blur-sm">
-                      {cat.count}
-                    </span>
-                    <span className="opacity-0 group-hover:opacity-100 transition-opacity duration-300 w-8 h-8 rounded-full bg-white/95 flex items-center justify-center text-brand-primary-text">
-                      <ArrowUpRight className="w-4 h-4" />
-                    </span>
-                  </div>
-
-                  <div>
-                    <h3 className="text-xl font-bold text-white tracking-tight mb-1 font-display">
-                      {cat.name}
-                    </h3>
-                    <p className="text-xs text-white/70 font-sans line-clamp-1">
-                      {cat.description}
-                    </p>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
+        <CollectionShowcase onNavigate={(view, targetSlug) => {
+          if (view === 'collection-detail' && targetSlug) {
+            onNavigate('collection-detail', { id: targetSlug } as any);
+          } else {
+            onNavigate('catalog');
+          }
+        }} />
       </section>
 
       {/* 3. FEATURED PRODUCT SPOTLIGHT (Dark Luxury Contrasting) */}
-      <section id="product-spotlight" className="reveal-on-scroll px-5 md:px-8 xl:px-16 max-w-7xl mx-auto">
+      <section id="product-spotlight" className="reveal-on-scroll px-4 md:px-4 lg:px-4 max-w-[1920px] mx-auto">
         <div className="relative bento-card bg-[#111112] text-white border-none p-8 md:p-14 overflow-hidden shadow-heavy">
           {/* White Dot Pattern overlay */}
           <div className="absolute inset-0 dot-pattern-white pointer-events-none" />
@@ -319,7 +284,7 @@ export default function HomeView({
       </section>
 
       {/* 4. NEW ARRIVALS (Horizontal Swipe Snap Carousel) */}
-      <section id="new-arrivals" className="reveal-on-scroll px-5 md:px-8 xl:px-16 max-w-7xl mx-auto position-relative">
+      <section id="new-arrivals" className="reveal-on-scroll px-4 md:px-4 lg:px-4 max-w-[1920px] mx-auto position-relative">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end mb-8 md:mb-12">
           <div className="max-w-xl text-left">
             <div className="text-[11px] font-bold tracking-widest text-[#1687C7] uppercase mb-2">New Arrivals</div>
@@ -351,84 +316,18 @@ export default function HomeView({
         </div>
 
         {/* Swipe Snap Container */}
-        <div 
-          className="flex overflow-x-auto gap-6 pb-6 no-scrollbar scroll-snap-x scroll-smooth"
-          style={{ scrollbarWidth: 'none' }}
-        >
-          {newArrivals.map((prod, idx) => (
-            <div
-              key={prod.id}
-              className="flex-none w-[280px] sm:w-[320px] md:w-[350px] scroll-snap-align-start bento-card p-4 group"
-            >
-              <div 
-                className="relative h-60 md:h-64 rounded-brand-lg overflow-hidden bg-[#FAFAF8] cursor-pointer"
-                onClick={() => onNavigate('product-detail', prod)}
-              >
-                <img 
-                  src={prod.images[0]} 
-                  alt={prod.name}
-                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                />
-                
-                {prod.tag && (
-                  <span className="absolute top-3 left-3 bg-brand-luxury text-white text-[9px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full shadow-sm z-10">
-                    {prod.tag}
-                  </span>
-                )}
-
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onAddToWishlist(prod);
-                  }}
-                  className="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/90 backdrop-blur-md border border-black/5 flex items-center justify-center hover:bg-white text-brand-muted hover:text-[#FF5C5C] active:scale-90 transition-all z-10 shadow-sm"
-                >
-                  <Heart className={`w-4 h-4 ${wishlistIds.includes(prod.id) ? 'fill-[#FF5C5C] text-[#FF5C5C]' : ''}`} />
-                </button>
-              </div>
-
-              {/* Text details */}
-              <div className="pt-4 px-1 space-y-2">
-                <div className="flex justify-between items-baseline">
-                  <span className="text-[10px] font-bold text-brand-muted uppercase tracking-wider">{prod.brand}</span>
-                  <div className="flex items-center gap-1">
-                    <Star className="w-3 h-3 text-brand-warning fill-brand-warning" />
-                    <span className="text-xs font-semibold text-brand-primary-text">{prod.rating}</span>
-                  </div>
-                </div>
-
-                <h3 
-                  className="text-lg font-bold text-brand-primary-text font-display cursor-pointer hover:text-brand-electric duration-200 line-clamp-1"
-                  onClick={() => onNavigate('product-detail', prod)}
-                >
-                  {prod.name}
-                </h3>
-
-                <p className="text-xs text-brand-secondary-text tracking-wide line-clamp-2 min-h-[32px]">
-                  {prod.shortDesc}
-                </p>
-
-                <div className="flex justify-between items-center pt-2">
-                  <span className="text-lg font-bold text-brand-primary-text font-mono tracking-tight">
-                    ${prod.price}
-                  </span>
-                  
-                  <button
-                    onClick={() => onAddToCart(prod, 1)}
-                    className="h-10 px-4 rounded-full bg-brand-luxury text-white hover:bg-black/90 text-xs font-semibold active:scale-95 transition-all flex items-center gap-1.5 cursor-pointer shadow-sm"
-                  >
-                    <ShoppingBag className="w-3.5 h-3.5" />
-                    Add
-                  </button>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
+        <CollectionProducts
+          slug="newest-arrivals"
+          layout="carousel"
+          onNavigate={onNavigate}
+          onAddToCart={onAddToCart}
+          onAddToWishlist={onAddToWishlist}
+          wishlistIds={wishlistIds}
+        />
       </section>
 
       {/* 5. BEST SELLERS (Premium Product Grid) */}
-      <section id="best-sellers" className="reveal-on-scroll px-5 md:px-8 xl:px-16 max-w-7xl mx-auto">
+      <section id="best-sellers" className="reveal-on-scroll px-4 md:px-4 lg:px-4 max-w-[1920px] mx-auto">
         <div className="text-center md:text-left max-w-xl mb-10 md:mb-16">
           <div className="text-[11px] font-bold tracking-widest text-[#1687C7] uppercase mb-2">Best Sellers</div>
           <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight text-brand-primary-text font-display">
@@ -440,82 +339,18 @@ export default function HomeView({
         </div>
 
         {/* 4-Column Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {bestSellers.map((prod) => (
-            <div
-              key={prod.id}
-              className="bento-card p-4 group flex flex-col justify-between"
-            >
-              <div>
-                <div 
-                  className="relative h-48 md:h-52 rounded-brand-lg overflow-hidden bg-[#FAFAF8] cursor-pointer"
-                  onClick={() => onNavigate('product-detail', prod)}
-                >
-                  <img 
-                    src={prod.images[0]} 
-                    alt={prod.name}
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  />
-
-                  {prod.tag && (
-                    <span className="absolute top-2.5 left-2.5 bg-brand-soft border border-black/5 text-brand-primary-text text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full z-10 shadow-sm">
-                      {prod.tag}
-                    </span>
-                  )}
-
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onAddToWishlist(prod);
-                    }}
-                    className="absolute top-2.5 right-2.5 w-7.5 h-7.5 rounded-full bg-white/95 backdrop-blur-sm border border-black/5 flex items-center justify-center text-brand-muted hover:text-[#FF5C5C] active:scale-90 transition-all z-10 shadow-sm"
-                  >
-                    <Heart className={`w-3.5 h-3.5 ${wishlistIds.includes(prod.id) ? 'fill-[#FF5C5C] text-[#FF5C5C]' : ''}`} />
-                  </button>
-                </div>
-
-                <div className="pt-4 space-y-1.5">
-                  <div className="flex justify-between items-center text-[10px] font-bold text-brand-muted uppercase tracking-wider">
-                    <span>{prod.brand}</span>
-                    <div className="flex items-center gap-0.5">
-                      <Star className="w-3.5 h-3.5 text-brand-warning fill-brand-warning" />
-                      <span className="text-brand-primary-text font-bold text-xs">{prod.rating}</span>
-                    </div>
-                  </div>
-
-                  <h3 
-                    className="text-base font-bold text-brand-primary-text font-display cursor-pointer hover:text-brand-electric transition-colors line-clamp-1"
-                    onClick={() => onNavigate('product-detail', prod)}
-                  >
-                    {prod.name}
-                  </h3>
-
-                  <p className="text-xs text-brand-secondary-text line-clamp-2 min-h-[32px] leading-relaxed">
-                    {prod.shortDesc}
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex justify-between items-center pt-4 border-t border-black/5 mt-4">
-                <span className="text-base font-bold font-mono text-brand-primary-text">
-                  ${prod.price}
-                </span>
-
-                <button
-                  onClick={() => onAddToCart(prod, 1)}
-                  className="h-9 px-3.5 rounded-full bg-brand-luxury text-white hover:bg-black/90 text-xs font-semibold active:scale-95 transition-all flex items-center gap-1.5 cursor-pointer shadow-sm"
-                >
-                  <ShoppingBag className="w-3.5 h-3.5" />
-                  Quick Add
-                </button>
-              </div>
-            </div>
-          ))}
-        </div>
+        <CollectionProducts
+          slug="best-sellers"
+          layout="grid"
+          onNavigate={onNavigate}
+          onAddToCart={onAddToCart}
+          onAddToWishlist={onAddToWishlist}
+          wishlistIds={wishlistIds}
+        />
       </section>
 
       {/* 6. DEAL / TRADE-IN BANNER (High-Contrast Full-Width) */}
-      <section id="trade-in-banner" className="px-5 md:px-8 xl:px-16 max-w-7xl mx-auto hover:grayscale-3 pointer-events-auto">
+      <section id="trade-in-banner" className="px-4 md:px-4 lg:px-4 max-w-[1920px] mx-auto hover:grayscale-3 pointer-events-auto">
         <div className="relative bento-card border-none bg-brand-luxury text-white p-8 md:p-14 xl:p-16 overflow-hidden shadow-heavy">
           {/* White Dot Pattern overlay */}
           <div className="absolute inset-0 dot-pattern-white pointer-events-none" />
@@ -573,7 +408,7 @@ export default function HomeView({
       </section>
 
       {/* 7. PRODUCT STORYTELLING SECTION (Apple-styled, Alternating Grid) */}
-      <section id="storytelling-section" className="px-5 md:px-8 xl:px-16 max-w-7xl mx-auto space-y-16 md:space-y-24">
+      <section id="storytelling-section" className="px-4 md:px-4 lg:px-4 max-w-[1920px] mx-auto space-y-16 md:space-y-24">
         
         <div className="text-center max-w-2xl mx-auto mb-12">
           <div className="text-[11px] font-bold tracking-widest text-[#4F46E5] uppercase mb-2">Why Choose Us</div>
@@ -659,7 +494,7 @@ export default function HomeView({
       </section>
 
       {/* 8. WHY SHOP WITH TECHHEAD (Glass trust cards) */}
-      <section id="why-shop-section" className="px-5 md:px-8 xl:px-16 max-w-7xl mx-auto">
+      <section id="why-shop-section" className="px-4 md:px-4 lg:px-4 max-w-[1920px] mx-auto">
         <div className="text-center max-w-xl mx-auto mb-10 md:mb-16">
           <div className="text-[11px] font-bold tracking-widest text-[#8BC34A] uppercase mb-2">Why Choose Us</div>
           <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight text-brand-primary-text font-display">
@@ -738,7 +573,7 @@ export default function HomeView({
 
       {/* 9. BRAND SHOWCASE (Clean animated logo wall) */}
       <section id="brand-showcase" className="py-8 bg-brand-soft border-y border-black/[0.04]">
-        <div className="max-w-7xl mx-auto px-5 overflow-hidden">
+        <div className="max-w-[1920px] mx-auto px-5 overflow-hidden">
           <div className="flex flex-col md:flex-row items-center gap-6 md:gap-12 justify-center">
             <span className="text-xs font-bold tracking-widest text-brand-muted uppercase shrink-0">
               OUR BRANDS
@@ -758,7 +593,7 @@ export default function HomeView({
       </section>
 
       {/* 10. CUSTOMER REVIEWS (Testimonial Carousel) */}
-      <section id="customer-reviews" className="px-5 md:px-8 xl:px-16 max-w-7xl mx-auto">
+      <section id="customer-reviews" className="px-4 md:px-4 lg:px-4 max-w-[1920px] mx-auto">
         <div className="relative bento-card bg-white p-8 md:p-14 text-left overflow-hidden">
           {/* Bento Dot Pattern Background */}
           <div className="absolute inset-0 dot-pattern pointer-events-none" />
@@ -821,7 +656,7 @@ export default function HomeView({
       </section>
 
       {/* 11. TECHHEAD SERVICES (Repair secondary focus block) */}
-      <section id="techhead-services" className="px-5 md:px-8 xl:px-16 max-w-7xl mx-auto">
+      <section id="techhead-services" className="px-4 md:px-4 lg:px-4 max-w-[1920px] mx-auto">
         <div className="text-center md:text-left max-w-xl mb-10">
           <div className="text-[11px] font-bold tracking-widest text-[#FF5C5C] uppercase mb-2">Services we offer</div>
           <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight text-brand-primary-text font-display">
@@ -880,7 +715,7 @@ export default function HomeView({
       </section>
 
       {/* 12. LATEST TECH INSIGHTS (SEO authority blog layout) */}
-      <section id="tech-insights" className="px-5 md:px-8 xl:px-16 max-w-7xl mx-auto">
+      <section id="tech-insights" className="px-4 md:px-4 lg:px-4 max-w-[1920px] mx-auto">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end mb-10">
           <div className="max-w-xl text-left">
             <div className="text-[11px] font-bold tracking-widest text-brand-electric uppercase mb-2">Latest Tech News</div>
@@ -946,7 +781,7 @@ export default function HomeView({
       </section>
 
       {/* 13. NEWSLETTER SECTION ("Stay ahead of the curve") */}
-      <section id="newsletter-section" className="px-5 md:px-8 xl:px-16 max-w-7xl mx-auto">
+      <section id="newsletter-section" className="px-4 md:px-4 lg:px-4 max-w-[1920px] mx-auto">
         <div className="relative rounded-[32px] bg-[#EEEEEB] border border-white/60 p-8 md:p-12 xl:p-16 shadow-premium overflow-hidden text-center">
           {/* Ambient circles */}
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400px] h-[400px] bg-brand-accent/15 rounded-full blur-[100px] pointer-events-none" />
@@ -999,7 +834,7 @@ export default function HomeView({
       </section>
 
       {/* 14. LUXURY FOOTER (Sitemap + details) */}
-      <footer id="visual-footer" className="bg-brand-card rounded-t-[36px] border-t border-black/5 pt-16 pb-12 mt-16 px-5 md:px-8 xl:px-16 max-w-7xl mx-auto text-left">
+      <footer id="visual-footer" className="bg-brand-card rounded-t-[36px] border-t border-black/5 pt-16 pb-12 mt-16 px-4 md:px-4 lg:px-4 max-w-[1920px] mx-auto text-left">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 lg:gap-8 pb-12 border-b border-black/5">
           
           {/* Brand Col */}

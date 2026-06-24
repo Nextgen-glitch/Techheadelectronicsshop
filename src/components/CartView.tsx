@@ -84,7 +84,7 @@ export default function CartView({
   const upsellProducts = PRODUCTS.filter(p => p.category === 'Accessories' && !cartItems.some(item => item.product.id === p.id)).slice(0, 3);
 
   return (
-    <div id="cart-view" className="px-5 md:px-8 xl:px-16 max-w-7xl mx-auto py-10 space-y-8 text-left">
+    <div id="cart-view" className="px-4 md:px-4 lg:px-4 max-w-[1920px] mx-auto py-10 space-y-8 text-left">
       
       {/* Page Title */}
       <div>

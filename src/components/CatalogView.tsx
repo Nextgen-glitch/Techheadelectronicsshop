@@ -148,7 +148,7 @@ export default function CatalogView({
   }, [selectedCategory, selectedBrand, selectedPriceRange, selectedRating, selectedCondition, inStockOnly, searchQuery]);
 
   return (
-    <div id="catalog-view" className="px-5 md:px-8 xl:px-16 max-w-7xl mx-auto py-10 space-y-8 text-left">
+    <div id="catalog-view" className="px-4 md:px-4 lg:px-4 max-w-[1920px] mx-auto py-10 space-y-8 text-left">
       
       {/* Category Header with Glass Background */}
       <div className="relative bento-card bg-white p-8 md:p-12 flex flex-col md:flex-row justify-between items-start md:items-center gap-6 overflow-hidden">

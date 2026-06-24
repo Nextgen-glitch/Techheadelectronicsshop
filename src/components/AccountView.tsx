@@ -37,7 +37,7 @@ export default function AccountView({
   ];
 
   return (
-    <div id="account-dashboard-view" className="px-5 md:px-8 xl:px-16 max-w-7xl mx-auto py-10 space-y-8 text-left">
+    <div id="account-dashboard-view" className="px-4 md:px-4 lg:px-4 max-w-[1920px] mx-auto py-10 space-y-8 text-left">
       
       {/* Dashboard Greetings Header */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 pb-6 border-b border-black/10">

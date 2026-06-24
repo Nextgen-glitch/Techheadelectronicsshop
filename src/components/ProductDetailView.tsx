@@ -80,7 +80,7 @@ export default function ProductDetailView({
   ).slice(0, 4);
 
   return (
-    <div id="product-detail-view" className="px-5 md:px-8 xl:px-16 max-w-7xl mx-auto py-8 space-y-12 text-left relative">
+    <div id="product-detail-view" className="px-4 md:px-4 lg:px-4 max-w-[1920px] mx-auto py-8 space-y-12 text-left relative">
       
       {/* Return Path Link */}
       <button 
@@ -465,7 +465,7 @@ export default function ProductDetailView({
       {/* -------------------- DYNAMIC SCROLLING STICKY BUY BAR -------------------- */}
       {showStickyBar && (
         <div className="fixed bottom-0 left-0 right-0 py-3 px-5 sm:px-8 border-t border-black/10 glass-panel z-40 shadow-heavy">
-          <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
+          <div className="max-w-[1920px] mx-auto flex items-center justify-between gap-4">
             {/* Left side info */}
             <div className="flex items-center gap-3">
               <img src={product.images[0]} alt="Sticky view" className="hidden sm:block w-12 h-10 object-cover rounded-md border border-black/5" />

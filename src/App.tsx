@@ -14,6 +14,7 @@ import {
 import { Product, ColorSwatch, CartItem, Order, RepairBooking } from './types';
 import { PRODUCTS } from './data';
 
+import { Toaster } from 'sonner';
 // Custom Sub-Views
 import HomeView from './components/HomeView';
 import CatalogView from './components/CatalogView';
@@ -25,10 +26,13 @@ import AccountView from './components/AccountView';
 import OrderTrackingView from './components/OrderTrackingView';
 import ContactView from './components/ContactView';
 import AdminDashboard from './components/AdminDashboard';
+import CollectionDetailView from './components/CollectionDetailView';
+import { db } from './firebase';
+import { collection, getDocs, query, orderBy, addDoc } from 'firebase/firestore';
 
 export default function App() {
   // Navigation & Page State
-  // Active views: 'home' | 'catalog' | 'product-detail' | 'cart' | 'checkout' | 'repairs' | 'account' | 'tracking' | 'contact' | 'admin'
+  // Active views: 'home' | 'catalog' | 'collection-detail' | 'product-detail' | 'cart' | 'checkout' | 'repairs' | 'account' | 'tracking' | 'contact' | 'admin'
   const [currentView, setCurrentView] = useState<string>('home');
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [initialCatalogCategory, setInitialCatalogCategory] = useState<string | null>(null);
@@ -93,6 +97,71 @@ export default function App() {
       priceQuote: 260
     }
   ]);
+
+  // Fetch live repairs from Firestore
+  React.useEffect(() => {
+    const fetchRepairs = async () => {
+      try {
+        const q = query(collection(db, 'repairs'), orderBy('createdAt', 'desc'));
+        const snap = await getDocs(q);
+        const fetchedBookings = snap.docs.map(doc => {
+          const data = doc.data();
+          return {
+            id: data.repairId || doc.id,
+            deviceType: 'Device',
+            brandModel: data.deviceName || 'Unknown',
+            issue: data.issueDescription || '',
+            serviceMode: 'Carry-In',
+            date: new Date(data.createdAt).toLocaleDateString(),
+            time: 'TBD',
+            contactName: 'Customer',
+            contactEmail: '',
+            contactPhone: '',
+            notes: data.issueDescription || '',
+            status: data.status,
+            priceQuote: data.estimatedCost || 0
+          } as RepairBooking;
+        });
+        
+        if (fetchedBookings.length > 0) {
+          setBookings(fetchedBookings);
+        }
+      } catch (err) {
+        console.error('Failed to fetch repairs', err);
+      }
+    };
+    fetchRepairs();
+  }, []);
+
+  // Fetch live orders from Firestore
+  React.useEffect(() => {
+    const fetchOrders = async () => {
+      try {
+        const q = query(collection(db, 'orders'), orderBy('createdAt', 'desc'));
+        const snap = await getDocs(q);
+        const fetchedOrders = snap.docs.map(doc => {
+          const data = doc.data();
+          return {
+            id: doc.id,
+            date: new Date(data.createdAt).toLocaleDateString(),
+            total: data.totalAmount || 0,
+            items: data.items || [],
+            shippingDetails: data.shippingDetails || {},
+            paymentMethod: data.paymentMethod || 'Online Payment',
+            status: data.status || 'Processing',
+            trackingNumber: data.receiptNumber || data.saleId ? `POS-${data.saleId}` : '',
+            estimatedDelivery: 'TBD'
+          } as Order;
+        });
+        if (fetchedOrders.length > 0) {
+          setOrders(fetchedOrders);
+        }
+      } catch (err) {
+        console.error('Failed to fetch orders', err);
+      }
+    };
+    fetchOrders();
+  }, []);
 
   const [prefilledOrderId, setPrefilledOrderId] = useState<string | null>(null);
   const [isMiniCartOpen, setIsMiniCartOpen] = useState(false);
@@ -167,6 +236,10 @@ export default function App() {
     if (view === 'product-detail' && targetProduct) {
       setSelectedProduct(targetProduct);
       setCurrentView('product-detail');
+    } else if (view === 'collection-detail' && targetProduct) {
+      // We will reuse selectedProduct to hold { id: slug } 
+      setSelectedProduct(targetProduct);
+      setCurrentView('collection-detail');
     } else if (view === 'catalog') {
       // Allow catalog view with optional pre-filtered category
       const preFiltered = targetProduct ? targetProduct.category : null;
@@ -242,9 +315,24 @@ export default function App() {
     setBookings([booking, ...bookings]);
   };
 
-  const handleCompleteCheckout = (orderId: string, orderDetails: any) => {
+  const handleCompleteCheckout = async (orderId: string, orderDetails: any) => {
     setOrders([orderDetails, ...orders]);
     setPrefilledOrderId(orderId);
+    
+    // Save to Firestore for POS integration
+    try {
+      await addDoc(collection(db, 'orders'), {
+        ...orderDetails,
+        createdAt: new Date().toISOString(),
+        syncStatus: 'pending',
+        saleId: null
+      });
+
+      // Trigger POS Order Sync async
+      fetch('/api/pos/sync-orders', { method: 'POST' }).catch(console.error);
+    } catch (err) {
+      console.error('Failed to save order to db', err);
+    }
   };
 
   // Administrative overrides
@@ -289,6 +377,17 @@ export default function App() {
             onAddToWishlist={handleToggleWishlist}
             wishlistIds={wishlistIds}
             initialCategory={initialCatalogCategory}
+          />
+        );
+      case 'collection-detail':
+        if (!selectedProduct) return <div className="p-12 text-center text-xs">Error loading collection. Return to Home.</div>;
+        return (
+          <CollectionDetailView 
+            slug={selectedProduct.id}
+            onNavigate={handleNavigate}
+            onAddToCart={(prod) => handleAddToCart(prod, 1, prod.colors[0], prod.storageOptions?.[0])}
+            onAddToWishlist={handleToggleWishlist}
+            wishlistIds={wishlistIds}
           />
         );
       case 'product-detail':
@@ -353,12 +452,6 @@ export default function App() {
       case 'admin':
         return (
           <AdminDashboard 
-            orders={orders}
-            bookings={bookings}
-            products={products}
-            onUpdateOrderStatus={handleUpdateOrderStatus}
-            onUpdateRepairStatus={handleUpdateRepairStatus}
-            onUpdateStock={handleUpdateStock}
             onNavigate={handleNavigate}
           />
         );
@@ -376,7 +469,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-brand-warm-bg text-brand-primary-text font-sans antialiased pb-20 md:pb-0">
-      
+      <Toaster position="bottom-right" richColors />
       {/* SECURE ADMINISTRATOR ALERT HEADER BAR (Quiet and ultra clean) */}
       <div className="bg-stone-950 text-[#1687C7] text-[10px] py-2 px-5 flex justify-between items-center font-mono font-bold select-none tracking-wider font-sans">
         <span className="flex items-center gap-1">
@@ -395,7 +488,7 @@ export default function App() {
       {/* PRIMARY GLASSMORPHIC DESKTOP HEADER NAVBAR */}
       {currentView !== 'checkout' && (
         <header id="global-navbar" className="sticky top-0 z-40 bg-brand-warm-bg/60 backdrop-blur-md border-b border-black/[0.04] transition-all">
-          <div className="max-w-7xl mx-auto px-5 md:px-8 xl:px-16 h-18 flex items-center justify-between">
+          <div className="max-w-[1920px] mx-auto px-4 md:px-4 lg:px-4 h-18 flex items-center justify-between">
             {/* Brand Logo Identity */}
             <div 
               onClick={() => handleNavigate('home')}
@@ -528,8 +621,8 @@ export default function App() {
 
       {/* ULTRA LUXURY PRIMARY PAGE FOOTER (Drawn when not inside step payment corridor checkout) */}
       {currentView !== 'checkout' && (
-        <footer className="bg-[#111112] text-neutral-300 py-16 px-5 md:px-8 xl:px-16 border-t border-white/5 relative z-10 text-left">
-          <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+        <footer className="bg-[#111112] text-neutral-300 py-16 px-4 md:px-4 lg:px-4 border-t border-white/5 relative z-10 text-left">
+          <div className="max-w-[1920px] mx-auto grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
             
             {/* Footer segment 1 */}
             <div className="md:col-span-4 space-y-4">
@@ -582,7 +675,7 @@ export default function App() {
           </div>
 
           {/* Sub signature */}
-          <div className="max-w-7xl mx-auto pt-10 mt-10 border-t border-white/5 flex flex-col sm:flex-row justify-between items-center gap-4 text-[10px] text-neutral-500 font-sans">
+          <div className="max-w-[1920px] mx-auto pt-10 mt-10 border-t border-white/5 flex flex-col sm:flex-row justify-between items-center gap-4 text-[10px] text-neutral-500 font-sans">
             <span>© 2026 TechHead Electronics. All rights reserved. Free delivery on orders over $350.</span>
             <div className="flex gap-4">
               <span className="hover:text-neutral-400 cursor-pointer">Store Locations</span>

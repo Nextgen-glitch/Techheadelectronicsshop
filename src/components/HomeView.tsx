@@ -4,10 +4,10 @@
  */
 
 import React, { useState, useRef } from 'react';
-import { motion } from 'motion/react';
+import { motion } from 'framer-motion';
 import { 
   ArrowRight, Sparkles, Star, ChevronLeft, ChevronRight, 
-  ShieldCheck, Truck, Headset, CheckCircle, HelpCircle, 
+  ShieldCheck, Truck, Headphones, CheckCircle, HelpCircle, 
   ArrowUpRight, Mail, Phone, MapPin, Clock, Calendar, Laptop, 
   Smartphone, Music, Gamepad, Compass, Heart, ShoppingBag, Terminal, ChevronDown
 } from 'lucide-react';
@@ -530,7 +530,7 @@ export default function HomeView({
 
           <div className="glass-panel p-8 rounded-[28px] border border-white/60 shadow-premium text-left space-y-4 hover:-translate-y-1 transition-transform">
             <div className="w-12 h-12 rounded-2xl bg-[#3DDC84]/10 border border-[#3DDC84]/20 flex items-center justify-center text-brand-primary-text">
-              <Headset className="w-6 h-6 text-[#3DDC84]" />
+              <Headphones className="w-6 h-6 text-[#3DDC84]" />
             </div>
             <h3 className="text-lg font-bold text-brand-primary-text font-display">Friendly Support</h3>
             <p className="text-xs text-brand-secondary-text leading-relaxed font-sans">

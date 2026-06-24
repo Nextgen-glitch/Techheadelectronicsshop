@@ -1,26 +1,72 @@
 import admin from 'firebase-admin';
+import { getFirestore, FieldValue, Timestamp } from 'firebase-admin/firestore';
 import axios from 'axios';
+import fs from 'fs';
+import path from 'path';
 
-// Initialize Firebase Admin only once
-if (!admin.apps.length) {
+// Load configuration for fallback
+const configPath = path.resolve(process.cwd(), 'firebase-applet-config.json');
+let firebaseConfig: any = {};
+try {
+  if (fs.existsSync(configPath)) {
+    firebaseConfig = JSON.parse(fs.readFileSync(configPath, 'utf8'));
+  }
+} catch (err) {
+  console.error('Error reading firebase-applet-config.json:', err);
+}
+
+/**
+ * Ensures Firebase Admin is initialized.
+ * Prioritizes service account if provided, otherwise falls back to ADC with Project ID.
+ */
+function ensureInitialized() {
+  if (admin.apps.length > 0) return true;
+
   try {
     const serviceAccountB64 = process.env.FIREBASE_SERVICE_ACCOUNT_B64;
-    if (!serviceAccountB64) {
-      throw new Error('FIREBASE_SERVICE_ACCOUNT_B64 environment variable is missing');
+    
+    if (serviceAccountB64 && serviceAccountB64.trim().length > 0) {
+      console.log('Initializing Firebase Admin with service account from env...');
+      const serviceAccountJson = Buffer.from(serviceAccountB64, 'base64').toString('utf-8');
+      if (!serviceAccountJson.trim()) {
+        throw new Error('Decoded service account JSON is empty');
+      }
+      const serviceAccount = JSON.parse(serviceAccountJson);
+      admin.initializeApp({
+        credential: admin.credential.cert(serviceAccount),
+        projectId: firebaseConfig.projectId
+      });
+      console.log('Firebase Admin initialized with service account.');
+      return true;
+    } else if (firebaseConfig.projectId) {
+      console.log('Initializing Firebase Admin with Project ID fallback:', firebaseConfig.projectId);
+      admin.initializeApp({
+        projectId: firebaseConfig.projectId
+      });
+      console.log('Firebase Admin initialized with Project ID.');
+      return true;
+    } else {
+      console.error('Critical: No Firebase configuration found (env or config file).');
+      return false;
     }
-    const serviceAccount = JSON.parse(
-      Buffer.from(serviceAccountB64, 'base64').toString('utf-8')
-    );
-    admin.initializeApp({
-      credential: admin.credential.cert(serviceAccount)
-    });
-    console.log('Firebase Admin initialized successfully');
   } catch (error) {
-    console.error('Error initializing Firebase Admin:', error);
+    console.error('Failed to initialize Firebase Admin:', error);
+    return false;
   }
 }
 
-const db = admin.firestore();
+/**
+ * Returns the Firestore instance for the configured database.
+ */
+function getDb() {
+  if (!ensureInitialized()) {
+    throw new Error('Firebase Admin could not be initialized. Check configuration.');
+  }
+  
+  // Use the specific database ID if present in config, otherwise default.
+  const databaseId = firebaseConfig.firestoreDatabaseId || '(default)';
+  return getFirestore(admin.app(), databaseId);
+}
 
 export default async function handler(req: any, res: any) {
   // Protect the route
@@ -33,7 +79,15 @@ export default async function handler(req: any, res: any) {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  const startedAt = admin.firestore.Timestamp.now();
+  let db: any;
+  try {
+    db = getDb();
+  } catch (initError: any) {
+    console.error('Initialization error in handler:', initError);
+    return res.status(500).json({ error: 'Firebase initialization failed', details: initError.message });
+  }
+
+  const startedAt = Timestamp.now();
   let itemsFetched = 0;
   let createdCount = 0;
   let updatedCount = 0;
@@ -49,7 +103,7 @@ export default async function handler(req: any, res: any) {
     let url = baseUrl.endsWith('/') ? `${baseUrl}items` : `${baseUrl}/items`;
     let hasMore = true;
     let offset = 0;
-    const limit = 100; // Typical page size
+    const limit = 100;
 
     while (hasMore) {
       console.log(`Fetching items with offset ${offset}...`);
@@ -72,14 +126,12 @@ export default async function handler(req: any, res: any) {
 
       itemsFetched += items.length;
 
-      // Process items in batches for Firestore
       const batch = db.batch();
       
       for (const item of items) {
         const posItemId = item.item_id || item.id;
         if (!posItemId) continue;
 
-        // Search for existing product by posItemId
         const productQuery = await db.collection('products')
           .where('posItemId', '==', posItemId)
           .limit(1)
@@ -91,20 +143,18 @@ export default async function handler(req: any, res: any) {
           category: item.category || 'Uncategorized',
           price: Number(item.unit_price) || 0,
           stock: Number(item.quantity) || 0,
-          updatedAt: admin.firestore.FieldValue.serverTimestamp()
+          updatedAt: FieldValue.serverTimestamp()
         };
 
         if (!productQuery.empty) {
-          // Update existing
           const docRef = productQuery.docs[0].ref;
           batch.update(docRef, productData);
           updatedCount++;
         } else {
-          // Create new
           const docRef = db.collection('products').doc();
           batch.set(docRef, {
             ...productData,
-            createdAt: admin.firestore.FieldValue.serverTimestamp(),
+            createdAt: FieldValue.serverTimestamp(),
             status: 'active',
             images: [],
             description: '',
@@ -118,8 +168,6 @@ export default async function handler(req: any, res: any) {
 
       await batch.commit();
 
-      // Check if there are more pages
-      // Usually the API returns 'total' or we can check items length
       if (items.length < limit) {
         hasMore = false;
       } else {
@@ -127,9 +175,8 @@ export default async function handler(req: any, res: any) {
       }
     }
 
-    // Log the sync
     await db.collection('syncLogs').add({
-      timestamp: admin.firestore.FieldValue.serverTimestamp(),
+      timestamp: FieldValue.serverTimestamp(),
       itemsFetched,
       created: createdCount,
       updated: updatedCount,
@@ -146,13 +193,14 @@ export default async function handler(req: any, res: any) {
   } catch (error: any) {
     console.error('Sync error:', error);
 
-    // Log the error
     try {
-      await db.collection('syncLogs').add({
-        timestamp: admin.firestore.FieldValue.serverTimestamp(),
-        status: 'error',
-        error: error.message || 'Unknown error'
-      });
+      if (db) {
+        await db.collection('syncLogs').add({
+          timestamp: FieldValue.serverTimestamp(),
+          status: 'error',
+          error: error.message || 'Unknown error'
+        });
+      }
     } catch (logError) {
       console.error('Failed to log error to Firestore:', logError);
     }

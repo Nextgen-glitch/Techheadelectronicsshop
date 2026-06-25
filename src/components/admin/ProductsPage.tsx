@@ -14,41 +14,38 @@ export function ProductsPage({ onNavigate }: { onNavigate: (view: string) => voi
   const [isImporting, setIsImporting] = useState(false);
   const [isSyncing, setIsSyncing] = useState(false);
   const [lastSync, setLastSync] = useState<{ time: string; status: string; count: number } | null>(null);
-  const [debugInfo, setDebugInfo] = useState<any>(null);
-  const [diagnostics, setDiagnostics] = useState<{
-    connected: boolean;
-    collectionExists: boolean;
-    productsCount: number;
-    syncLogsCount: number;
-  } | null>(null);
+  const [syncLogsCount, setSyncLogsCount] = useState(0);
+  const [isConnected, setIsConnected] = useState(false);
 
   useEffect(() => {
     console.log('Fetching products from Firestore collection: products');
     const q = query(collection(db, 'products'));
     const unsubscribe = onSnapshot(q, (snapshot) => {
       console.log(`Firestore query successful. Total products found: ${snapshot.size}`);
+      setIsConnected(true);
       const data = snapshot.docs.map(doc => ({ id: doc.id, ...(doc.data() as any) } as Product));
       setProducts(data);
     }, (error) => {
       console.error('Firestore query failed:', error);
+      setIsConnected(false);
       toast.error('Failed to load products: ' + error.message);
     });
 
     // Fetch last sync status from syncLogs
-    const syncQuery = query(collection(db, 'syncLogs'), orderBy('completedAt', 'desc'), limit(1));
+    const syncQuery = query(collection(db, 'syncLogs'), orderBy('timestamp', 'desc'));
     const unsubSync = onSnapshot(syncQuery, (snap) => {
+      setIsConnected(true);
+      setSyncLogsCount(snap.size);
       if (!snap.empty) {
         const log = snap.docs[0].data();
+        const date = log.timestamp?.toDate() || new Date();
         setLastSync({
-          time: new Date(log.completedAt).toLocaleString(),
-          status: log.failureCount > 0 ? 'Warning' : 'Success',
-          count: log.successCount || 0
+          time: date.toLocaleString(),
+          status: log.status === 'success' ? 'Success' : 'Error',
+          count: log.itemsFetched || 0
         });
       }
     });
-
-    // Run initial diagnostics
-    runDiagnostics();
 
     return () => {
       unsubscribe();
@@ -80,11 +77,10 @@ export function ProductsPage({ onNavigate }: { onNavigate: (view: string) => voi
     setIsSyncing(true);
     const toastId = toast.loading('Synchronizing products from PHP POS...');
     try {
-      const response = await fetch('/api/pos/sync-products', { method: 'POST' });
+      const response = await fetch('/api/sync-pos', { method: 'POST' });
       const data = await response.json();
-      if (data.success) {
-        toast.success(`Imported ${data.successCount} products successfully`, { id: toastId });
-        runDiagnostics(); // Refresh diagnostics after sync
+      if (data.status === 'success') {
+        toast.success(`Imported ${data.itemsFetched} products successfully`, { id: toastId });
       } else {
         throw new Error(data.message || 'Sync failed');
       }
@@ -92,18 +88,6 @@ export function ProductsPage({ onNavigate }: { onNavigate: (view: string) => voi
       toast.error('Sync failed: ' + err.message, { id: toastId });
     } finally {
       setIsSyncing(false);
-    }
-  };
-
-  const checkFirestore = async () => {
-    const toastId = toast.loading('Running Firestore check...');
-    try {
-      const response = await fetch('/api/debug/firestore');
-      const data = await response.json();
-      setDebugInfo(data);
-      toast.success('Firestore check complete', { id: toastId });
-    } catch (err: any) {
-      toast.error('Firestore check failed: ' + err.message, { id: toastId });
     }
   };
 
@@ -267,9 +251,6 @@ export function ProductsPage({ onNavigate }: { onNavigate: (view: string) => voi
         <button onClick={handleExportCSV} className="px-5 py-2.5 bg-white border border-admin-border text-admin-text rounded-lg text-sm font-medium flex items-center gap-2 hover:bg-admin-bg transition-colors cursor-pointer">
           <Download className="w-4 h-4"/> Export CSV
         </button>
-        <button onClick={checkFirestore} className="px-5 py-2.5 bg-admin-bg border border-admin-border text-admin-muted rounded-lg text-sm font-medium flex items-center gap-2 hover:text-admin-text transition-colors cursor-pointer">
-          <Bug className="w-4 h-4"/> Check Firestore Products
-        </button>
       </div>
 
       {/* Diagnostics Panel */}
@@ -277,23 +258,23 @@ export function ProductsPage({ onNavigate }: { onNavigate: (view: string) => voi
         <div className="bg-admin-bg p-3 rounded-lg border border-admin-border flex flex-col gap-1">
           <span className="text-[10px] uppercase tracking-wider text-admin-muted font-semibold">Firestore</span>
           <div className="flex items-center gap-2">
-            <div className={`w-2 h-2 rounded-full ${diagnostics?.connected ? 'bg-admin-success-text' : 'bg-admin-danger'}`} />
-            <span className="text-sm font-medium text-admin-text">{diagnostics?.connected ? 'Connected' : 'Offline'}</span>
+            <div className={`w-2 h-2 rounded-full ${isConnected ? 'bg-admin-success-text' : 'bg-admin-danger'}`} />
+            <span className="text-sm font-medium text-admin-text">{isConnected ? 'Connected' : 'Offline'}</span>
           </div>
         </div>
         <div className="bg-admin-bg p-3 rounded-lg border border-admin-border flex flex-col gap-1">
           <span className="text-[10px] uppercase tracking-wider text-admin-muted font-semibold">Collection</span>
           <span className="text-sm font-medium text-admin-text">products</span>
-          <span className="text-[10px] text-admin-muted">{diagnostics?.collectionExists ? 'Exists' : 'Missing'}</span>
+          <span className="text-[10px] text-admin-muted">{products.length > 0 ? 'Exists' : 'Checking...'}</span>
         </div>
         <div className="bg-admin-bg p-3 rounded-lg border border-admin-border flex flex-col gap-1">
           <span className="text-[10px] uppercase tracking-wider text-admin-muted font-semibold">Total Products</span>
-          <span className="text-sm font-medium text-admin-text">{diagnostics?.productsCount || products.length}</span>
+          <span className="text-sm font-medium text-admin-text">{products.length}</span>
           <span className="text-[10px] text-admin-muted">In Firestore</span>
         </div>
         <div className="bg-admin-bg p-3 rounded-lg border border-admin-border flex flex-col gap-1">
           <span className="text-[10px] uppercase tracking-wider text-admin-muted font-semibold">Sync Logs</span>
-          <span className="text-sm font-medium text-admin-text">{diagnostics?.syncLogsCount || 0}</span>
+          <span className="text-sm font-medium text-admin-text">{syncLogsCount}</span>
           <span className="text-[10px] text-admin-muted">Logs Available</span>
         </div>
         <div className="bg-admin-bg p-3 rounded-lg border border-admin-border flex flex-col gap-1">
@@ -320,16 +301,6 @@ export function ProductsPage({ onNavigate }: { onNavigate: (view: string) => voi
           >
             Run PHP POS Import
           </button>
-        </div>
-      )}
-
-      {debugInfo && (
-        <div className="bg-admin-sidebar text-white p-4 rounded-xl overflow-x-auto text-xs font-mono">
-          <div className="flex justify-between mb-2">
-            <span className="text-admin-primary"># Firestore Debug Output</span>
-            <button onClick={() => setDebugInfo(null)} className="hover:text-admin-danger">Close</button>
-          </div>
-          <pre>{JSON.stringify(debugInfo, null, 2)}</pre>
         </div>
       )}
 

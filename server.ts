@@ -3,6 +3,7 @@ import dotenv from 'dotenv';
 import syncHandler from './api/sync-pos'; 
 import debugHandler from './api/debug-pos';
 import debugCustomersHandler from './api/debug-customers';
+import syncCustomersHandler from './api/sync-customers';
 
 dotenv.config();
 
@@ -26,6 +27,11 @@ app.all('/api/debug-pos', (req, res) => {
 // Register the debug customers route
 app.all('/api/debug-customers', (req, res) => {
   debugCustomersHandler(req, res);
+});
+
+// Register the sync customers route
+app.all('/api/sync-customers', (req, res) => {
+  syncCustomersHandler(req, res);
 });
 
 app.get('/', (req, res) => {

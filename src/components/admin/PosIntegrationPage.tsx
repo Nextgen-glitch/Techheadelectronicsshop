@@ -109,26 +109,28 @@ export function PosIntegrationPage({ onNavigate }: { onNavigate: (view: string) 
     setSyncing(type);
     toast.info(`Starting ${type} sync...`);
     try {
-      const res = await fetch(`/api/pos/sync-${type}`, { method: 'POST' });
+      const endpoint = type === 'products' ? '/api/sync-pos' : `/api/sync-${type}`;
+      const res = await fetch(endpoint, { method: 'POST' });
       const data = await res.json();
-      if (data.success) {
-        toast.success(`Successfully synced ${data.successCount} ${type}`);
+      if (data.status === 'success' || data.success) {
+        const count = data.itemsFetched || data.successCount || 0;
+        toast.success(`Successfully synced ${count} ${type}`);
         setLastSync(new Date());
       } else {
-        toast.error(`Sync failed: ${data.message}`);
-        setLastError(data.message);
+        toast.error(`Sync failed: ${data.message || 'Unknown error'}`);
+        setLastError(data.message || 'Unknown error');
       }
     } catch (err: any) {
       toast.error(`Sync error: ${err.message}`);
       setLastError(err.message);
     } finally {
       setSyncing(null);
-      // Reload stats and logs from Backend
+      // Reload stats and logs
       const statsRes = await fetch('/api/pos/stats');
       const statsData = await statsRes.json();
-      if (statsData.success) {
-        setStats(statsData.stats);
-        setLogs(statsData.logs);
+      if (statsData.success || statsData.status === 'success') {
+        setStats(statsData.stats || statsData);
+        setLogs(statsData.logs || []);
       }
     }
   };

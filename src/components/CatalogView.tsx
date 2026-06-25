@@ -3,10 +3,11 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { 
   Search, SlidersHorizontal, Heart, ShoppingBag, X, Check, 
-  ArrowUpDown, Star, Grid3X3, Layers, Sparkles, Filter
+  ArrowUpDown, Star, Grid3X3, Layers, Sparkles, Filter,
+  ChevronLeft, ChevronRight, ChevronDown
 } from 'lucide-react';
 import { Product, ColorSwatch } from '../types';
 
@@ -38,13 +39,20 @@ export default function CatalogView({
   const [sortBy, setSortBy] = useState<string>('featured');
   const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
 
+  // Pagination State
+  const [currentPage, setCurrentPage] = useState(1);
+  const PRODUCTS_PER_PAGE = 24;
+
   // Available brands and options
   const brands = useMemo(() => {
     const bSet = new Set(products.map(p => p.brand || 'Other'));
     return ['All', ...Array.from(bSet)];
   }, [products]);
 
-  const categories = ['All', 'Phones', 'Laptops', 'Gaming', 'Audio', 'Accessories', 'Smart Devices'];
+  const categories = useMemo(() => {
+    const cSet = new Set(products.map(p => p.category || 'Uncategorized'));
+    return ['All', ...Array.from(cSet).sort((a, b) => a.localeCompare(b))];
+  }, [products]);
 
   const conditions = ['All', 'Brand New', 'Factory Refurbished'];
 
@@ -148,6 +156,45 @@ export default function CatalogView({
            searchQuery !== '';
   }, [selectedCategory, selectedBrand, selectedPriceRange, selectedRating, selectedCondition, inStockOnly, searchQuery]);
 
+  // Reset to first page when filters change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchQuery, selectedCategory, selectedBrand, selectedPriceRange, selectedRating, selectedCondition, inStockOnly, sortBy]);
+
+  // Pagination Logic
+  const totalPages = Math.ceil(filteredProducts.length / PRODUCTS_PER_PAGE);
+  const paginatedProducts = useMemo(() => {
+    const start = (currentPage - 1) * PRODUCTS_PER_PAGE;
+    return filteredProducts.slice(start, start + PRODUCTS_PER_PAGE);
+  }, [filteredProducts, currentPage]);
+
+  const handlePageChange = (page: number) => {
+    if (page < 1 || page > totalPages) return;
+    setCurrentPage(page);
+    const element = document.getElementById('catalog-view');
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
+  const getPageNumbers = () => {
+    const pages: (number | string)[] = [];
+    const delta = 1; // Show one page before and after current
+    
+    for (let i = 1; i <= totalPages; i++) {
+      if (
+        i === 1 || 
+        i === totalPages || 
+        (i >= currentPage - delta && i <= currentPage + delta)
+      ) {
+        pages.push(i);
+      } else if (pages[pages.length - 1] !== '...') {
+        pages.push('...');
+      }
+    }
+    return pages;
+  };
+
   return (
     <div id="catalog-view" className="px-4 md:px-4 lg:px-4 max-w-[1920px] mx-auto py-10 space-y-8 text-left">
       
@@ -198,14 +245,30 @@ export default function CatalogView({
           )}
         </div>
 
-        <div className="flex w-full lg:w-auto justify-between lg:justify-end gap-3">
+        <div className="flex w-full lg:w-auto justify-between lg:justify-end gap-3 flex-wrap md:flex-nowrap">
+          {/* Category selection dropdown */}
+          <div className="relative flex-1 lg:flex-initial">
+            <Layers className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-brand-muted pointer-events-none" />
+            <select
+              value={selectedCategory}
+              onChange={(e) => setSelectedCategory(e.target.value)}
+              className="w-full lg:w-48 appearance-none bg-white border border-black/10 py-3.5 pl-11 pr-10 rounded-full text-xs font-bold text-brand-primary-text focus:outline-none focus:border-brand-primary shadow-sm cursor-pointer"
+            >
+              <option value="All">All Categories</option>
+              {categories.filter(c => c !== 'All').map(cat => (
+                <option key={cat} value={cat}>{cat}</option>
+              ))}
+            </select>
+            <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-3 h-3 text-brand-muted pointer-events-none" />
+          </div>
+
           {/* Mobile filter button */}
           <button
             onClick={() => setIsMobileFilterOpen(true)}
-            className="lg:hidden flex-1 h-12 rounded-full border border-black/10 bg-white/90 text-brand-primary-text flex items-center justify-center gap-2 text-xs font-bold' font-medium cursor-pointer shadow-sm active:scale-95 transition-all"
+            className="lg:hidden flex-1 h-12 rounded-full border border-black/10 bg-white/90 text-brand-primary-text flex items-center justify-center gap-2 text-xs font-bold font-medium cursor-pointer shadow-sm active:scale-95 transition-all"
           >
             <SlidersHorizontal className="w-4 h-4 text-brand-primary-text" />
-            Filters {hasActiveFilters && '(Active)'}
+            More Filters {hasActiveFilters && '(Active)'}
           </button>
 
           {/* Sort selection dropdown */}
@@ -214,7 +277,7 @@ export default function CatalogView({
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
-              className="w-full lg:w-56 appearance-none bg-white border border-black/10 py-3.5 pl-11 pr-10 rounded-full text-xs font-bold text-brand-primary-text focus:outline-none focus:border-brand-primary shadow-sm cursor-pointer"
+              className="w-full lg:w-48 appearance-none bg-white border border-black/10 py-3.5 pl-11 pr-10 rounded-full text-xs font-bold text-brand-primary-text focus:outline-none focus:border-brand-primary shadow-sm cursor-pointer"
             >
               <option value="featured">Sort: Featured</option>
               <option value="newest">Sort: Newest</option>
@@ -222,6 +285,7 @@ export default function CatalogView({
               <option value="price-desc">Sort: Price (High → Low)</option>
               <option value="rating">Sort: Best Rated</option>
             </select>
+            <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-3 h-3 text-brand-muted pointer-events-none" />
           </div>
         </div>
       </div>
@@ -446,7 +510,7 @@ export default function CatalogView({
           ) : (
             /* PRODUCT GRID */
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-              {filteredProducts.map((prod) => (
+              {paginatedProducts.map((prod) => (
                 <div
                   key={prod.id}
                   className="bento-card p-4 group flex flex-col justify-between"
@@ -521,13 +585,58 @@ export default function CatalogView({
 
           {/* Bottom Pagination Info */}
           {filteredProducts.length > 0 && (
-            <div className="mt-12 pt-6 border-t border-black/5 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs font-semibold text-brand-muted">
-              <span>Showing all {filteredProducts.length} products</span>
-              <div className="flex gap-1">
-                <button disabled className="px-3 py-1.5 rounded-md border border-black/5 bg-gray-100 cursor-not-allowed">First</button>
-                <button disabled className="px-3 py-1.5 rounded-md border border-black/5 bg-gray-100 cursor-not-allowed">Previous</button>
-                <button className="px-3.5 py-1.5 rounded-md border border-black/5 bg-brand-luxury text-white">1</button>
-                <button disabled className="px-3 py-1.5 rounded-md border border-black/5 bg-gray-100 cursor-not-allowed">Next</button>
+            <div className="mt-12 pt-6 border-t border-black/5 flex flex-col sm:flex-row justify-between items-center gap-6">
+              <span className="text-[10px] font-bold text-brand-muted uppercase tracking-widest font-mono">
+                Showing {Math.min(filteredProducts.length, (currentPage - 1) * PRODUCTS_PER_PAGE + 1)} - {Math.min(filteredProducts.length, currentPage * PRODUCTS_PER_PAGE)} of {filteredProducts.length} Products
+              </span>
+              
+              <div className="flex items-center gap-2">
+                <button 
+                  onClick={() => handlePageChange(currentPage - 1)}
+                  disabled={currentPage === 1}
+                  className={`p-2 rounded-xl border border-black/5 transition-all ${
+                    currentPage === 1 
+                      ? 'bg-neutral-50 text-neutral-300 cursor-not-allowed' 
+                      : 'bg-white text-brand-primary-text hover:bg-neutral-50 active:scale-95'
+                  }`}
+                  aria-label="Previous page"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+
+                <div className="flex items-center gap-1.5">
+                  {getPageNumbers().map((page, idx) => (
+                    <React.Fragment key={idx}>
+                      {page === '...' ? (
+                        <span className="px-2 text-brand-muted">...</span>
+                      ) : (
+                        <button
+                          onClick={() => handlePageChange(Number(page))}
+                          className={`w-9 h-9 rounded-xl text-xs font-bold transition-all ${
+                            currentPage === page
+                              ? 'bg-brand-luxury text-white shadow-sm'
+                              : 'bg-white border border-black/5 text-brand-secondary-text hover:bg-neutral-50 hover:text-brand-primary-text active:scale-95'
+                          }`}
+                        >
+                          {page}
+                        </button>
+                      )}
+                    </React.Fragment>
+                  ))}
+                </div>
+
+                <button 
+                  onClick={() => handlePageChange(currentPage + 1)}
+                  disabled={currentPage === totalPages}
+                  className={`p-2 rounded-xl border border-black/5 transition-all ${
+                    currentPage === totalPages 
+                      ? 'bg-neutral-50 text-neutral-300 cursor-not-allowed' 
+                      : 'bg-white text-brand-primary-text hover:bg-neutral-50 active:scale-95'
+                  }`}
+                  aria-label="Next page"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
               </div>
             </div>
           )}

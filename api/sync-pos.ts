@@ -118,6 +118,8 @@ export default async function handler(req: any, res: any) {
         }
       });
 
+      console.log('PHPPOS RAW RESPONSE:', JSON.stringify(response.data));
+
       const items = response.data?.data || [];
       if (items.length === 0) {
         hasMore = false;

@@ -1,6 +1,7 @@
 import express from 'express';
 import dotenv from 'dotenv';
 import syncHandler from './api/sync-pos'; 
+import debugHandler from './api/debug-pos';
 
 dotenv.config();
 
@@ -14,6 +15,11 @@ app.all('/api/sync-pos', (req, res) => {
   // Pass req and res to the handler
   // We need to wrap it because the handler is async and takes (req, res)
   syncHandler(req, res);
+});
+
+// Register the debug route
+app.all('/api/debug-pos', (req, res) => {
+  debugHandler(req, res);
 });
 
 app.get('/', (req, res) => {

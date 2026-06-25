@@ -15,6 +15,7 @@ import { Product, TechInsight, Review } from '../types';
 import { CATEGORIES, TECH_INSIGHTS, REVIEWS, BRANDS } from '../data';
 import { CollectionProducts } from './CollectionProducts';
 import { CollectionShowcase } from './CollectionShowcase';
+import ProductImage from './ProductImage';
 
 interface HomeViewProps {
   products: Product[];
@@ -175,11 +176,12 @@ export default function HomeView({
                 <div className="absolute -bottom-6 left-1/2 -translate-x-1/2 w-4/5 h-6 bg-black/[0.08] rounded-full blur-xl filter" />
                 
                 {/* The Device */}
-                <img 
-                  src={(products.find(x => x.name.toLowerCase().includes('phone'))?.images?.[0]) || "https://images.unsplash.com/photo-1598327105666-5b89351aff97?q=80&w=650&auto=format&fit=crop"} 
-                  alt="Nova Phone X Floating"
-                  className="w-[280px] md:w-[360px] h-auto object-cover rounded-[32px] shadow-heavy border-[4px] border-white/60 relative z-10 hover:scale-105 transition-transform duration-500"
-                />
+                <div className="w-[280px] md:w-[360px] h-auto aspect-[3/4] overflow-hidden rounded-[32px] shadow-heavy border-[4px] border-white/60 relative z-10 hover:scale-105 transition-transform duration-500">
+                  <ProductImage 
+                    product={products.find(x => x.name.toLowerCase().includes('phone')) || spotlightProduct} 
+                    src={(products.find(x => x.name.toLowerCase().includes('phone'))?.images?.[0]) || "https://images.unsplash.com/photo-1598327105666-5b89351aff97?q=80&w=650&auto=format&fit=crop"}
+                  />
+                </div>
                 
                 {/* Custom Label badge */}
                 <div className="absolute -right-4 top-1/4 z-20 bg-white/90 backdrop-blur-md border border-black/5 px-4 py-2.5 rounded-full shadow-premium flex items-center gap-2 text-xs font-bold text-brand-primary-text">
@@ -234,12 +236,12 @@ export default function HomeView({
               {/* Spotlight Image side */}
               <div className="relative flex justify-center">
                 <div className="absolute -inset-2 bg-gradient-to-tr from-[#1687C7] to-brand-accent rounded-[40px] opacity-10 blur-xl pointer-events-none" />
-                <img 
-                  src={spotlightProduct.images?.[0] || 'https://via.placeholder.com/800x600?text=No+Image'} 
-                  alt={spotlightProduct.name}
-                  className="rounded-[32px] w-full max-w-lg h-[300px] md:h-[450px] object-cover border-[4px] border-white/10 shadow-heavy hover:scale-[1.02] transition-transform duration-700 cursor-pointer"
+                <div 
+                  className="rounded-[32px] w-full max-w-lg h-[300px] md:h-[450px] overflow-hidden border-[4px] border-white/10 shadow-heavy hover:scale-[1.02] transition-transform duration-700 cursor-pointer"
                   onClick={() => onNavigate('product-detail', spotlightProduct)}
-                />
+                >
+                  <ProductImage product={spotlightProduct} />
+                </div>
                 <div className="absolute bottom-6 right-6 bg-brand-luxury/90 backdrop-blur-md border border-white/10 px-4 py-2 rounded-full text-xs font-mono font-bold text-white flex items-center gap-1.5 shadow-heavy">
                   <Terminal className="w-3.5 h-3.5 text-brand-accent" />
                   Super Fast Chip

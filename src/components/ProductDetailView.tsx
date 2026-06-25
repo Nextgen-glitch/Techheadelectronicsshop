@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { Product, ColorSwatch, Review } from '../types';
 import { PRODUCTS, REVIEWS } from '../data';
+import ProductImage from './ProductImage';
 
 interface ProductDetailViewProps {
   product: Product;
@@ -97,10 +98,10 @@ export default function ProductDetailView({
         {/* Left Side: Dynamic Gallery Column */}
         <div className="lg:col-span-7 space-y-4">
           <div className="relative rounded-[32px] bg-[#FAFAF8] overflow-hidden border border-black/[0.04] aspect-[4/3] flex items-center justify-center shadow-sm">
-            <img 
-              src={(product.images && product.images.length > 0) ? product.images[activeImageIdx] : 'https://via.placeholder.com/800x600?text=No+Image'} 
-              alt={`${product.name} active`} 
-              className="w-full h-full object-cover transition-all"
+            <ProductImage 
+              product={product}
+              index={activeImageIdx}
+              className="transition-all"
             />
             
             {product.tag && (
@@ -123,7 +124,7 @@ export default function ProductDetailView({
                       : 'border-transparent bg-neutral-100 hover:border-neutral-350'
                   }`}
                 >
-                  <img src={img} alt="Thumbnail view" className="w-full h-full object-cover" />
+                  <ProductImage product={product} index={idx} className="w-full h-full object-cover" />
                 </button>
               ))}
             </div>
@@ -447,7 +448,7 @@ export default function ProductDetailView({
               >
                 <div>
                   <div className="relative h-36 rounded-xl overflow-hidden bg-[#FAFAF8]">
-                    <img src={prod.images[0]} alt={prod.name} className="w-full h-full object-cover group-hover:scale-103 transition-transform" />
+                    <ProductImage product={prod} className="group-hover:scale-103 transition-transform" />
                   </div>
                   <div className="mt-3.5 space-y-1">
                     <span className="text-[9px] font-bold text-brand-muted uppercase tracking-wider">{prod.brand}</span>
@@ -472,7 +473,9 @@ export default function ProductDetailView({
           <div className="max-w-[1920px] mx-auto flex items-center justify-between gap-4">
             {/* Left side info */}
             <div className="flex items-center gap-3">
-              <img src={product.images[0]} alt="Sticky view" className="hidden sm:block w-12 h-10 object-cover rounded-md border border-black/5" />
+              <div className="hidden sm:block w-12 h-10 overflow-hidden rounded-md border border-black/5">
+                <ProductImage product={product} />
+              </div>
               <div className="text-left leading-tight">
                 <h4 className="text-sm font-bold text-brand-primary-text line-clamp-1 font-display">{product.name}</h4>
                 <div className="flex items-center gap-1.5 text-xs text-brand-secondary-text">

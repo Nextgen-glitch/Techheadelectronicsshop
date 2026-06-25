@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { CartItem, Product, ColorSwatch } from '../types';
 import { PRODUCTS } from '../data';
+import ProductImage from './ProductImage';
 
 interface CartViewProps {
   cartItems: CartItem[];
@@ -134,11 +135,9 @@ export default function CartView({
                   
                   {/* Left segment info */}
                   <div className="flex gap-4 items-center">
-                    <img 
-                      src={item.product.images[0]} 
-                      alt={item.product.name} 
-                      className="w-20 h-20 md:w-24 md:h-24 object-cover rounded-xl bg-neutral-50 border border-black/5 shrink-0"
-                    />
+                    <div className="w-20 h-20 md:w-24 md:h-24 overflow-hidden rounded-xl bg-neutral-50 border border-black/5 shrink-0">
+                      <ProductImage product={item.product} />
+                    </div>
 
                     <div className="space-y-1">
                       <span className="text-[9px] font-bold text-brand-muted uppercase tracking-wider">{item.product.brand}</span>
@@ -229,21 +228,22 @@ export default function CartView({
               </div>
             </div>
 
-            {/* UPSELL ACCESSORIES DRAWER */}
-            {upsellProducts.length > 0 && (
-              <div className="relative bento-card bg-white p-6 space-y-4 overflow-hidden">
-                {/* Bento Dot Pattern Background */}
-                <div className="absolute inset-0 dot-pattern pointer-events-none" />
-                
-                <h3 className="text-sm font-bold uppercase tracking-wider text-brand-primary-text flex items-center gap-1.5 leading-none relative z-10">
-                  <Sparkles className="w-4.5 h-4.5 text-brand-accent animate-pulse" />
-                  Add accessories
-                </h3>
-                
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  {upsellProducts.map((prod) => (
-                    <div key={prod.id} className="p-3 bg-neutral-50/50 hover:bg-neutral-50 border border-neutral-100 rounded-[20px] flex gap-3 items-center justify-between text-left">
-                      <img src={prod.images[0]} alt={prod.name} className="w-12 h-12 object-cover rounded-lg border border-black/5 bg-white shrink-0" />
+                  {/* UPSELL ACCESSORIES DRAWER */}
+                  <div className="relative bento-card bg-white p-6 space-y-4 overflow-hidden">
+                    {/* Bento Dot Pattern Background */}
+                    <div className="absolute inset-0 dot-pattern pointer-events-none" />
+                    
+                    <h3 className="text-sm font-bold uppercase tracking-wider text-brand-primary-text flex items-center gap-1.5 leading-none relative z-10">
+                      <Sparkles className="w-4.5 h-4.5 text-brand-accent animate-pulse" />
+                      Add accessories
+                    </h3>
+                    
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      {upsellProducts.map((prod) => (
+                        <div key={prod.id} className="p-3 bg-neutral-50/50 hover:bg-neutral-50 border border-neutral-100 rounded-[20px] flex gap-3 items-center justify-between text-left">
+                          <div className="w-12 h-12 overflow-hidden rounded-lg border border-black/5 bg-white shrink-0">
+                            <ProductImage product={prod} />
+                          </div>
                       <div className="flex-1 min-w-0">
                         <h4 className="text-xs font-bold text-brand-primary-text truncate">{prod.name}</h4>
                         <span className="text-xs font-mono font-bold text-brand-primary-text">${prod.price}</span>
@@ -396,7 +396,9 @@ export default function CartView({
             {savedForLater.map((prod, idx) => (
               <div key={prod.id} className="bg-white border border-black/5 p-4 rounded-brand-lg shadow-sm flex flex-col justify-between">
                 <div>
-                  <img src={prod.images[0]} alt={prod.name} className="w-full h-32 object-cover rounded-lg bg-neutral-50" />
+                  <div className="w-full h-32 overflow-hidden rounded-lg bg-neutral-50">
+                    <ProductImage product={prod} />
+                  </div>
                   <h4 className="text-sm font-bold text-brand-primary-text mt-3 font-display line-clamp-1">{prod.name}</h4>
                   <span className="text-xs font-mono font-bold text-brand-primary-text">${prod.price}</span>
                 </div>

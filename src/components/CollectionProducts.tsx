@@ -3,6 +3,7 @@ import { collection as firestoreCollection, query, where, getDocs, orderBy, limi
 import { db } from '../firebase';
 import { Product, Collection } from '../types';
 import { Star, Heart, ShoppingBag, ChevronLeft, ChevronRight } from 'lucide-react';
+import ProductImage from './ProductImage';
 
 interface CollectionProductsProps {
   slug: string;
@@ -106,13 +107,10 @@ export function CollectionProducts({
               className="relative h-60 md:h-64 rounded-brand-lg overflow-hidden bg-[#FAFAF8] cursor-pointer"
               onClick={() => onNavigate('product-detail', prod)}
             >
-              {prod.images && prod.images[0] && (
-                <img 
-                  src={prod.images[0]} 
-                  alt={prod.name}
-                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                />
-              )}
+              <ProductImage 
+                product={prod}
+                className="transition-transform duration-500 group-hover:scale-105"
+              />
               
               <button
                 onClick={(e) => {
@@ -166,13 +164,10 @@ export function CollectionProducts({
               className="relative h-48 md:h-52 rounded-brand-lg overflow-hidden bg-[#FAFAF8] cursor-pointer"
               onClick={() => onNavigate('product-detail', prod)}
             >
-              {prod.images && prod.images[0] && (
-                <img 
-                  src={prod.images[0]} 
-                  alt={prod.name}
-                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                />
-              )}
+              <ProductImage 
+                product={prod}
+                className="transition-transform duration-500 group-hover:scale-105"
+              />
               <button
                 onClick={(e) => {
                   e.stopPropagation();

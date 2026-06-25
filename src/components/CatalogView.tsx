@@ -10,6 +10,7 @@ import {
   ChevronLeft, ChevronRight, ChevronDown
 } from 'lucide-react';
 import { Product, ColorSwatch } from '../types';
+import ProductImage from './ProductImage';
 
 interface CatalogViewProps {
   products: Product[];
@@ -520,10 +521,9 @@ export default function CatalogView({
                       className="relative h-48 rounded-brand-lg overflow-hidden bg-[#FAFAF8] cursor-pointer"
                       onClick={() => onNavigate('product-detail', prod)}
                     >
-                      <img 
-                        src={(prod.images && prod.images.length > 0) ? prod.images[0] : 'https://via.placeholder.com/400x300?text=No+Image'} 
-                        alt={prod.name}
-                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      <ProductImage 
+                        product={prod}
+                        className="transition-transform duration-500 group-hover:scale-105"
                       />
 
                       {prod.tag && (

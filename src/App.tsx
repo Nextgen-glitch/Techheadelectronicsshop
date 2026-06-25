@@ -15,6 +15,7 @@ import { Product, ColorSwatch, CartItem, Order, RepairBooking } from './types';
 import { PRODUCTS } from './data';
 
 import { Toaster } from 'sonner';
+import { motion, AnimatePresence } from 'framer-motion';
 // Custom Sub-Views
 import HomeView from './components/HomeView';
 import CatalogView from './components/CatalogView';
@@ -27,10 +28,15 @@ import OrderTrackingView from './components/OrderTrackingView';
 import ContactView from './components/ContactView';
 import AdminDashboard from './components/AdminDashboard';
 import CollectionDetailView from './components/CollectionDetailView';
+import SplashScreen from './components/SplashScreen';
 import { db } from './firebase';
-import { collection, getDocs, query, orderBy, addDoc } from 'firebase/firestore';
+import { collection, query, orderBy, addDoc } from 'firebase/firestore';
+import { fetchProducts, fetchRepairs, fetchOrders } from './lib/dataService';
 
 export default function App() {
+  // Splash state
+  const [showSplash, setShowSplash] = useState(true);
+
   // Navigation & Page State
   // Active views: 'home' | 'catalog' | 'collection-detail' | 'product-detail' | 'cart' | 'checkout' | 'repairs' | 'account' | 'tracking' | 'contact' | 'admin'
   const [currentView, setCurrentView] = useState<string>('home');
@@ -43,31 +49,23 @@ export default function App() {
   const [cart, setCart] = useState<CartItem[]>([]);
   const [wishlist, setWishlist] = useState<Product[]>([]);
 
-  // Fetch live products from Firestore
+  // Fetch live products from Firestore (Optimized with caching)
   React.useEffect(() => {
-    const fetchProducts = async () => {
+    const loadProducts = async () => {
       try {
-        const q = query(collection(db, 'products'), orderBy('createdAt', 'desc'));
-        const snap = await getDocs(q);
-        const fetchedProducts = snap.docs.map(doc => ({
-          id: doc.id,
-          ...doc.data()
-        } as Product)).filter(p => p.status?.toLowerCase() === 'active');
+        const allProducts = await fetchProducts();
+        const activeProducts = allProducts.filter(p => p.status?.toLowerCase() === 'active');
         
-        if (fetchedProducts.length > 0) {
-          setProducts(fetchedProducts);
-        } else {
-          // If no products in Firestore, fallback to mock data for demonstration
-          // or just keep empty. The user wants real data.
-          // setProducts(PRODUCTS); 
+        if (activeProducts.length > 0) {
+          setProducts(activeProducts);
         }
       } catch (err) {
-        console.error('Failed to fetch products', err);
+        console.error('Failed to load products', err);
       } finally {
         setLoadingProducts(false);
       }
     };
-    fetchProducts();
+    loadProducts();
   }, []);
   
   // Seed initial mock order database
@@ -126,69 +124,34 @@ export default function App() {
     }
   ]);
 
-  // Fetch live repairs from Firestore
+  // Fetch live repairs from Firestore (Optimized with caching)
   React.useEffect(() => {
-    const fetchRepairs = async () => {
+    const loadRepairs = async () => {
       try {
-        const q = query(collection(db, 'repairs'), orderBy('createdAt', 'desc'));
-        const snap = await getDocs(q);
-        const fetchedBookings = snap.docs.map(doc => {
-          const data = doc.data();
-          return {
-            id: data.repairId || doc.id,
-            deviceType: 'Device',
-            brandModel: data.deviceName || 'Unknown',
-            issue: data.issueDescription || '',
-            serviceMode: 'Carry-In',
-            date: new Date(data.createdAt).toLocaleDateString(),
-            time: 'TBD',
-            contactName: 'Customer',
-            contactEmail: '',
-            contactPhone: '',
-            notes: data.issueDescription || '',
-            status: data.status,
-            priceQuote: data.estimatedCost || 0
-          } as RepairBooking;
-        });
-        
+        const fetchedBookings = await fetchRepairs();
         if (fetchedBookings.length > 0) {
           setBookings(fetchedBookings);
         }
       } catch (err) {
-        console.error('Failed to fetch repairs', err);
+        console.error('Failed to load repairs', err);
       }
     };
-    fetchRepairs();
+    loadRepairs();
   }, []);
 
-  // Fetch live orders from Firestore
+  // Fetch live orders from Firestore (Optimized with caching)
   React.useEffect(() => {
-    const fetchOrders = async () => {
+    const loadOrders = async () => {
       try {
-        const q = query(collection(db, 'orders'), orderBy('createdAt', 'desc'));
-        const snap = await getDocs(q);
-        const fetchedOrders = snap.docs.map(doc => {
-          const data = doc.data();
-          return {
-            id: doc.id,
-            date: new Date(data.createdAt).toLocaleDateString(),
-            total: data.totalAmount || 0,
-            items: data.items || [],
-            shippingDetails: data.shippingDetails || {},
-            paymentMethod: data.paymentMethod || 'Online Payment',
-            status: data.status || 'Processing',
-            trackingNumber: data.receiptNumber || data.saleId ? `POS-${data.saleId}` : '',
-            estimatedDelivery: 'TBD'
-          } as Order;
-        });
+        const fetchedOrders = await fetchOrders();
         if (fetchedOrders.length > 0) {
           setOrders(fetchedOrders);
         }
       } catch (err) {
-        console.error('Failed to fetch orders', err);
+        console.error('Failed to load orders', err);
       }
     };
-    fetchOrders();
+    loadOrders();
   }, []);
 
   const [prefilledOrderId, setPrefilledOrderId] = useState<string | null>(null);
@@ -499,6 +462,20 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-brand-warm-bg text-brand-primary-text font-sans antialiased pb-20 md:pb-0">
+      <AnimatePresence>
+        {showSplash && (
+          <motion.div
+            key="splash"
+            initial={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.8, ease: "easeInOut" }}
+            className="fixed inset-0 z-[10000]"
+          >
+            <SplashScreen onComplete={() => setShowSplash(false)} />
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       <Toaster position="bottom-right" richColors />
       {/* SECURE ADMINISTRATOR ALERT HEADER BAR (Quiet and ultra clean) */}
       <div className="bg-stone-950 text-[#1687C7] text-[10px] py-2 px-5 flex justify-between items-center font-mono font-bold select-none tracking-wider font-sans">

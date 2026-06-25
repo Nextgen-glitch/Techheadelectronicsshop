@@ -7,6 +7,8 @@ import { toast } from 'sonner';
 import { Search, Eye, Edit2, X } from 'lucide-react';
 import { format } from 'date-fns';
 
+import { fetchOrders } from '../../lib/dataService';
+
 export function OrdersPage({ onNavigate }: { onNavigate: (view: string) => void }) {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
@@ -14,14 +16,17 @@ export function OrdersPage({ onNavigate }: { onNavigate: (view: string) => void 
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
 
   useEffect(() => {
-    const unsub = onSnapshot(collection(db, 'orders'), (snap) => {
-      setOrders(snap.docs.map(doc => ({ id: doc.id, ...doc.data() } as Order)));
-      setLoading(false);
-    }, (error) => {
-      toast.error('Failed to load orders: ' + error.message);
-      setLoading(false);
-    });
-    return () => unsub();
+    const loadOrders = async () => {
+      try {
+        const data = await fetchOrders();
+        setOrders(data);
+      } catch (error: any) {
+        toast.error('Failed to load orders: ' + error.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+    loadOrders();
   }, []);
 
   const handleUpdateStatus = async (orderId: string, newStatus: string) => {

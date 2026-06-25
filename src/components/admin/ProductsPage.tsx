@@ -1,11 +1,12 @@
 import React, { useEffect, useState, useMemo } from 'react';
-import { collection, onSnapshot, query, doc, deleteDoc, writeBatch, orderBy, limit, getDocs } from 'firebase/firestore';
+import { collection, query, doc, deleteDoc, writeBatch, orderBy, getDocs } from 'firebase/firestore';
 import { db } from '../../firebase';
 import { DataTable } from './DataTable';
 import { Product } from '../../types';
 import { ProductForm } from './ProductForm';
-import { Plus, Trash2, Edit2, Upload, Download, RefreshCw, Bug, AlertCircle } from 'lucide-react';
+import { Plus, Trash2, Edit2, Upload, Download, RefreshCw, AlertCircle } from 'lucide-react';
 import { toast } from 'sonner';
+import { fetchProducts } from '../../lib/dataService';
 
 export function ProductsPage({ onNavigate }: { onNavigate: (view: string) => void }) {
   const [products, setProducts] = useState<Product[]>([]);
@@ -18,40 +19,52 @@ export function ProductsPage({ onNavigate }: { onNavigate: (view: string) => voi
   const [isConnected, setIsConnected] = useState(false);
 
   useEffect(() => {
-    console.log('Fetching products from Firestore collection: products');
-    const q = query(collection(db, 'products'));
-    const unsubscribe = onSnapshot(q, (snapshot) => {
-      console.log(`Firestore query successful. Total products found: ${snapshot.size}`);
-      setIsConnected(true);
-      const data = snapshot.docs.map(doc => ({ id: doc.id, ...(doc.data() as any) } as Product));
-      setProducts(data);
-    }, (error) => {
-      console.error('Firestore query failed:', error);
-      setIsConnected(false);
-      toast.error('Failed to load products: ' + error.message);
-    });
-
-    // Fetch last sync status from syncLogs
-    const syncQuery = query(collection(db, 'syncLogs'), orderBy('timestamp', 'desc'));
-    const unsubSync = onSnapshot(syncQuery, (snap) => {
-      setIsConnected(true);
-      setSyncLogsCount(snap.size);
-      if (!snap.empty) {
-        const log = snap.docs[0].data();
-        const date = log.timestamp?.toDate() || new Date();
-        setLastSync({
-          time: date.toLocaleString(),
-          status: log.status === 'success' ? 'Success' : 'Error',
-          count: log.itemsFetched || 0
-        });
+    const loadData = async (force = false) => {
+      console.log('Fetching products (Admin)...');
+      try {
+        const data = await fetchProducts(force);
+        setProducts(data);
+        setIsConnected(true);
+      } catch (error: any) {
+        console.error('Failed to load products:', error);
+        setIsConnected(false);
+        toast.error('Failed to load products: ' + error.message);
       }
-    });
 
-    return () => {
-      unsubscribe();
-      unsubSync();
+      // Fetch last sync status from syncLogs (One-time fetch)
+      try {
+        const syncQuery = query(collection(db, 'syncLogs'), orderBy('timestamp', 'desc'));
+        const snap = await getDocs(syncQuery);
+        setSyncLogsCount(snap.size);
+        if (!snap.empty) {
+          const log = snap.docs[0].data();
+          const date = log.timestamp?.toDate() || new Date();
+          setLastSync({
+            time: date.toLocaleString(),
+            status: log.status === 'success' ? 'Success' : 'Error',
+            count: log.itemsFetched || 0
+          });
+        }
+      } catch (err) {
+        console.error('Failed to fetch sync logs', err);
+      }
     };
+
+    loadData();
   }, []);
+
+  const handleRefresh = async () => {
+    setIsSyncing(true);
+    try {
+      const data = await fetchProducts(true);
+      setProducts(data);
+      toast.success('Cache cleared and products reloaded');
+    } catch (err: any) {
+      toast.error('Refresh failed: ' + err.message);
+    } finally {
+      setIsSyncing(false);
+    }
+  };
 
   const runDiagnostics = async () => {
     try {
@@ -102,7 +115,12 @@ export function ProductsPage({ onNavigate }: { onNavigate: (view: string) => voi
   }, [products]);
 
   const handleDelete = async (id: string) => {
-    if(confirm('Are you sure you want to delete this product?')) await deleteDoc(doc(db, 'products', id));
+    if(confirm('Are you sure you want to delete this product?')) {
+      await deleteDoc(doc(db, 'products', id));
+      // Invalidate cache
+      await fetchProducts(true);
+      toast.success('Product deleted');
+    }
   };
   
   const handleExportCSV = () => {
@@ -237,12 +255,20 @@ export function ProductsPage({ onNavigate }: { onNavigate: (view: string) => voi
           <Plus className="w-4 h-4"/> Add product
         </button>
         <button 
+          onClick={handleRefresh} 
+          disabled={isSyncing}
+          className="px-5 py-2.5 bg-admin-teal-bg text-admin-primary border border-admin-primary/20 rounded-lg text-sm font-medium flex items-center gap-2 hover:bg-admin-primary hover:text-white transition-all cursor-pointer disabled:opacity-50"
+        >
+          <RefreshCw className={`w-4 h-4 ${isSyncing ? 'animate-spin' : ''}`}/> 
+          {isSyncing ? 'Refreshing...' : 'Refresh Cache'}
+        </button>
+        <button 
           onClick={handleImportFromPos} 
           disabled={isSyncing}
           className="px-5 py-2.5 bg-admin-teal-bg text-admin-primary border border-admin-primary/20 rounded-lg text-sm font-medium flex items-center gap-2 hover:bg-admin-primary hover:text-white transition-all cursor-pointer disabled:opacity-50"
         >
           <RefreshCw className={`w-4 h-4 ${isSyncing ? 'animate-spin' : ''}`}/> 
-          {isSyncing ? 'Syncing...' : 'Import Products From PHP POS'}
+          {isSyncing ? 'Syncing...' : 'Import from PHP POS'}
         </button>
         <label className="px-5 py-2.5 bg-white border border-admin-border text-admin-text rounded-lg text-sm font-medium flex items-center gap-2 hover:bg-admin-bg transition-colors cursor-pointer">
           <Upload className="w-4 h-4"/> {isImporting ? 'Importing...' : 'Import CSV'}

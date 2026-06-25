@@ -6,6 +6,8 @@ import { toast } from 'sonner';
 import { Search, Eye, Plus, X, Upload as UploadIcon, FileText } from 'lucide-react';
 import { format } from 'date-fns';
 
+import { fetchRepairs } from '../../lib/dataService';
+
 export function RepairsPage({ onNavigate }: { onNavigate: (view: string) => void }) {
   const [repairs, setRepairs] = useState<RepairBooking[]>([]);
   const [loading, setLoading] = useState(true);
@@ -14,14 +16,17 @@ export function RepairsPage({ onNavigate }: { onNavigate: (view: string) => void
   const [isCreating, setIsCreating] = useState(false);
 
   useEffect(() => {
-    const unsub = onSnapshot(collection(db, 'repairs'), (snap) => {
-      setRepairs(snap.docs.map(doc => ({ id: doc.id, ...(doc.data() as any) } as RepairBooking)));
-      setLoading(false);
-    }, (error) => {
-      toast.error('Failed to load repairs: ' + error.message);
-      setLoading(false);
-    });
-    return () => unsub();
+    const loadRepairs = async () => {
+      try {
+        const data = await fetchRepairs();
+        setRepairs(data);
+      } catch (error: any) {
+        toast.error('Failed to load repairs: ' + error.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+    loadRepairs();
   }, []);
 
   const handleUpdateStatus = async (repairId: string, newStatus: string) => {

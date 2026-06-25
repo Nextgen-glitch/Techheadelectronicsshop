@@ -6,20 +6,25 @@ import { toast } from 'sonner';
 import { Search, Eye } from 'lucide-react';
 import { format } from 'date-fns';
 
+import { fetchCustomers } from '../../lib/dataService';
+
 export function CustomersPage({ onNavigate }: { onNavigate: (view: string) => void }) {
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
 
   useEffect(() => {
-    const unsub = onSnapshot(collection(db, 'customers'), (snap) => {
-      setCustomers(snap.docs.map(doc => ({ id: doc.id, ...doc.data() } as Customer)));
-      setLoading(false);
-    }, (error) => {
-      toast.error('Failed to load customers: ' + error.message);
-      setLoading(false);
-    });
-    return () => unsub();
+    const loadCustomers = async () => {
+      try {
+        const data = await fetchCustomers();
+        setCustomers(data);
+      } catch (error: any) {
+        toast.error('Failed to load customers: ' + error.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+    loadCustomers();
   }, []);
 
   const filteredCustomers = customers.filter(c => 

@@ -5,6 +5,8 @@ import { db, storage } from '../../firebase';
 import { Product, Collection } from '../../types';
 import { toast } from 'sonner';
 
+import { fetchProducts } from '../../lib/dataService';
+
 export function ProductForm({ product, onClose }: { product?: Product, onClose: () => void }) {
   const [formData, setFormData] = useState<any>(product || {
     name: '', shortDesc: '', description: '', type: 'Phone', brand: '', model: '', series: '', manufacturer: '', condition: 'New', category: '', tags: [], keywords: [],
@@ -86,6 +88,10 @@ export function ProductForm({ product, onClose }: { product?: Product, onClose: 
         });
         toast.success('Product created');
       }
+      
+      // Invalidate cache
+      await fetchProducts(true);
+      
       onClose();
     } catch (error: any) {
       toast.error(error.message);

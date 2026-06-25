@@ -120,7 +120,7 @@ export default async function handler(req: any, res: any) {
 
       console.log('PHPPOS RAW RESPONSE:', JSON.stringify(response.data));
 
-      const items = response.data?.data || [];
+      const items = Array.isArray(response.data) ? response.data : (response.data?.data || []);
       if (items.length === 0) {
         hasMore = false;
         break;
@@ -131,22 +131,36 @@ export default async function handler(req: any, res: any) {
       const batch = db.batch();
       
       for (const item of items) {
-        const posItemId = item.item_id || item.id;
+        const posItemId = item.item_id;
         if (!posItemId) continue;
 
-        const productQuery = await db.collection('products')
-          .where('posItemId', '==', posItemId)
-          .limit(1)
-          .get();
+        // Calculate total stock from all locations
+        let totalStock = 0;
+        if (item.locations && typeof item.locations === 'object') {
+          Object.values(item.locations).forEach((loc: any) => {
+            totalStock += Number(loc.quantity) || 0;
+          });
+        }
+
+        // Map images array of objects to array of URL strings
+        const imageUrls = Array.isArray(item.images) 
+          ? item.images.map((img: any) => img.image_url).filter(Boolean)
+          : [];
 
         const productData = {
           posItemId,
           name: item.name || 'Unknown Product',
           category: item.category || 'Uncategorized',
           price: Number(item.unit_price) || 0,
-          stock: Number(item.quantity) || 0,
+          stock: totalStock,
+          images: imageUrls,
           updatedAt: FieldValue.serverTimestamp()
         };
+
+        const productQuery = await db.collection('products')
+          .where('posItemId', '==', posItemId)
+          .limit(1)
+          .get();
 
         if (!productQuery.empty) {
           const docRef = productQuery.docs[0].ref;
@@ -158,7 +172,6 @@ export default async function handler(req: any, res: any) {
             ...productData,
             createdAt: FieldValue.serverTimestamp(),
             status: 'active',
-            images: [],
             description: '',
             salePrice: null,
             collections: [],

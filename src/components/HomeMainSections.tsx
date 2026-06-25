@@ -132,6 +132,61 @@ const CarouselSection = ({ title, subtitle, icon: Icon, items, onNavigate, badge
   );
 };
 
+const cleanCategoryName = (name: string): string => {
+  // Remove punctuation: slashes, semicolons, apostrophes, etc.
+  const cleaned = name.replace(/[/;'"]/g, ' ');
+  
+  const lowerName = name.toLowerCase();
+  // Map specific messy categories to better keywords
+  if (lowerName.includes('charger')) return 'laptop charger';
+  if (lowerName.includes('protector') || lowerName.includes('screen')) return 'phone screen';
+  if (lowerName.includes('component') || lowerName.includes('part')) return 'computer parts';
+  if (lowerName.includes('case') || lowerName.includes('cover')) return 'phone case';
+  if (lowerName.includes('macbook')) return 'macbook laptop';
+  
+  // Take first 1-2 meaningful words
+  const words = cleaned.trim().split(/\s+/);
+  return words.slice(0, 2).join(' ');
+};
+
+const CategoryTile = ({ cat, onNavigate }: { cat: any, onNavigate: any }) => {
+  const [imgError, setImgError] = React.useState(false);
+  const imageUrl = `https://images.unsplash.com/featured/?${encodeURIComponent(cat.keywords)}`;
+
+  return (
+    <div 
+      onClick={() => onNavigate('catalog', { category: cat.name } as any)}
+      className="relative h-56 rounded-2xl overflow-hidden cursor-pointer group shadow-md hover:shadow-xl transition-all duration-500"
+    >
+      {!imgError ? (
+        <img 
+          src={imageUrl} 
+          alt={cat.name}
+          onError={() => setImgError(true)}
+          className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+        />
+      ) : (
+        <div className="absolute inset-0 bg-[#266C86] flex flex-col items-center justify-center p-6 text-center">
+          <cat.icon className="w-12 h-12 text-white/40 mb-2" />
+        </div>
+      )}
+      
+      {/* Dark Overlay - Scrim for readability */}
+      <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent z-10" />
+      
+      {/* Content */}
+      <div className="absolute inset-0 z-20 p-6 flex flex-col justify-end">
+        <h3 className="text-xl font-bold text-white group-hover:text-[#00FFFE] transition-colors leading-tight">
+          {cat.name}
+        </h3>
+        <p className="text-sm font-medium text-white/70 uppercase tracking-widest mt-1">
+          {cat.count} {cat.count === 1 ? 'Product' : 'Products'}
+        </p>
+      </div>
+    </div>
+  );
+};
+
 export const HomeMainSections = ({ products, onNavigate }: SectionProps) => {
   // Section 1: Newest Arrivals
   const newestArrivals = useMemo(() => {
@@ -140,7 +195,7 @@ export const HomeMainSections = ({ products, onNavigate }: SectionProps) => {
       .slice(0, 10);
   }, [products]);
 
-  // Section 2: Shop by Category
+  // Section 2: Shop by Category (Top 5)
   const categoriesData = useMemo(() => {
     const counts: Record<string, number> = {};
     products.forEach(p => {
@@ -149,11 +204,15 @@ export const HomeMainSections = ({ products, onNavigate }: SectionProps) => {
       }
     });
     
-    return Object.entries(counts).map(([name, count]) => ({
-      name,
-      count,
-      icon: CategoryIconMap[name] || Box
-    }));
+    return Object.entries(counts)
+      .map(([name, count]) => ({
+        name,
+        count,
+        icon: CategoryIconMap[name] || Box,
+        keywords: cleanCategoryName(name)
+      }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 5);
   }, [products]);
 
   // Section 3: Best Sellers
@@ -181,28 +240,26 @@ export const HomeMainSections = ({ products, onNavigate }: SectionProps) => {
       </div>
 
       {/* SECTION 2: SHOP BY CATEGORY */}
-      <section className="py-12 md:py-16">
-        <div className="mb-8">
+      <section className="py-12 md:py-20">
+        <div className="mb-10">
           <h2 className="text-2xl md:text-3xl font-bold text-[#16313F] tracking-tight">Shop by category</h2>
           <p className="text-sm text-brand-muted font-medium">Find exactly what you need</p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6">
           {categoriesData.map((cat) => (
-            <div 
-              key={cat.name}
-              onClick={() => onNavigate('catalog', { category: cat.name } as any)}
-              className="bg-white border border-black/5 rounded-2xl p-6 flex items-center gap-5 cursor-pointer hover:shadow-lg transition-all group"
-            >
-              <div className="w-14 h-14 rounded-2xl bg-[#266C86]/10 flex items-center justify-center transition-colors group-hover:bg-[#266C86]/20">
-                <cat.icon className="w-7 h-7 text-[#266C86]" />
-              </div>
-              <div>
-                <h3 className="text-lg font-bold text-[#16313F] group-hover:text-[#266C86] transition-colors">{cat.name}</h3>
-                <p className="text-xs text-brand-muted font-medium uppercase tracking-wider">{cat.count} Products</p>
-              </div>
-            </div>
+            <CategoryTile key={cat.name} cat={cat} onNavigate={onNavigate} />
           ))}
+        </div>
+
+        <div className="mt-12 flex justify-center">
+          <button 
+            onClick={() => onNavigate('catalog')}
+            className="px-10 py-4 bg-[#266C86] text-white font-bold rounded-xl hover:bg-[#16313F] active:scale-95 transition-all shadow-lg flex items-center gap-2"
+          >
+            Shop all categories
+            <ArrowRight className="w-4 h-4" />
+          </button>
         </div>
       </section>
 

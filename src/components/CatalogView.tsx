@@ -9,9 +9,9 @@ import {
   ArrowUpDown, Star, Grid3X3, Layers, Sparkles, Filter
 } from 'lucide-react';
 import { Product, ColorSwatch } from '../types';
-import { PRODUCTS } from '../data';
 
 interface CatalogViewProps {
+  products: Product[];
   onNavigate: (view: string, targetProduct?: Product) => void;
   onAddToCart: (product: Product) => void;
   onAddToWishlist: (product: Product) => void;
@@ -20,6 +20,7 @@ interface CatalogViewProps {
 }
 
 export default function CatalogView({ 
+  products,
   onNavigate, 
   onAddToCart, 
   onAddToWishlist,
@@ -39,9 +40,9 @@ export default function CatalogView({
 
   // Available brands and options
   const brands = useMemo(() => {
-    const bSet = new Set(PRODUCTS.map(p => p.brand));
+    const bSet = new Set(products.map(p => p.brand || 'Other'));
     return ['All', ...Array.from(bSet)];
-  }, []);
+  }, [products]);
 
   const categories = ['All', 'Phones', 'Laptops', 'Gaming', 'Audio', 'Accessories', 'Smart Devices'];
 
@@ -61,15 +62,15 @@ export default function CatalogView({
 
   // Filter & Sort Logic
   const filteredProducts = useMemo(() => {
-    let result = [...PRODUCTS];
+    let result = [...products];
 
     // Search query matching
     if (searchQuery.trim() !== '') {
       const query = searchQuery.toLowerCase();
       result = result.filter(p => 
         p.name.toLowerCase().includes(query) || 
-        p.brand.toLowerCase().includes(query) || 
-        p.shortDesc.toLowerCase().includes(query)
+        (p.brand && p.brand.toLowerCase().includes(query)) || 
+        (p.shortDesc && p.shortDesc.toLowerCase().includes(query))
       );
     }
 
@@ -456,7 +457,7 @@ export default function CatalogView({
                       onClick={() => onNavigate('product-detail', prod)}
                     >
                       <img 
-                        src={prod.images[0]} 
+                        src={(prod.images && prod.images.length > 0) ? prod.images[0] : 'https://via.placeholder.com/400x300?text=No+Image'} 
                         alt={prod.name}
                         className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                       />

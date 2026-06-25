@@ -12,11 +12,12 @@ import {
   Smartphone, Music, Gamepad, Compass, Heart, ShoppingBag, Terminal, ChevronDown
 } from 'lucide-react';
 import { Product, TechInsight, Review } from '../types';
-import { CATEGORIES, PRODUCTS, TECH_INSIGHTS, REVIEWS, BRANDS } from '../data';
+import { CATEGORIES, TECH_INSIGHTS, REVIEWS, BRANDS } from '../data';
 import { CollectionProducts } from './CollectionProducts';
 import { CollectionShowcase } from './CollectionShowcase';
 
 interface HomeViewProps {
+  products: Product[];
   onNavigate: (view: string, targetProduct?: Product) => void;
   onAddToCart: (product: Product, quantity?: number) => void;
   onAddToWishlist: (product: Product) => void;
@@ -24,6 +25,7 @@ interface HomeViewProps {
 }
 
 export default function HomeView({ 
+  products,
   onNavigate, 
   onAddToCart, 
   onAddToWishlist,
@@ -35,9 +37,11 @@ export default function HomeView({
   const [emailSubscribed, setEmailSubscribed] = useState(false);
   const [emailInput, setEmailInput] = useState('');
 
-  const newArrivals = PRODUCTS.filter(p => p.newArrival);
-  const bestSellers = PRODUCTS.filter(p => p.bestSeller);
-  const spotlightProduct = PRODUCTS.find(p => p.id === 'x1-ultra-workstation') || PRODUCTS[0];
+  const newArrivals = products.filter(p => p.newArrival);
+  const bestSellers = products.filter(p => p.bestSeller);
+  
+  // Try to find a featured product or just pick the first one from the list
+  const spotlightProduct = products.find(p => p.featured) || products[0];
 
   const handleSubscribe = (e: React.FormEvent) => {
     e.preventDefault();
@@ -49,10 +53,12 @@ export default function HomeView({
   };
 
   const handleNextArrivals = () => {
+    if (newArrivals.length === 0) return;
     setNewArrivalsIndex((prev) => (prev + 1) % newArrivals.length);
   };
 
   const handlePrevArrivals = () => {
+    if (newArrivals.length === 0) return;
     setNewArrivalsIndex((prev) => (prev - 1 + newArrivals.length) % newArrivals.length);
   };
 
@@ -63,6 +69,14 @@ export default function HomeView({
   const handlePrevReview = () => {
     setReviewIndex((prev) => (prev - 1 + REVIEWS.length) % REVIEWS.length);
   };
+
+  if (products.length === 0) {
+    return (
+      <div className="min-h-[60vh] flex items-center justify-center">
+        <div className="animate-pulse text-brand-muted font-bold uppercase tracking-widest">Loading Products...</div>
+      </div>
+    );
+  }
 
   return (
     <div id="home-view" className="space-y-16 md:space-y-24 xl:space-y-32 pb-24">
@@ -153,7 +167,7 @@ export default function HomeView({
                 }}
                 className="relative cursor-pointer"
                 onClick={() => {
-                  const p = PRODUCTS.find(x => x.id === 'nova-phone-x');
+                  const p = products.find(x => x.name.toLowerCase().includes('phone'));
                   if (p) onNavigate('product-detail', p);
                 }}
               >
@@ -162,7 +176,7 @@ export default function HomeView({
                 
                 {/* The Device */}
                 <img 
-                  src="https://images.unsplash.com/photo-1598327105666-5b89351aff97?q=80&w=650&auto=format&fit=crop" 
+                  src={(products.find(x => x.name.toLowerCase().includes('phone'))?.images?.[0]) || "https://images.unsplash.com/photo-1598327105666-5b89351aff97?q=80&w=650&auto=format&fit=crop"} 
                   alt="Nova Phone X Floating"
                   className="w-[280px] md:w-[360px] h-auto object-cover rounded-[32px] shadow-heavy border-[4px] border-white/60 relative z-10 hover:scale-105 transition-transform duration-500"
                 />
@@ -170,7 +184,7 @@ export default function HomeView({
                 {/* Custom Label badge */}
                 <div className="absolute -right-4 top-1/4 z-20 bg-white/90 backdrop-blur-md border border-black/5 px-4 py-2.5 rounded-full shadow-premium flex items-center gap-2 text-xs font-bold text-brand-primary-text">
                   <span className="flex h-2 w-2 rounded-full bg-brand-success"></span>
-                  Nova Phone X
+                  {products.find(x => x.name.toLowerCase().includes('phone'))?.name || 'Nova Phone X'}
                 </div>
 
                 <div className="absolute -left-6 bottom-1/4 z-20 glass-panel px-4 py-2.5 rounded-full shadow-premium flex items-center gap-2 text-xs font-bold text-brand-primary-text">
@@ -221,7 +235,7 @@ export default function HomeView({
               <div className="relative flex justify-center">
                 <div className="absolute -inset-2 bg-gradient-to-tr from-[#1687C7] to-brand-accent rounded-[40px] opacity-10 blur-xl pointer-events-none" />
                 <img 
-                  src={spotlightProduct.images[0]} 
+                  src={spotlightProduct.images?.[0] || 'https://via.placeholder.com/800x600?text=No+Image'} 
                   alt={spotlightProduct.name}
                   className="rounded-[32px] w-full max-w-lg h-[300px] md:h-[450px] object-cover border-[4px] border-white/10 shadow-heavy hover:scale-[1.02] transition-transform duration-700 cursor-pointer"
                   onClick={() => onNavigate('product-detail', spotlightProduct)}

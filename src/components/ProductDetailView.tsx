@@ -29,9 +29,9 @@ export default function ProductDetailView({
 }: ProductDetailViewProps) {
   // Option Selectors
   const [activeImageIdx, setActiveImageIdx] = useState(0);
-  const [selectedColor, setSelectedColor] = useState<ColorSwatch>(product.colors[0]);
+  const [selectedColor, setSelectedColor] = useState<ColorSwatch>(product.colors && product.colors.length > 0 ? product.colors[0] : { name: 'Default', value: '#000' });
   const [selectedStorage, setSelectedStorage] = useState<string | undefined>(
-    product.storageOptions ? product.storageOptions[0] : undefined
+    product.storageOptions && product.storageOptions.length > 0 ? product.storageOptions[0] : undefined
   );
   const [quantity, setQuantity] = useState(1);
   const [tabIndex, setTabIndex] = useState<'specs' | 'story' | 'warranty'>('specs');
@@ -40,8 +40,8 @@ export default function ProductDetailView({
   // Set default states on product changes
   useEffect(() => {
     setActiveImageIdx(0);
-    setSelectedColor(product.colors[0]);
-    setSelectedStorage(product.storageOptions ? product.storageOptions[0] : undefined);
+    setSelectedColor(product.colors && product.colors.length > 0 ? product.colors[0] : { name: 'Default', value: '#000' });
+    setSelectedStorage(product.storageOptions && product.storageOptions.length > 0 ? product.storageOptions[0] : undefined);
     setQuantity(1);
   }, [product]);
 
@@ -98,7 +98,7 @@ export default function ProductDetailView({
         <div className="lg:col-span-7 space-y-4">
           <div className="relative rounded-[32px] bg-[#FAFAF8] overflow-hidden border border-black/[0.04] aspect-[4/3] flex items-center justify-center shadow-sm">
             <img 
-              src={product.images[activeImageIdx]} 
+              src={(product.images && product.images.length > 0) ? product.images[activeImageIdx] : 'https://via.placeholder.com/800x600?text=No+Image'} 
               alt={`${product.name} active`} 
               className="w-full h-full object-cover transition-all"
             />
@@ -111,7 +111,7 @@ export default function ProductDetailView({
           </div>
 
           {/* Sub Row: Thumbnail selectors */}
-          {product.images.length > 1 && (
+          {product.images && product.images.length > 1 && (
             <div className="flex gap-3">
               {product.images.map((img, idx) => (
                 <button
@@ -137,8 +137,8 @@ export default function ProductDetailView({
               <span className="text-[10px] font-bold text-brand-muted uppercase tracking-wider">{product.brand}</span>
               <div className="flex items-center gap-1">
                 <Star className="w-4 h-4 text-brand-warning fill-brand-warning" />
-                <span className="text-xs font-bold text-brand-primary-text">{product.rating}</span>
-                <span className="text-xs text-brand-muted">({product.reviewCount} customer reviews)</span>
+                <span className="text-xs font-bold text-brand-primary-text">{product.rating || 0}</span>
+                <span className="text-xs text-brand-muted">({product.reviewCount || 0} customer reviews)</span>
               </div>
             </div>
 
@@ -152,7 +152,7 @@ export default function ProductDetailView({
           </div>
 
           <p className="text-sm text-brand-secondary-text leading-relaxed font-sans border-b border-black/5 pb-4">
-            {product.description}
+            {product.description || product.shortDesc}
           </p>
 
           {/* COLOR SWATCH SELECTOR */}
@@ -161,7 +161,7 @@ export default function ProductDetailView({
               Color: <span className="font-mono text-brand-secondary-text font-semibold">{selectedColor.name}</span>
             </h4>
             <div className="flex gap-2.5">
-              {product.colors.map((col) => {
+              {product.colors && product.colors.length > 0 ? product.colors.map((col) => {
                 const selected = selectedColor.name === col.name;
                 return (
                   <button
@@ -173,7 +173,7 @@ export default function ProductDetailView({
                   >
                     <span 
                       className="w-full h-full rounded-full shadow-inner" 
-                      style={{ backgroundColor: col.value }}
+                      style={{ backgroundColor: col.value || col.hex || '#000' }}
                     />
                     {selected && (
                       <span className="absolute -top-1 -right-1 bg-brand-primary-text text-white w-4 h-4 rounded-full flex items-center justify-center text-[8px]">
@@ -182,7 +182,9 @@ export default function ProductDetailView({
                     )}
                   </button>
                 );
-              })}
+              }) : (
+                <div className="text-[10px] text-brand-muted italic">Standard Edition</div>
+              )}
             </div>
           </div>
 
@@ -334,12 +336,14 @@ export default function ProductDetailView({
         {tabIndex === 'specs' && (
           <div className="py-6 max-w-3xl">
             <div className="rounded-2xl border border-black/5 bg-white divide-y divide-black/5 overflow-hidden">
-              {Object.entries(product.specs).map(([key, val]) => (
+              {product.specs && Object.keys(product.specs).length > 0 ? Object.entries(product.specs).map(([key, val]) => (
                 <div key={key} className="grid grid-cols-3 p-4 text-xs">
                   <span className="font-bold text-brand-secondary-text uppercase tracking-wider">{key}</span>
                   <span className="col-span-2 font-mono text-brand-primary-text font-semibold text-right sm:text-left">{val}</span>
                 </div>
-              ))}
+              )) : (
+                <div className="p-4 text-xs text-brand-muted">Technical specifications for this product are not yet listed.</div>
+              )}
             </div>
           </div>
         )}

@@ -38,9 +38,37 @@ export default function App() {
   const [initialCatalogCategory, setInitialCatalogCategory] = useState<string | null>(null);
 
   // Core business states
-  const [products, setProducts] = useState<Product[]>(PRODUCTS);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [loadingProducts, setLoadingProducts] = useState(true);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [wishlist, setWishlist] = useState<Product[]>([]);
+
+  // Fetch live products from Firestore
+  React.useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        const q = query(collection(db, 'products'), orderBy('createdAt', 'desc'));
+        const snap = await getDocs(q);
+        const fetchedProducts = snap.docs.map(doc => ({
+          id: doc.id,
+          ...doc.data()
+        } as Product)).filter(p => p.status?.toLowerCase() === 'active');
+        
+        if (fetchedProducts.length > 0) {
+          setProducts(fetchedProducts);
+        } else {
+          // If no products in Firestore, fallback to mock data for demonstration
+          // or just keep empty. The user wants real data.
+          // setProducts(PRODUCTS); 
+        }
+      } catch (err) {
+        console.error('Failed to fetch products', err);
+      } finally {
+        setLoadingProducts(false);
+      }
+    };
+    fetchProducts();
+  }, []);
   
   // Seed initial mock order database
   const [orders, setOrders] = useState<Order[]>([
@@ -363,6 +391,7 @@ export default function App() {
       case 'home':
         return (
           <HomeView 
+            products={products}
             onNavigate={handleNavigate}
             onAddToCart={handleAddToCart}
             onAddToWishlist={handleToggleWishlist}
@@ -372,8 +401,9 @@ export default function App() {
       case 'catalog':
         return (
           <CatalogView 
+            products={products}
             onNavigate={handleNavigate}
-            onAddToCart={(prod) => handleAddToCart(prod, 1, prod.colors[0], prod.storageOptions?.[0])}
+            onAddToCart={(prod) => handleAddToCart(prod, 1, prod.colors?.[0] || { name: 'Default', value: '#000' }, prod.storageOptions?.[0])}
             onAddToWishlist={handleToggleWishlist}
             wishlistIds={wishlistIds}
             initialCategory={initialCatalogCategory}
@@ -879,7 +909,7 @@ export default function App() {
               
               {searchQuery && (
                 <div className="mt-4 pt-4 border-t border-black/5 max-h-[250px] overflow-y-auto space-y-3 text-left">
-                  {PRODUCTS.filter(p => p.name.toLowerCase().includes(searchQuery.toLowerCase()) || p.description.toLowerCase().includes(searchQuery.toLowerCase())).slice(0, 5).map(prod => (
+                  {products.filter(p => p.name.toLowerCase().includes(searchQuery.toLowerCase()) || p.description?.toLowerCase().includes(searchQuery.toLowerCase())).slice(0, 5).map(prod => (
                     <div 
                       key={prod.id} 
                       onClick={() => {
@@ -888,14 +918,14 @@ export default function App() {
                       }}
                       className="flex items-center gap-3.5 p-2 rounded-xl hover:bg-stone-50 cursor-pointer transition-colors"
                     >
-                      <img src={prod.images[0]} alt="" className="w-10 h-10 object-cover rounded-lg border border-black/5 bg-neutral-50" />
+                      <img src={prod.images?.[0] || 'https://via.placeholder.com/150'} alt="" className="w-10 h-10 object-cover rounded-lg border border-black/5 bg-neutral-50" />
                       <div>
                         <div className="text-xs font-bold text-stone-950">{prod.name}</div>
                         <div className="text-[10px] text-[#1687C7] font-mono font-bold">${prod.price}</div>
                       </div>
                     </div>
                   ))}
-                  {PRODUCTS.filter(p => p.name.toLowerCase().includes(searchQuery.toLowerCase())).length === 0 && (
+                  {products.filter(p => p.name.toLowerCase().includes(searchQuery.toLowerCase())).length === 0 && (
                     <div className="text-xs text-brand-muted text-center py-4">No products found. Try searching for something else!</div>
                   )}
                 </div>

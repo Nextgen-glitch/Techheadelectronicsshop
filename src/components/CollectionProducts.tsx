@@ -50,7 +50,6 @@ export function CollectionProducts({
           if (cData.autoSort === 'newest') {
             qProds = query(
               firestoreCollection(db, 'products'),
-              where('status', '==', 'Active'),
               orderBy('createdAt', 'desc'),
               limit(maxItems)
             );
@@ -58,7 +57,6 @@ export function CollectionProducts({
             // bestsellers
             qProds = query(
               firestoreCollection(db, 'products'),
-              where('status', '==', 'Active'),
               orderBy('salesCount', 'desc'),
               limit(maxItems)
             );
@@ -67,14 +65,14 @@ export function CollectionProducts({
           // manual
           qProds = query(
             firestoreCollection(db, 'products'),
-            where('status', '==', 'Active'),
             where('collections', 'array-contains', slug),
             limit(maxItems)
           );
         }
 
         const prodSnap = await getDocs(qProds);
-        const pList = prodSnap.docs.map(d => ({ id: d.id, ...(d.data() as object) } as Product));
+        const pList = prodSnap.docs.map(d => ({ id: d.id, ...(d.data() as object) } as Product))
+          .filter(p => p.status?.toLowerCase() === 'active');
         
         if (mounted) {
           setProducts(pList);

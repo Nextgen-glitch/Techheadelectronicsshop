@@ -228,22 +228,23 @@ export default function CartView({
               </div>
             </div>
 
-                  {/* UPSELL ACCESSORIES DRAWER */}
-                  <div className="relative bento-card bg-white p-6 space-y-4 overflow-hidden">
-                    {/* Bento Dot Pattern Background */}
-                    <div className="absolute inset-0 dot-pattern pointer-events-none" />
-                    
-                    <h3 className="text-sm font-bold uppercase tracking-wider text-brand-primary-text flex items-center gap-1.5 leading-none relative z-10">
-                      <Sparkles className="w-4.5 h-4.5 text-brand-accent animate-pulse" />
-                      Add accessories
-                    </h3>
-                    
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                      {upsellProducts.map((prod) => (
-                        <div key={prod.id} className="p-3 bg-neutral-50/50 hover:bg-neutral-50 border border-neutral-100 rounded-[20px] flex gap-3 items-center justify-between text-left">
-                          <div className="w-12 h-12 overflow-hidden rounded-lg border border-black/5 bg-white shrink-0">
-                            <ProductImage product={prod} />
-                          </div>
+            {/* UPSELL ACCESSORIES DRAWER */}
+            {upsellProducts.length > 0 && (
+              <div className="relative bento-card bg-white p-6 space-y-4 overflow-hidden">
+                {/* Bento Dot Pattern Background */}
+                <div className="absolute inset-0 dot-pattern pointer-events-none" />
+                
+                <h3 className="text-sm font-bold uppercase tracking-wider text-brand-primary-text flex items-center gap-1.5 leading-none relative z-10">
+                  <Sparkles className="w-4.5 h-4.5 text-brand-accent animate-pulse" />
+                  Add accessories
+                </h3>
+                
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  {upsellProducts.map((prod) => (
+                    <div key={prod.id} className="p-3 bg-neutral-50/50 hover:bg-neutral-50 border border-neutral-100 rounded-[20px] flex gap-3 items-center justify-between text-left">
+                      <div className="w-12 h-12 overflow-hidden rounded-lg border border-black/5 bg-white shrink-0">
+                        <ProductImage product={prod} />
+                      </div>
                       <div className="flex-1 min-w-0">
                         <h4 className="text-xs font-bold text-brand-primary-text truncate">{prod.name}</h4>
                         <span className="text-xs font-mono font-bold text-brand-primary-text">${prod.price}</span>

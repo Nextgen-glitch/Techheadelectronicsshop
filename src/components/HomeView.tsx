@@ -9,7 +9,8 @@ import {
   ArrowRight, Sparkles, Star, ChevronLeft, ChevronRight, 
   ShieldCheck, Truck, Headphones, CheckCircle, HelpCircle, 
   ArrowUpRight, Mail, Phone, MapPin, Clock, Calendar, Laptop, 
-  Smartphone, Music, Gamepad, Compass, Heart, ShoppingBag, Terminal, ChevronDown
+  Smartphone, Music, Gamepad, Compass, Heart, ShoppingBag, Terminal, ChevronDown,
+  Package, Wrench, BadgeCheck
 } from 'lucide-react';
 import { Product, TechInsight, Review } from '../types';
 import { CATEGORIES, TECH_INSIGHTS, REVIEWS, BRANDS } from '../data';
@@ -82,120 +83,168 @@ export default function HomeView({
   return (
     <div id="home-view" className="space-y-16 md:space-y-24 xl:space-y-32 pb-24">
       
-      {/* 1. PREMIUM HERO SECTION */}
-      <section id="hero-section" className="relative pt-12 md:pt-20 px-4 md:px-4 lg:px-4 max-w-[1920px] mx-auto">
-        <div className="relative bento-card bg-white p-8 md:p-12 xl:p-16 overflow-hidden">
-          {/* Bento Dot Pattern Background */}
-          <div className="absolute inset-0 dot-pattern pointer-events-none" />
-          
-          {/* Subtle glow behind product */}
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[350px] md:w-[600px] h-[350px] md:h-[600px] bg-gradient-to-tr from-[#1687C7]/20 to-[#0B5F91]/10 rounded-full blur-[100px] -z-10 pointer-events-none" />
+      {/* 1. PREMIUM VIDEO HERO SECTION */}
+      <section id="hero-section" className="relative h-[85vh] min-h-[600px] md:h-[90vh] overflow-hidden">
+        {/* Background Video */}
+        <video
+          autoPlay
+          loop
+          muted
+          playsInline
+          className="absolute inset-0 w-full h-full object-cover z-0"
+          poster="https://images.unsplash.com/photo-1519389950473-47ba0277781c?q=80&w=1920&auto=format&fit=crop"
+        >
+          <source src="/hero_background.mp4" type="video/mp4" />
+        </video>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
-            {/* Left Content */}
-            <div className="space-y-6 md:space-y-8 text-left max-w-xl">
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/80 border border-black/5 text-[11px] font-semibold text-brand-primary-text uppercase tracking-widest shadow-sm">
-                <Sparkles className="w-3.5 h-3.5 text-brand-accent animate-pulse" />
-                A Store You Can Trust
-              </div>
-              
-              <h1 className="text-4xl md:text-5xl xl:text-6xl font-extrabold tracking-tight text-brand-primary-text leading-[1.1] font-display">
-                Premium Tech.<br />
-                <span className="text-brand-luxury">Built Around You.</span>
-              </h1>
-              
-              <p className="text-base md:text-lg text-brand-secondary-text leading-relaxed font-sans">
-                Shop phones, laptops, gaming gear, audio devices, and accessories from a store you can trust.
-              </p>
-              
-              <div className="flex flex-col sm:flex-row gap-3 pt-4">
-                <button
-                  id="hero-shop-btn"
-                  onClick={() => onNavigate('catalog')}
-                  className="px-8 py-4 bg-brand-luxury text-white text-sm font-semibold rounded-full hover:bg-black/90 cursor-pointer active:scale-95 transition-transform flex items-center justify-center gap-2 shadow-heavy"
-                >
-                  Shop Products
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-                <button
-                  id="hero-deals-btn"
-                  onClick={() => onNavigate('catalog')} // Can filter deals or go to catalog
-                  className="px-8 py-4 bg-white/85 text-brand-primary-text hover:bg-white text-sm font-semibold rounded-full border border-black/5 active:scale-95 transition-all text-center"
-                >
-                  View Deals
-                </button>
-              </div>
+        {/* Dark Scrim Overlay */}
+        <div 
+          className="absolute inset-0 z-10" 
+          style={{ 
+            background: 'linear-gradient(105deg, rgba(8,18,24,0.9) 0%, rgba(8,18,24,0.72) 42%, rgba(8,18,24,0.35) 100%)' 
+          }} 
+        />
 
-              {/* Mini specs spotlight on hero */}
-              <div className="grid grid-cols-3 gap-4 pt-6 border-t border-black/5">
-                <div>
-                  <div className="text-[10px] font-bold text-brand-muted uppercase tracking-wider">Clear Sound</div>
-                  <div className="text-sm font-bold text-brand-primary-text font-mono">Amazing Quality</div>
-                </div>
-                <div>
-                  <div className="text-[10px] font-bold text-brand-muted uppercase tracking-wider">Fast & Quiet</div>
-                  <div className="text-sm font-bold text-brand-primary-text font-mono">Never Gets Hot</div>
-                </div>
-                <div>
-                  <div className="text-[10px] font-bold text-brand-muted uppercase tracking-wider">Happy Customers</div>
-                  <div className="text-sm font-bold text-brand-primary-text font-mono">100% Real Gear</div>
-                </div>
-              </div>
-
-              {/* Scroll indicator with Chevron bounce */}
-              <div 
-                onClick={() => {
-                  const el = document.getElementById('category-showcase');
-                  if (el) el.scrollIntoView({ behavior: 'smooth' });
-                }}
-                className="pt-2 flex items-center gap-1.5 text-[9px] uppercase font-mono font-bold tracking-widest text-[#1687C7] hover:opacity-85 cursor-pointer select-none w-max animate-pulse"
-              >
-                <span>Scroll to Shop Categories</span>
-                <ChevronDown className="w-3.5 h-3.5 animate-bounce" />
-              </div>
-            </div>
-
-            {/* Right floating product image */}
-            <div className="relative flex justify-center lg:justify-end items-center">
+        {/* Content Container */}
+        <div className="relative z-20 h-full max-w-[1400px] mx-auto px-6 md:px-12 flex items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-center w-full">
+            
+            {/* Left Content Column */}
+            <div className="space-y-8 max-w-xl text-center lg:text-left">
               <motion.div
-                initial={{ y: 15 }}
-                animate={{ y: -15 }}
-                transition={{
-                  repeat: Infinity,
-                  repeatType: "mirror",
-                  duration: 5,
-                  ease: "easeInOut"
-                }}
-                className="relative cursor-pointer"
-                onClick={() => {
-                  const p = products.find(x => x.name.toLowerCase().includes('phone'));
-                  if (p) onNavigate('product-detail', p);
-                }}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6 }}
               >
-                {/* Floating Shadow */}
-                <div className="absolute -bottom-6 left-1/2 -translate-x-1/2 w-4/5 h-6 bg-black/[0.08] rounded-full blur-xl filter" />
-                
-                {/* The Device */}
-                <div className="w-[280px] md:w-[360px] h-auto aspect-[3/4] overflow-hidden rounded-[32px] shadow-heavy border-[4px] border-white/60 relative z-10 hover:scale-105 transition-transform duration-500">
-                  <ProductImage 
-                    product={products.find(x => x.name.toLowerCase().includes('phone')) || spotlightProduct} 
-                    src={(products.find(x => x.name.toLowerCase().includes('phone'))?.images?.[0]) || "https://images.unsplash.com/photo-1598327105666-5b89351aff97?q=80&w=650&auto=format&fit=crop"}
-                  />
-                </div>
-                
-                {/* Custom Label badge */}
-                <div className="absolute -right-4 top-1/4 z-20 bg-white/90 backdrop-blur-md border border-black/5 px-4 py-2.5 rounded-full shadow-premium flex items-center gap-2 text-xs font-bold text-brand-primary-text">
-                  <span className="flex h-2 w-2 rounded-full bg-brand-success"></span>
-                  {products.find(x => x.name.toLowerCase().includes('phone'))?.name || 'Nova Phone X'}
-                </div>
-
-                <div className="absolute -left-6 bottom-1/4 z-20 glass-panel px-4 py-2.5 rounded-full shadow-premium flex items-center gap-2 text-xs font-bold text-brand-primary-text">
-                  <Star className="w-3.5 h-3.5 text-brand-warning fill-brand-warning" />
-                  <span>4.9 (450 reviews)</span>
+                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-[11px] font-bold text-white uppercase tracking-widest shadow-lg">
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#00FFFE]" />
+                  A store you can trust
                 </div>
               </motion.div>
+              
+              <motion.h1 
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: 0.1 }}
+                className="text-5xl md:text-6xl lg:text-7xl font-medium tracking-tight text-white leading-[1.05] font-display"
+                style={{ textShadow: '0 2px 18px rgba(0,0,0,0.45)' }}
+              >
+                Premium Tech.<br />
+                Built Around You.
+              </motion.h1>
+              
+              <motion.p 
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: 0.2 }}
+                className="text-lg text-white/80 leading-relaxed font-sans max-w-[400px] mx-auto lg:mx-0"
+                style={{ textShadow: '0 1px 12px rgba(0,0,0,0.3)' }}
+              >
+                Shop phones, laptops, gaming gear, audio, and accessories — every device tested before it ships.
+              </motion.p>
+              
+              <motion.div 
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: 0.3 }}
+                className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start"
+              >
+                <button
+                  onClick={() => onNavigate('catalog')}
+                  className="px-8 py-4 bg-white text-[#12222b] text-sm font-bold rounded-[12px] hover:bg-white/90 active:scale-95 transition-all flex items-center justify-center gap-2 shadow-xl group"
+                >
+                  Shop products
+                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                </button>
+                <button
+                  onClick={() => onNavigate('repairs')}
+                  className="px-8 py-4 bg-white/10 backdrop-blur-md border border-white/20 text-white text-sm font-bold rounded-[12px] hover:bg-white/20 active:scale-95 transition-all flex items-center justify-center gap-2"
+                >
+                  <Wrench className="w-4 h-4 text-[#00FFFE]" />
+                  Book a repair
+                </button>
+              </motion.div>
             </div>
+
+            {/* Right Column: Frosted Glass Stats Card */}
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.8, delay: 0.4 }}
+              className="relative"
+            >
+              <div className="bg-white/10 backdrop-blur-[18px] border border-white/20 rounded-[22px] p-8 shadow-2xl space-y-8 max-w-md mx-auto">
+                {/* Stats Top Row */}
+                <div className="flex items-center gap-4">
+                  <div className="w-16 h-16 rounded-[16px] bg-[#00FFFE]/16 border border-[#00FFFE]/30 flex items-center justify-center shadow-lg">
+                    <Package className="w-8 h-8 text-[#00FFFE]" />
+                  </div>
+                  <div>
+                    <div className="text-3xl font-bold text-white leading-none">{products.length > 0 ? `${products.length}+` : '449+'}</div>
+                    <div className="text-xs font-medium text-white/50 uppercase tracking-widest mt-1">Products in stock</div>
+                  </div>
+                </div>
+
+                {/* Trust Rows */}
+                <div className="space-y-6 pt-2">
+                  <div className="flex items-center justify-between group">
+                    <div className="flex items-center gap-3">
+                      <Truck className="w-5 h-5 text-[#00FFFE]" />
+                      <span className="text-sm font-bold text-white">Fast shipping</span>
+                    </div>
+                    <span className="text-xs text-white/50">On every order</span>
+                  </div>
+                  
+                  <div className="h-px bg-white/10" />
+
+                  <div className="flex items-center justify-between group">
+                    <div className="flex items-center gap-3">
+                      <BadgeCheck className="w-5 h-5 text-[#00FFFE]" />
+                      <span className="text-sm font-bold text-white">100% genuine</span>
+                    </div>
+                    <span className="text-xs text-white/50">Authentic gear</span>
+                  </div>
+
+                  <div className="h-px bg-white/10" />
+
+                  <div className="flex items-center justify-between group">
+                    <div className="flex items-center gap-3">
+                      <Wrench className="w-5 h-5 text-[#00FFFE]" />
+                      <span className="text-sm font-bold text-white">Expert repairs</span>
+                    </div>
+                    <span className="text-xs text-white/50">Phones & laptops</span>
+                  </div>
+                </div>
+
+                {/* Footer Pills */}
+                <div className="flex gap-3 pt-2">
+                  <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#00FFFE]/10 border border-[#00FFFE]/20">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#00FFFE] animate-pulse shadow-[0_0_8px_rgba(0,255,254,0.8)]" />
+                    <span className="text-[10px] font-bold text-[#00FFFE] uppercase tracking-wider">Open now</span>
+                  </div>
+                  <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 border border-white/10 backdrop-blur-sm">
+                    <Star className="w-3.5 h-3.5 text-brand-warning fill-brand-warning" />
+                    <span className="text-[10px] font-bold text-white uppercase tracking-wider">4.9 rated</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Background ambient glow behind card */}
+              <div className="absolute -z-10 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[300px] h-[300px] bg-[#00FFFE]/20 rounded-full blur-[80px]" />
+            </motion.div>
           </div>
+        </div>
+
+        {/* Scroll indicator with Chevron bounce */}
+        <div 
+          onClick={() => {
+            const el = document.getElementById('category-showcase');
+            if (el) el.scrollIntoView({ behavior: 'smooth' });
+          }}
+          className="absolute bottom-10 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-2 text-[10px] uppercase font-bold tracking-[0.2em] text-white/60 hover:text-white cursor-pointer transition-colors group"
+        >
+          <span className="[writing-mode:vertical-lr]">Scroll</span>
+          <ChevronDown className="w-4 h-4 animate-bounce" />
         </div>
       </section>
 

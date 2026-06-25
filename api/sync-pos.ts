@@ -71,7 +71,11 @@ function getDb() {
 export default async function handler(req: any, res: any) {
   // Protect the route
   const secret = req.query.secret || req.headers['x-sync-secret'];
-  if (!secret || secret !== process.env.SYNC_SECRET) {
+  const authHeader = req.headers['authorization'];
+  const cronSecret = process.env.CRON_SECRET;
+  const isCronAuth = authHeader === `Bearer ${cronSecret}` && cronSecret;
+
+  if ((!secret || secret !== process.env.SYNC_SECRET) && !isCronAuth) {
     return res.status(401).json({ error: 'Unauthorized' });
   }
 

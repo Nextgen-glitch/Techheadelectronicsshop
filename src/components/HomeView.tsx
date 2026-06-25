@@ -16,6 +16,7 @@ import { Product, TechInsight, Review } from '../types';
 import { CATEGORIES, TECH_INSIGHTS, REVIEWS, BRANDS } from '../data';
 import { CollectionProducts } from './CollectionProducts';
 import { CollectionShowcase } from './CollectionShowcase';
+import { HomeMainSections } from './HomeMainSections';
 import ProductImage from './ProductImage';
 
 interface HomeViewProps {
@@ -34,16 +35,9 @@ export default function HomeView({
   wishlistIds 
 }: HomeViewProps) {
   // Carousel States
-  const [newArrivalsIndex, setNewArrivalsIndex] = useState(0);
   const [reviewIndex, setReviewIndex] = useState(0);
   const [emailSubscribed, setEmailSubscribed] = useState(false);
   const [emailInput, setEmailInput] = useState('');
-
-  const newArrivals = products.filter(p => p.newArrival);
-  const bestSellers = products.filter(p => p.bestSeller);
-  
-  // Try to find a featured product or just pick the first one from the list
-  const spotlightProduct = products.find(p => p.featured) || products[0];
 
   const handleSubscribe = (e: React.FormEvent) => {
     e.preventDefault();
@@ -52,16 +46,6 @@ export default function HomeView({
       setEmailInput('');
       setTimeout(() => setEmailSubscribed(false), 4000);
     }
-  };
-
-  const handleNextArrivals = () => {
-    if (newArrivals.length === 0) return;
-    setNewArrivalsIndex((prev) => (prev + 1) % newArrivals.length);
-  };
-
-  const handlePrevArrivals = () => {
-    if (newArrivals.length === 0) return;
-    setNewArrivalsIndex((prev) => (prev - 1 + newArrivals.length) % newArrivals.length);
   };
 
   const handleNextReview = () => {
@@ -238,7 +222,7 @@ export default function HomeView({
         {/* Scroll indicator with Chevron bounce */}
         <div 
           onClick={() => {
-            const el = document.getElementById('category-showcase');
+            const el = document.getElementById('newest-arrivals-section');
             if (el) el.scrollIntoView({ behavior: 'smooth' });
           }}
           className="absolute bottom-10 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-2 text-[10px] uppercase font-bold tracking-[0.2em] text-white hover:text-[#00FFFE] cursor-pointer transition-colors group"
@@ -248,171 +232,11 @@ export default function HomeView({
         </div>
       </section>
 
-      {/* 2. CATEGORY SHOWCASE (Editorial Mosaic / Flex layout) */}
-      <section id="category-showcase" className="reveal-on-scroll px-4 md:px-4 lg:px-4 max-w-[1920px] mx-auto">
-        <div className="text-center md:text-left max-w-xl mb-8 md:mb-12">
-          <div className="text-[11px] font-bold tracking-widest text-[#1687C7] uppercase mb-2">Categories</div>
-          <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight text-brand-primary-text font-display">
-            Browse Our Collections
-          </h2>
-          <p className="text-sm text-brand-secondary-text mt-2 font-sans">
-            Choose a category below to find the perfect device for you.
-          </p>
-        </div>
-
-        {/* Editorial Mosaic Grid for Desktop, Responsive Stack on Mobile */}
-        <CollectionShowcase onNavigate={(view, targetSlug) => {
-          if (view === 'collection-detail' && targetSlug) {
-            onNavigate('collection-detail', { id: targetSlug } as any);
-          } else {
-            onNavigate('catalog');
-          }
-        }} />
-      </section>
-
-      {/* 3. FEATURED PRODUCT SPOTLIGHT (Dark Luxury Contrasting) */}
-      <section id="product-spotlight" className="reveal-on-scroll px-4 md:px-4 lg:px-4 max-w-[1920px] mx-auto">
-        <div className="relative bento-card bg-[#111112] text-white border-none p-8 md:p-14 overflow-hidden shadow-heavy">
-          {/* White Dot Pattern overlay */}
-          <div className="absolute inset-0 dot-pattern-white pointer-events-none" />
-          
-          {/* Subtle radial light in background */}
-          <div className="absolute top-1/2 left-1/3 -translate-y-1/2 w-[500px] h-[500px] bg-indigo-500/10 rounded-full blur-[120px] pointer-events-none" />
-          
-          <div className="relative z-10">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-              
-              {/* Spotlight Image side */}
-              <div className="relative flex justify-center">
-                <div className="absolute -inset-2 bg-gradient-to-tr from-[#1687C7] to-brand-accent rounded-[40px] opacity-10 blur-xl pointer-events-none" />
-                <div 
-                  className="rounded-[32px] w-full max-w-lg h-[300px] md:h-[450px] overflow-hidden border-[4px] border-white/10 shadow-heavy hover:scale-[1.02] transition-transform duration-700 cursor-pointer"
-                  onClick={() => onNavigate('product-detail', spotlightProduct)}
-                >
-                  <ProductImage product={spotlightProduct} />
-                </div>
-                <div className="absolute bottom-6 right-6 bg-brand-luxury/90 backdrop-blur-md border border-white/10 px-4 py-2 rounded-full text-xs font-mono font-bold text-white flex items-center gap-1.5 shadow-heavy">
-                  <Terminal className="w-3.5 h-3.5 text-brand-accent" />
-                  Super Fast Chip
-                </div>
-              </div>
-
-              {/* Spotlight Content */}
-              <div className="space-y-6 md:space-y-8 text-left">
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/10 text-[10px] font-bold text-white uppercase tracking-widest">
-                  <Sparkles className="w-3.5 h-3.5 text-brand-accent" />
-                  Our Favorite Pick
-                </div>
-
-                <div>
-                  <h3 className="text-xs uppercase font-bold tracking-widest text-brand-muted">{spotlightProduct.brand}</h3>
-                  <h2 className="text-4xl md:text-5xl font-extrabold tracking-tight mt-1 mb-4 font-display text-white">
-                    {spotlightProduct.name}
-                  </h2>
-                  <p className="text-base text-gray-300 leading-relaxed font-sans font-light">
-                    {spotlightProduct.description}
-                  </p>
-                </div>
-
-                {/* Specs Grid */}
-                <div className="grid grid-cols-2 gap-6 pt-4 border-t border-white/10">
-                  {Object.entries(spotlightProduct.specs || {}).slice(0, 4).map(([key, val]) => (
-                    <div key={key} className="space-y-1">
-                      <div className="text-[11px] font-bold text-brand-muted uppercase tracking-wider">{key}</div>
-                      <div className="text-sm font-semibold font-mono text-white">{val}</div>
-                    </div>
-                  ))}
-                </div>
-
-                <div className="flex flex-wrap gap-4 pt-6">
-                  <button
-                    id="spotlight-buy-btn"
-                    onClick={() => onNavigate('product-detail', spotlightProduct)}
-                    className="px-8 py-4 bg-brand-accent text-[#FAFAF8] hover:bg-[#0B5F91] text-sm font-bold rounded-full active:scale-95 transition-all shadow-heavy flex items-center gap-2 cursor-pointer btn-micro icon-micro"
-                  >
-                    See Details
-                    <ArrowRight className="w-4 h-4 text-white" />
-                  </button>
-                  <button
-                    id="spotlight-quickadd-btn"
-                    onClick={() => onAddToCart(spotlightProduct, 1)}
-                    className="px-8 py-4 bg-transparent text-white border border-white/10 hover:bg-white/5 text-sm font-bold rounded-full active:scale-95 transition-all"
-                  >
-                    Quick Add — ${spotlightProduct.price}
-                  </button>
-                </div>
-              </div>
-
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 4. NEW ARRIVALS (Horizontal Swipe Snap Carousel) */}
-      <section id="new-arrivals" className="reveal-on-scroll px-4 md:px-4 lg:px-4 max-w-[1920px] mx-auto position-relative">
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end mb-8 md:mb-12">
-          <div className="max-w-xl text-left">
-            <div className="text-[11px] font-bold tracking-widest text-[#1687C7] uppercase mb-2">New Arrivals</div>
-            <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight text-brand-primary-text font-display">
-              New Arrivals
-            </h2>
-            <p className="text-sm text-brand-secondary-text mt-2">
-              Check out our newest products that just arrived in our store.
-            </p>
-          </div>
-
-          {/* Nav buttons for carousel (Desktop only) */}
-          <div className="hidden sm:flex gap-2">
-            <button
-              onClick={handlePrevArrivals}
-              className="w-11 h-11 rounded-full border border-black/5 bg-white hover:bg-[#FAFAF8] text-brand-primary-text flex items-center justify-center active:scale-95 transition-all shadow-sm"
-              aria-label="Previous arrivals"
-            >
-              <ChevronLeft className="w-5 h-5" />
-            </button>
-            <button
-              onClick={handleNextArrivals}
-              className="w-11 h-11 rounded-full border border-black/5 bg-white hover:bg-[#FAFAF8] text-brand-primary-text flex items-center justify-center active:scale-95 transition-all shadow-sm"
-              aria-label="Next arrivals"
-            >
-              <ChevronRight className="w-5 h-5" />
-            </button>
-          </div>
-        </div>
-
-        {/* Swipe Snap Container */}
-        <CollectionProducts
-          slug="newest-arrivals"
-          layout="carousel"
-          onNavigate={onNavigate}
-          onAddToCart={onAddToCart}
-          onAddToWishlist={onAddToWishlist}
-          wishlistIds={wishlistIds}
-        />
-      </section>
-
-      {/* 5. BEST SELLERS (Premium Product Grid) */}
-      <section id="best-sellers" className="reveal-on-scroll px-4 md:px-4 lg:px-4 max-w-[1920px] mx-auto">
-        <div className="text-center md:text-left max-w-xl mb-10 md:mb-16">
-          <div className="text-[11px] font-bold tracking-widest text-[#1687C7] uppercase mb-2">Best Sellers</div>
-          <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight text-brand-primary-text font-display">
-            Best Sellers
-          </h2>
-          <p className="text-sm text-brand-secondary-text mt-2">
-            Here are the devices our customers love the most.
-          </p>
-        </div>
-
-        {/* 4-Column Grid */}
-        <CollectionProducts
-          slug="best-sellers"
-          layout="grid"
-          onNavigate={onNavigate}
-          onAddToCart={onAddToCart}
-          onAddToWishlist={onAddToWishlist}
-          wishlistIds={wishlistIds}
-        />
-      </section>
+      {/* NEWEST ARRIVALS, SHOP BY CATEGORY, BEST SELLERS SECTIONS */}
+      <HomeMainSections 
+        products={products} 
+        onNavigate={onNavigate} 
+      />
 
       {/* 6. DEAL / TRADE-IN BANNER (High-Contrast Full-Width) */}
       <section id="trade-in-banner" className="px-4 md:px-4 lg:px-4 max-w-[1920px] mx-auto hover:grayscale-3 pointer-events-auto">

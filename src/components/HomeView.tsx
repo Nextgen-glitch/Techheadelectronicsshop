@@ -101,7 +101,7 @@ export default function HomeView({
         <div 
           className="absolute inset-0 z-10" 
           style={{ 
-            background: 'linear-gradient(105deg, rgba(8,18,24,0.9) 0%, rgba(8,18,24,0.72) 42%, rgba(8,18,24,0.35) 100%)' 
+            background: 'linear-gradient(105deg, rgba(8,18,24,0.94) 0%, rgba(8,18,24,0.78) 45%, rgba(8,18,24,0.4) 100%)' 
           }} 
         />
 
@@ -126,8 +126,8 @@ export default function HomeView({
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6, delay: 0.1 }}
-                className="text-5xl md:text-6xl lg:text-7xl font-medium tracking-tight text-white leading-[1.05] font-display"
-                style={{ textShadow: '0 2px 18px rgba(0,0,0,0.45)' }}
+                className="text-4xl md:text-5xl lg:text-5xl font-medium tracking-tight leading-[1.05] font-display"
+                style={{ textShadow: '0 2px 18px rgba(0,0,0,0.5)', color: '#FFFFFF' }}
               >
                 Premium Tech.<br />
                 Built Around You.
@@ -137,8 +137,8 @@ export default function HomeView({
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6, delay: 0.2 }}
-                className="text-lg text-white/80 leading-relaxed font-sans max-w-[400px] mx-auto lg:mx-0"
-                style={{ textShadow: '0 1px 12px rgba(0,0,0,0.3)' }}
+                className="text-lg leading-relaxed font-sans max-w-[400px] mx-auto lg:mx-0"
+                style={{ textShadow: '0 1px 12px rgba(0,0,0,0.3)', color: 'rgba(255,255,255,0.85)' }}
               >
                 Shop phones, laptops, gaming gear, audio, and accessories — every device tested before it ships.
               </motion.p>
@@ -241,10 +241,10 @@ export default function HomeView({
             const el = document.getElementById('category-showcase');
             if (el) el.scrollIntoView({ behavior: 'smooth' });
           }}
-          className="absolute bottom-10 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-2 text-[10px] uppercase font-bold tracking-[0.2em] text-white/60 hover:text-white cursor-pointer transition-colors group"
+          className="absolute bottom-10 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-2 text-[10px] uppercase font-bold tracking-[0.2em] text-white hover:text-[#00FFFE] cursor-pointer transition-colors group"
         >
-          <span className="[writing-mode:vertical-lr]">Scroll</span>
-          <ChevronDown className="w-4 h-4 animate-bounce" />
+          <span className="[writing-mode:vertical-lr]" style={{ textShadow: '0 1px 8px rgba(0,0,0,0.5)' }}>Scroll</span>
+          <ChevronDown className="w-4 h-4 animate-bounce text-white" />
         </div>
       </section>
 

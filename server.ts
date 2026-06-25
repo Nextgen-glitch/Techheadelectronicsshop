@@ -2,6 +2,7 @@ import express from 'express';
 import dotenv from 'dotenv';
 import syncHandler from './api/sync-pos'; 
 import debugHandler from './api/debug-pos';
+import debugCustomersHandler from './api/debug-customers';
 
 dotenv.config();
 
@@ -20,6 +21,11 @@ app.all('/api/sync-pos', (req, res) => {
 // Register the debug route
 app.all('/api/debug-pos', (req, res) => {
   debugHandler(req, res);
+});
+
+// Register the debug customers route
+app.all('/api/debug-customers', (req, res) => {
+  debugCustomersHandler(req, res);
 });
 
 app.get('/', (req, res) => {

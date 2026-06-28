@@ -118,7 +118,15 @@ export async function fetchCustomers(forceRefresh = false): Promise<Customer[]> 
       }
       throw error;
     }
-    return data as Customer[];
+    
+    return data.map((row: any) => ({
+      id: row.id,
+      name: [row.first_name, row.last_name].filter(Boolean).join(' ') || 'Unknown',
+      email: row.email || '',
+      phone: row.phone || '',
+      addresses: [row.address, row.city, row.postal_code, row.country].filter(Boolean),
+      createdAt: row.created_at
+    })) as Customer[];
   });
 }
 

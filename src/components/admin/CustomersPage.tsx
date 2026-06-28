@@ -10,6 +10,8 @@ export function CustomersPage({ onNavigate }: { onNavigate: (view: string) => vo
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 50;
 
   useEffect(() => {
     const loadCustomers = async () => {
@@ -26,10 +28,21 @@ export function CustomersPage({ onNavigate }: { onNavigate: (view: string) => vo
   }, []);
 
   const filteredCustomers = customers.filter(c => 
-    c.name.toLowerCase().includes(search.toLowerCase()) || 
-    c.email.toLowerCase().includes(search.toLowerCase()) ||
-    c.phone.includes(search)
+    (c.name || '').toLowerCase().includes(search.toLowerCase()) || 
+    (c.email || '').toLowerCase().includes(search.toLowerCase()) ||
+    (c.phone || '').includes(search)
   );
+
+  const totalPages = Math.ceil(filteredCustomers.length / itemsPerPage);
+  const paginatedCustomers = filteredCustomers.slice(
+    (currentPage - 1) * itemsPerPage,
+    currentPage * itemsPerPage
+  );
+
+  // Reset to first page when search changes
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [search]);
 
   return (
     <div className="space-y-6">
@@ -63,9 +76,9 @@ export function CustomersPage({ onNavigate }: { onNavigate: (view: string) => vo
             <tbody className="divide-y divide-admin-border">
               {loading ? (
                 <tr><td colSpan={4} className="px-6 py-8 text-center text-admin-muted">Loading customers...</td></tr>
-              ) : filteredCustomers.length === 0 ? (
+              ) : paginatedCustomers.length === 0 ? (
                 <tr><td colSpan={4} className="px-6 py-8 text-center text-admin-muted">No customers found.</td></tr>
-              ) : filteredCustomers.map(customer => (
+              ) : paginatedCustomers.map(customer => (
                 <tr key={customer.id} className="hover:bg-admin-bg transition-colors">
                   <td className="px-6 py-4 font-medium text-admin-text">{customer.name}</td>
                   <td className="px-6 py-4">{customer.email}</td>
@@ -76,6 +89,31 @@ export function CustomersPage({ onNavigate }: { onNavigate: (view: string) => vo
             </tbody>
           </table>
         </div>
+        
+        {/* Pagination Controls */}
+        {!loading && totalPages > 1 && (
+          <div className="px-6 py-4 border-t border-admin-border flex items-center justify-between">
+            <span className="text-sm text-admin-muted">
+              Showing {((currentPage - 1) * itemsPerPage) + 1} to {Math.min(currentPage * itemsPerPage, filteredCustomers.length)} of {filteredCustomers.length} customers
+            </span>
+            <div className="flex gap-2">
+              <button
+                onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                disabled={currentPage === 1}
+                className="px-3 py-1 bg-admin-bg border border-admin-border rounded text-sm disabled:opacity-50"
+              >
+                Previous
+              </button>
+              <button
+                onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+                disabled={currentPage === totalPages}
+                className="px-3 py-1 bg-admin-bg border border-admin-border rounded text-sm disabled:opacity-50"
+              >
+                Next
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

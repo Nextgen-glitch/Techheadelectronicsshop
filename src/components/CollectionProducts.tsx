@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { collection as firestoreCollection, query, where, getDocs, orderBy, limit, doc, getDoc } from 'firebase/firestore';
-import { db } from '../firebase';
+import { supabase } from '../supabaseClient';
 import { Product, Collection } from '../types';
 import { Star, Heart, ShoppingBag, ChevronLeft, ChevronRight } from 'lucide-react';
 import ProductImage from './ProductImage';
@@ -33,50 +32,40 @@ export function CollectionProducts({
     const fetchCollectionAndProducts = async () => {
       try {
         // 1. Get collection info
-        const qCol = query(firestoreCollection(db, 'collections'), where('slug', '==', slug));
-        const colSnap = await getDocs(qCol);
+        const { data: cData, error: cError } = await supabase
+          .from('collections')
+          .select('*')
+          .eq('slug', slug)
+          .single();
         
-        let cData: Collection | null = null;
-        if (!colSnap.empty) {
-          cData = colSnap.docs[0].data() as Collection;
-          if (mounted) setColData(cData);
-        } else {
+        if (cError || !cData) {
           setLoading(false);
           return;
         }
 
+        if (mounted) setColData(cData as Collection);
+
         // 2. Query products based on type
-        let qProds;
+        let query = supabase.from('products').select('*');
+        
         if (cData.type === 'automatic') {
-          if (cData.autoSort === 'newest') {
-            qProds = query(
-              firestoreCollection(db, 'products'),
-              orderBy('createdAt', 'desc'),
-              limit(maxItems)
-            );
+          if (cData.auto_sort === 'newest') {
+            query = query.order('created_at', { ascending: false });
           } else {
             // bestsellers
-            qProds = query(
-              firestoreCollection(db, 'products'),
-              orderBy('salesCount', 'desc'),
-              limit(maxItems)
-            );
+            query = query.order('sales_count', { ascending: false });
           }
         } else {
           // manual
-          qProds = query(
-            firestoreCollection(db, 'products'),
-            where('collections', 'array-contains', slug),
-            limit(maxItems)
-          );
+          query = query.contains('collections', [slug]);
         }
 
-        const prodSnap = await getDocs(qProds);
-        const pList = prodSnap.docs.map(d => ({ id: d.id, ...(d.data() as object) } as Product))
-          .filter(p => p.status?.toLowerCase() === 'active');
+        const { data: pList, error: pError } = await query.limit(maxItems);
         
+        if (pError) throw pError;
+
         if (mounted) {
-          setProducts(pList);
+          setProducts((pList || []).filter(p => p.status?.toLowerCase() === 'active') as Product[]);
           setLoading(false);
         }
       } catch (e) {

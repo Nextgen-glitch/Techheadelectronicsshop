@@ -163,7 +163,7 @@ export function PosIntegrationPage({ onNavigate }: { onNavigate: (view: string) 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
             <div className="space-y-3">
               <div className="p-3 bg-white/5 rounded-lg border border-white/10">
-                <div className="font-semibold text-admin-primary mb-1">Firestore Service</div>
+                <div className="font-semibold text-admin-primary mb-1">Supabase Service</div>
                 <div className="flex items-center gap-2">
                   <div className={`w-2 h-2 rounded-full ${diagnosticsData.firestore.status === 'Connected' ? 'bg-green-500' : 'bg-red-500'}`} />
                   <span>{diagnosticsData.firestore.status}</span>
@@ -189,10 +189,6 @@ export function PosIntegrationPage({ onNavigate }: { onNavigate: (view: string) 
                   <div className="flex justify-between">
                     <span className="text-white/60">Node Env:</span>
                     <span>{diagnosticsData.environment.nodeEnv}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-white/60">Firebase Config:</span>
-                    <span>{diagnosticsData.environment.hasConfig ? 'Found' : 'Missing'}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-white/60">Config Loaded:</span>

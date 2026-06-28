@@ -1,22 +1,19 @@
 import React, { useState, useEffect, ChangeEvent, FormEvent } from 'react';
-import { collection, onSnapshot, doc, updateDoc, setDoc, deleteDoc, query, orderBy, getDocs, where } from 'firebase/firestore';
-import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
-import { db, storage } from '../../firebase';
+import { supabase } from '../../supabaseClient';
 import { Collection, Product } from '../../types';
 import { toast } from 'sonner';
-import { Search, Plus, Edit2, Trash2, X, Image as ImageIcon, GripVertical } from 'lucide-react';
-import { format } from 'date-fns';
+import { Search, Plus, Edit2, Trash2, X, Image as ImageIcon } from 'lucide-react';
 
 const INITIAL_COLLECTIONS = [
-  { name: 'Gaming', slug: 'gaming', description: 'Everything for the ultimate gaming setup.', image: '', type: 'manual', autoSort: null, displayOrder: 1, active: true },
-  { name: 'Accessories', slug: 'accessories', description: 'Essential accessories for all your devices.', image: '', type: 'manual', autoSort: null, displayOrder: 2, active: true },
-  { name: 'Android Phones', slug: 'android-phones', description: 'The latest Android smartphones.', image: '', type: 'manual', autoSort: null, displayOrder: 3, active: true },
-  { name: 'iPhones', slug: 'iphones', description: 'Apple iPhones and accessories.', image: '', type: 'manual', autoSort: null, displayOrder: 4, active: true },
-  { name: 'Laptops', slug: 'laptops', description: 'Powerful laptops for work and play.', image: '', type: 'manual', autoSort: null, displayOrder: 5, active: true },
-  { name: 'Audio', slug: 'audio', description: 'Headphones, speakers, and audio gear.', image: '', type: 'manual', autoSort: null, displayOrder: 6, active: true },
-  { name: 'Smart Devices', slug: 'smart-devices', description: 'Smart home and wearable devices.', image: '', type: 'manual', autoSort: null, displayOrder: 7, active: true },
-  { name: 'Newest Arrivals', slug: 'newest-arrivals', description: 'The latest products added to our catalog.', image: '', type: 'automatic', autoSort: 'newest', displayOrder: 8, active: true },
-  { name: 'Best Sellers', slug: 'best-sellers', description: 'Our most popular products.', image: '', type: 'automatic', autoSort: 'bestsellers', displayOrder: 9, active: true },
+  { name: 'Gaming', slug: 'gaming', description: 'Everything for the ultimate gaming setup.', image: '', type: 'manual', auto_sort: null, display_order: 1, active: true },
+  { name: 'Accessories', slug: 'accessories', description: 'Essential accessories for all your devices.', image: '', type: 'manual', auto_sort: null, display_order: 2, active: true },
+  { name: 'Android Phones', slug: 'android-phones', description: 'The latest Android smartphones.', image: '', type: 'manual', auto_sort: null, display_order: 3, active: true },
+  { name: 'iPhones', slug: 'iphones', description: 'Apple iPhones and accessories.', image: '', type: 'manual', auto_sort: null, display_order: 4, active: true },
+  { name: 'Laptops', slug: 'laptops', description: 'Powerful laptops for work and play.', image: '', type: 'manual', auto_sort: null, display_order: 5, active: true },
+  { name: 'Audio', slug: 'audio', description: 'Headphones, speakers, and audio gear.', image: '', type: 'manual', auto_sort: null, display_order: 6, active: true },
+  { name: 'Smart Devices', slug: 'smart-devices', description: 'Smart home and wearable devices.', image: '', type: 'manual', auto_sort: null, display_order: 7, active: true },
+  { name: 'Newest Arrivals', slug: 'newest-arrivals', description: 'The latest products added to our catalog.', image: '', type: 'automatic', auto_sort: 'newest', display_order: 8, active: true },
+  { name: 'Best Sellers', slug: 'best-sellers', description: 'Our most popular products.', image: '', type: 'automatic', auto_sort: 'bestsellers', display_order: 9, active: true },
 ];
 
 export function CollectionsPage({ onNavigate }: { onNavigate: (view: string) => void }) {
@@ -27,49 +24,65 @@ export function CollectionsPage({ onNavigate }: { onNavigate: (view: string) => 
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingCollection, setEditingCollection] = useState<Collection | null>(null);
 
-  useEffect(() => {
-    // Listen to collections
-    const q = query(collection(db, 'collections'), orderBy('displayOrder', 'asc'));
-    const unsubCols = onSnapshot(q, async (snapshot) => {
-      if (snapshot.empty && !loading) {
-        // Seed initial collections
-        try {
-          const batch = INITIAL_COLLECTIONS.map(async (c) => {
-            const colRef = doc(collection(db, 'collections'));
-            await setDoc(colRef, {
-              ...c,
-              id: colRef.id,
-              createdAt: new Date().toISOString(),
-              updatedAt: new Date().toISOString()
-            });
-          });
-          await Promise.all(batch);
-          toast.success('Seeded initial collections');
-        } catch (e) {
-          console.error("Error seeding collections", e);
-        }
-      } else {
-        const data = snapshot.docs.map(doc => doc.data() as Collection);
-        setCollections(data);
-      }
-      setLoading(false);
-    });
+  const fetchData = async () => {
+    try {
+      const { data: cols, error: colsError } = await supabase
+        .from('collections')
+        .select('*')
+        .order('display_order', { ascending: true });
+      
+      if (colsError) throw colsError;
 
-    // Listen to products to calculate counts
-    const unsubProds = onSnapshot(collection(db, 'products'), (snapshot) => {
-      const data = snapshot.docs.map(doc => doc.data() as Product);
-      setProducts(data);
-    });
+      if ((!cols || cols.length === 0) && !loading) {
+        // Seed initial collections
+        const seedData = INITIAL_COLLECTIONS.map(c => ({
+          ...c,
+          created_at: new Date().toISOString(),
+          updated_at: new Date().toISOString()
+        }));
+        const { error: seedError } = await supabase.from('collections').insert(seedData);
+        if (seedError) throw seedError;
+        toast.success('Seeded initial collections');
+        fetchData();
+        return;
+      }
+
+      setCollections(cols as Collection[]);
+
+      const { data: prods, error: prodsError } = await supabase
+        .from('products')
+        .select('id, name, status, collections');
+      
+      if (prodsError) throw prodsError;
+      setProducts(prods as any as Product[]);
+    } catch (e: any) {
+      toast.error('Failed to load data: ' + e.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchData();
+
+    const channel = supabase
+      .channel('collections_changes')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'collections' }, fetchData)
+      .subscribe();
 
     return () => {
-      unsubCols();
-      unsubProds();
+      supabase.removeChannel(channel);
     };
-  }, [loading]);
+  }, []);
 
   const toggleActive = async (id: string, current: boolean) => {
     try {
-      await updateDoc(doc(db, 'collections', id), { active: !current, updatedAt: new Date().toISOString() });
+      const { error } = await supabase
+        .from('collections')
+        .update({ active: !current, updated_at: new Date().toISOString() })
+        .eq('id', id);
+      
+      if (error) throw error;
       toast.success(`Collection ${!current ? 'activated' : 'deactivated'}`);
     } catch (e: any) {
       toast.error(e.message);
@@ -79,7 +92,8 @@ export function CollectionsPage({ onNavigate }: { onNavigate: (view: string) => 
   const handleDelete = async (id: string) => {
     if (confirm('Are you sure you want to delete this collection? This action cannot be undone.')) {
       try {
-        await deleteDoc(doc(db, 'collections', id));
+        const { error } = await supabase.from('collections').delete().eq('id', id);
+        if (error) throw error;
         toast.success('Collection deleted');
       } catch (e: any) {
         toast.error(e.message);
@@ -89,10 +103,9 @@ export function CollectionsPage({ onNavigate }: { onNavigate: (view: string) => 
 
   const getProductCount = (col: Collection) => {
     if (col.type === 'automatic') {
-      // Auto collections max 12
-      return Math.min(12, products.filter(p => p.status === 'Active').length);
+      return Math.min(12, products.filter(p => p.status?.toLowerCase() === 'active').length);
     }
-    return products.filter(p => p.status === 'Active' && p.collections?.includes(col.slug)).length;
+    return products.filter(p => p.status?.toLowerCase() === 'active' && p.collections?.includes(col.slug)).length;
   };
 
   const filteredCollections = collections.filter(c => 
@@ -146,7 +159,7 @@ export function CollectionsPage({ onNavigate }: { onNavigate: (view: string) => 
                 <tr><td colSpan={7} className="px-6 py-8 text-center text-admin-muted">No collections found.</td></tr>
               ) : filteredCollections.map(col => (
                 <tr key={col.id} className="hover:bg-admin-bg transition-colors">
-                  <td className="px-6 py-4 text-center font-mono font-medium">{col.displayOrder}</td>
+                  <td className="px-6 py-4 text-center font-mono font-medium">{col.display_order}</td>
                   <td className="px-6 py-4">
                     {col.image ? (
                       <img src={col.image} alt={col.name} className="w-10 h-10 rounded-lg object-cover border border-admin-border bg-white" />
@@ -164,7 +177,7 @@ export function CollectionsPage({ onNavigate }: { onNavigate: (view: string) => 
                     <span className={`px-2.5 py-1 rounded-full text-xs font-medium capitalize ${
                       col.type === 'automatic' ? 'bg-admin-teal-bg text-admin-primary' : 'bg-admin-bg border border-admin-border text-admin-muted'
                     }`}>
-                      {col.type} {col.type === 'automatic' && `(${col.autoSort})`}
+                      {col.type} {col.type === 'automatic' && `(${col.auto_sort})`}
                     </span>
                   </td>
                   <td className="px-6 py-4 text-center font-medium">
@@ -223,8 +236,8 @@ function CollectionModal({ collection: editingCol, onClose }: { collection: Coll
       description: '',
       image: '',
       type: 'manual',
-      autoSort: null,
-      displayOrder: 0,
+      auto_sort: null,
+      display_order: 0,
       active: true
     }
   );
@@ -245,30 +258,36 @@ function CollectionModal({ collection: editingCol, onClose }: { collection: Coll
     }
   };
 
-  const handleImageUpload = (e: ChangeEvent<HTMLInputElement>) => {
+  const handleImageUpload = async (e: ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files || e.target.files.length === 0) return;
     const file = e.target.files[0];
     
     setIsUploading(true);
-    const storageRef = ref(storage, `collections/${Date.now()}_${file.name}`);
-    const uploadTask = uploadBytesResumable(storageRef, file);
+    setUploadProgress(10);
+    
+    try {
+      const fileExt = file.name.split('.').pop();
+      const fileName = `${Math.random().toString(36).substring(2)}.${fileExt}`;
+      const filePath = `collections/${fileName}`;
 
-    uploadTask.on('state_changed', 
-      (snapshot) => {
-        const progress = Math.round((snapshot.bytesTransferred / snapshot.totalBytes) * 100);
-        setUploadProgress(progress);
-      },
-      (error) => {
-        toast.error('Upload failed: ' + error.message);
-        setIsUploading(false);
-      },
-      async () => {
-        const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
-        setFormData({ ...formData, image: downloadURL });
-        setIsUploading(false);
-        setUploadProgress(0);
-      }
-    );
+      const { error: uploadError } = await supabase.storage
+        .from('products')
+        .upload(filePath, file);
+
+      if (uploadError) throw uploadError;
+
+      const { data: { publicUrl } } = supabase.storage
+        .from('products')
+        .getPublicUrl(filePath);
+
+      setFormData({ ...formData, image: publicUrl });
+      toast.success('Image uploaded');
+    } catch (error: any) {
+      toast.error('Upload failed: ' + error.message);
+    } finally {
+      setIsUploading(false);
+      setUploadProgress(0);
+    }
   };
 
   const handleSubmit = async (e: FormEvent) => {
@@ -276,19 +295,26 @@ function CollectionModal({ collection: editingCol, onClose }: { collection: Coll
     try {
       const now = new Date().toISOString();
       if (editingCol) {
-        await updateDoc(doc(db, 'collections', editingCol.id), {
-          ...formData,
-          updatedAt: now
-        });
+        const { error } = await supabase
+          .from('collections')
+          .update({
+            ...formData,
+            updated_at: now
+          })
+          .eq('id', editingCol.id);
+        
+        if (error) throw error;
         toast.success('Collection updated');
       } else {
-        const newRef = doc(collection(db, 'collections'));
-        await setDoc(newRef, {
-          ...formData,
-          id: newRef.id,
-          createdAt: now,
-          updatedAt: now
-        });
+        const { error } = await supabase
+          .from('collections')
+          .insert({
+            ...formData,
+            created_at: now,
+            updated_at: now
+          });
+        
+        if (error) throw error;
         toast.success('Collection created');
       }
       onClose();
@@ -352,7 +378,7 @@ function CollectionModal({ collection: editingCol, onClose }: { collection: Coll
                   setFormData({ 
                     ...formData, 
                     type,
-                    autoSort: type === 'manual' ? null : 'newest'
+                    auto_sort: type === 'manual' ? null : 'newest'
                   });
                 }}
               >
@@ -365,8 +391,8 @@ function CollectionModal({ collection: editingCol, onClose }: { collection: Coll
                 <label className="block text-sm font-medium text-admin-text mb-1">Sort Rule</label>
                 <select 
                   className="w-full p-3 border border-admin-border bg-white text-admin-text rounded-lg focus:outline-none focus:border-admin-primary focus:ring-1 focus:ring-admin-primary" 
-                  value={formData.autoSort || 'newest'} 
-                  onChange={e => setFormData({ ...formData, autoSort: e.target.value as 'newest' | 'bestsellers' })}
+                  value={formData.auto_sort || 'newest'} 
+                  onChange={e => setFormData({ ...formData, auto_sort: e.target.value as 'newest' | 'bestsellers' })}
                 >
                   <option value="newest">Newest Arrivals</option>
                   <option value="bestsellers">Best Sellers</option>
@@ -378,8 +404,8 @@ function CollectionModal({ collection: editingCol, onClose }: { collection: Coll
               <input 
                 type="number"
                 className="w-full p-3 border border-admin-border bg-white text-admin-text rounded-lg focus:outline-none focus:border-admin-primary focus:ring-1 focus:ring-admin-primary" 
-                value={formData.displayOrder} 
-                onChange={e => setFormData({ ...formData, displayOrder: parseInt(e.target.value) || 0 })} 
+                value={formData.display_order} 
+                onChange={e => setFormData({ ...formData, display_order: parseInt(e.target.value) || 0 })} 
               />
             </div>
           </div>

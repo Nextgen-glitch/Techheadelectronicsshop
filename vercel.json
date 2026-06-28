@@ -1,7 +1,17 @@
 {
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "/api/index.ts"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ],
   "crons": [
     {
-      "path": "/api/sync-pos",
+      "path": "/api/sync/all",
       "schedule": "0 0 * * *"
     }
   ]

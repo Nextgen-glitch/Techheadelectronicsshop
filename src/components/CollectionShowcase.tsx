@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { collection, query, where, getDocs, orderBy } from 'firebase/firestore';
-import { db } from '../firebase';
+import { supabase } from '../supabaseClient';
 import { Collection } from '../types';
 import { ArrowUpRight } from 'lucide-react';
 
@@ -16,10 +15,17 @@ export function CollectionShowcase({ onNavigate }: CollectionShowcaseProps) {
     let mounted = true;
     const fetchCollections = async () => {
       try {
-        const q = query(collection(db, 'collections'), where('type', '==', 'manual'), where('active', '==', true), orderBy('displayOrder', 'asc'));
-        const snap = await getDocs(q);
+        const { data, error } = await supabase
+          .from('collections')
+          .select('*')
+          .eq('type', 'manual')
+          .eq('active', true)
+          .order('display_order', { ascending: true });
+
+        if (error) throw error;
+        
         if (mounted) {
-          setCollections(snap.docs.map(d => ({ id: d.id, ...d.data() } as Collection)));
+          setCollections(data as Collection[]);
           setLoading(false);
         }
       } catch (err) {

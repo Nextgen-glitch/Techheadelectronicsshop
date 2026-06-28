@@ -4,7 +4,6 @@
  */
 
 import React, { useState, useEffect } from 'react';
-import { db } from '../firebase';
 import { supabase } from '../supabaseClient';
 import { AdminLayout } from './admin/AdminLayout';
 import { AdminLogin } from './admin/AdminLogin';

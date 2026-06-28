@@ -1,6 +1,6 @@
 {
   "name": "Inventory Sync",
-  "description": "Premium electronics store with automated inventory synchronization from PHP POS to Firestore.",
+  "description": "Premium electronics store with automated inventory synchronization from PHP POS to Supabase.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

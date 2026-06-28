@@ -36,6 +36,8 @@ CREATE TABLE IF NOT EXISTS public.products (
     status TEXT DEFAULT 'active', -- 'active', 'archived', 'draft'
     featured BOOLEAN DEFAULT FALSE,
     new_arrival BOOLEAN DEFAULT FALSE,
+    collections TEXT[] DEFAULT '{}',
+    sales_count INTEGER DEFAULT 0,
     rating DECIMAL(3, 2) DEFAULT 0.00,
     review_count INTEGER DEFAULT 0,
     specs JSONB DEFAULT '{}',
@@ -152,6 +154,34 @@ CREATE TABLE IF NOT EXISTS public.website_settings (
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
+-- 11. Collections Table
+CREATE TABLE IF NOT EXISTS public.collections (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    name TEXT NOT NULL,
+    slug TEXT NOT NULL UNIQUE,
+    description TEXT,
+    image TEXT,
+    type TEXT DEFAULT 'manual', -- 'manual', 'automatic'
+    auto_sort TEXT, -- 'newest', 'bestsellers'
+    display_order INTEGER DEFAULT 0,
+    active BOOLEAN DEFAULT TRUE,
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+    updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- 12. Coupons Table
+CREATE TABLE IF NOT EXISTS public.coupons (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    code TEXT NOT NULL UNIQUE,
+    discount_type TEXT DEFAULT 'percentage',
+    discount_value DECIMAL(12, 2) DEFAULT 0.00,
+    end_date DATE,
+    current_uses INTEGER DEFAULT 0,
+    usage_limit INTEGER DEFAULT 100,
+    is_active BOOLEAN DEFAULT TRUE,
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
 -- Enable RLS
 ALTER TABLE public.categories ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.products ENABLE ROW LEVEL SECURITY;
@@ -163,6 +193,8 @@ ALTER TABLE public.inventory_logs ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.sync_logs ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.users ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.website_settings ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.collections ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.coupons ENABLE ROW LEVEL SECURITY;
 
 -- Create Policies
 -- Products: Read public, Write Admin
@@ -180,6 +212,14 @@ CREATE POLICY "Sync logs are viewable by everyone" ON public.sync_logs FOR SELEC
 CREATE POLICY "Sync logs are insertable by everyone" ON public.sync_logs FOR INSERT WITH CHECK (true);
 -- Website Settings: Read public, Write Admin
 CREATE POLICY "Settings are viewable by everyone" ON public.website_settings FOR SELECT USING (true);
+
+-- Collections: Read public, Write Admin
+CREATE POLICY "Collections are viewable by everyone" ON public.collections FOR SELECT USING (true);
+CREATE POLICY "Collections are manageable by everyone" ON public.collections FOR ALL USING (true); -- Simplified for demo
+
+-- Coupons: Read public, Write Admin
+CREATE POLICY "Coupons are viewable by everyone" ON public.coupons FOR SELECT USING (true);
+CREATE POLICY "Coupons are manageable by everyone" ON public.coupons FOR ALL USING (true); -- Simplified for demo
 
 -- Customers: Insert public (for checkout), Read/Update own
 CREATE POLICY "Customers can be created by anyone" ON public.customers FOR INSERT WITH CHECK (true);

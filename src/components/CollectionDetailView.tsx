@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { collection, query, where, getDocs } from 'firebase/firestore';
-import { db } from '../firebase';
+import { supabase } from '../supabaseClient';
 import { Product, Collection } from '../types';
 import { CollectionProducts } from './CollectionProducts';
 import { Sparkles, ArrowLeft } from 'lucide-react';
@@ -27,11 +26,15 @@ export default function CollectionDetailView({
     let mounted = true;
     const fetchCollection = async () => {
       try {
-        const q = query(collection(db, 'collections'), where('slug', '==', slug));
-        const snap = await getDocs(q);
+        const { data, error } = await supabase
+          .from('collections')
+          .select('*')
+          .eq('slug', slug)
+          .single();
+
         if (mounted) {
-          if (!snap.empty) {
-            setColData(snap.docs[0].data() as Collection);
+          if (data) {
+            setColData(data as Collection);
           }
           setLoading(false);
         }

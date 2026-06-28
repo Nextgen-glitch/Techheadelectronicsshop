@@ -87,7 +87,7 @@ export default function App() {
     checkSyncStatus();
   }, []);
 
-  // Fetch live products from Firestore (Optimized with caching)
+  // Fetch live products from Supabase (Optimized with caching)
   useEffect(() => {
     const loadProducts = async () => {
       try {
@@ -160,7 +160,7 @@ export default function App() {
     }
   ]);
 
-  // Fetch live repairs from Firestore (Optimized with caching)
+  // Fetch live repairs from Supabase (Optimized with caching)
   useEffect(() => {
     const loadRepairs = async () => {
       try {
@@ -175,7 +175,7 @@ export default function App() {
     loadRepairs();
   }, []);
 
-  // Fetch live orders from Firestore (Optimized with caching)
+  // Fetch live orders from Supabase (Optimized with caching)
   useEffect(() => {
     const loadOrders = async () => {
       try {

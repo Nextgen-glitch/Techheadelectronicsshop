@@ -72,9 +72,9 @@ export function ProductsPage({ onNavigate }: { onNavigate: (view: string) => voi
 
   const runDiagnostics = async () => {
     try {
-      const response = await fetch('/api/debug/firestore');
+      const response = await fetch('/api/admin/diagnostics');
       const data = await response.json();
-      if (data.status === 'Connected') {
+      if (data.firestore && data.firestore.status === 'Connected') {
         setDiagnostics({
           connected: true,
           collectionExists: data.collections.includes('products'),

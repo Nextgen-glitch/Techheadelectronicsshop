@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { collection, onSnapshot, doc, updateDoc, setDoc, addDoc } from 'firebase/firestore';
-import { db } from '../../firebase';
+import { supabase } from '../../supabaseClient';
 import { toast } from 'sonner';
 import { Plus } from 'lucide-react';
 
@@ -8,15 +7,33 @@ export function MarketingPage({ onNavigate }: { onNavigate: (view: string) => vo
   const [coupons, setCoupons] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    const unsub = onSnapshot(collection(db, 'coupons'), (snap) => {
-      setCoupons(snap.docs.map(doc => ({ id: doc.id, ...doc.data() })));
-      setLoading(false);
-    }, (error) => {
+  const fetchCoupons = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('coupons')
+        .select('*')
+        .order('created_at', { ascending: false });
+      
+      if (error) throw error;
+      setCoupons(data || []);
+    } catch (error: any) {
       toast.error('Failed to load coupons: ' + error.message);
+    } finally {
       setLoading(false);
-    });
-    return () => unsub();
+    }
+  };
+
+  useEffect(() => {
+    fetchCoupons();
+
+    const channel = supabase
+      .channel('coupons_changes')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'coupons' }, fetchCoupons)
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
   }, []);
 
   const handleCreateCampaign = async () => {
@@ -24,16 +41,20 @@ export function MarketingPage({ onNavigate }: { onNavigate: (view: string) => vo
     if (!code) return;
     
     try {
-      await addDoc(collection(db, 'coupons'), {
-        code: code.toUpperCase(),
-        discountType: 'percentage',
-        discountValue: 10,
-        endDate: '2026-12-31',
-        currentUses: 0,
-        usageLimit: 100,
-        isActive: true,
-        createdAt: new Date().toISOString()
-      });
+      const { error } = await supabase
+        .from('coupons')
+        .insert([{
+          code: code.toUpperCase(),
+          discount_type: 'percentage',
+          discount_value: 10,
+          end_date: '2026-12-31',
+          current_uses: 0,
+          usage_limit: 100,
+          is_active: true,
+          created_at: new Date().toISOString()
+        }]);
+
+      if (error) throw error;
       toast.success('Campaign created successfully');
     } catch (error: any) {
       toast.error('Failed to create campaign: ' + error.message);
@@ -42,7 +63,12 @@ export function MarketingPage({ onNavigate }: { onNavigate: (view: string) => vo
 
   const toggleCouponStatus = async (id: string, currentStatus: boolean) => {
     try {
-      await updateDoc(doc(db, 'coupons', id), { isActive: !currentStatus });
+      const { error } = await supabase
+        .from('coupons')
+        .update({ is_active: !currentStatus })
+        .eq('id', id);
+
+      if (error) throw error;
       toast.success(`Coupon marked as ${!currentStatus ? 'Active' : 'Inactive'}`);
     } catch (error: any) {
       toast.error('Failed to update status: ' + error.message);
@@ -82,15 +108,15 @@ export function MarketingPage({ onNavigate }: { onNavigate: (view: string) => vo
               ) : coupons.map(coupon => (
                 <tr key={coupon.id} className="hover:bg-admin-bg transition-colors">
                   <td className="px-6 py-4 font-medium text-admin-text font-mono">{coupon.code}</td>
-                  <td className="px-6 py-4 font-medium">${coupon.discountValue} {coupon.discountType === 'percentage' ? '%' : 'off'}</td>
-                  <td className="px-6 py-4">{coupon.endDate}</td>
-                  <td className="px-6 py-4">{coupon.currentUses} / {coupon.usageLimit || '∞'}</td>
+                  <td className="px-6 py-4 font-medium">${coupon.discount_value} {coupon.discount_type === 'percentage' ? '%' : 'off'}</td>
+                  <td className="px-6 py-4">{coupon.end_date}</td>
+                  <td className="px-6 py-4">{coupon.current_uses} / {coupon.usage_limit || '∞'}</td>
                   <td className="px-6 py-4">
                     <button 
-                      onClick={() => toggleCouponStatus(coupon.id, coupon.isActive)}
+                      onClick={() => toggleCouponStatus(coupon.id, coupon.is_active)}
                       className={`px-3 py-1 rounded-full text-xs font-medium cursor-pointer transition-colors ${
-                      coupon.isActive ? 'bg-admin-success-bg text-admin-success-text hover:bg-admin-success-bg/80' : 'bg-admin-danger-bg text-admin-danger hover:bg-admin-danger-bg/80'
-                    }`}>{coupon.isActive ? 'Active' : 'Inactive'}</button>
+                      coupon.is_active ? 'bg-admin-success-bg text-admin-success-text hover:bg-admin-success-bg/80' : 'bg-admin-danger-bg text-admin-danger hover:bg-admin-danger-bg/80'
+                    }`}>{coupon.is_active ? 'Active' : 'Inactive'}</button>
                   </td>
                 </tr>
               ))}

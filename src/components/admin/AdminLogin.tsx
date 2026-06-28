@@ -1,7 +1,5 @@
 import React, { useState, FormEvent } from 'react';
 import { supabase } from '../../supabaseClient';
-import { doc, getDoc } from 'firebase/firestore';
-import { db } from '../../firebase';
 import { Terminal, Lock } from 'lucide-react';
 import { toast } from 'sonner';
 

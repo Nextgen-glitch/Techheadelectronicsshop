@@ -1,6 +1,5 @@
 import React, { useState, useEffect, FormEvent } from 'react';
-import { doc, onSnapshot, setDoc } from 'firebase/firestore';
-import { db } from '../../firebase';
+import { supabase } from '../../supabaseClient';
 import { toast } from 'sonner';
 
 export function SettingsPage({ onNavigate }: { onNavigate: (view: string) => void }) {
@@ -10,23 +9,38 @@ export function SettingsPage({ onNavigate }: { onNavigate: (view: string) => voi
   });
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    const unsub = onSnapshot(doc(db, 'settings', 'store'), (snap) => {
-      if (snap.exists()) {
-        setSettings(snap.data());
+  const fetchSettings = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('website_settings')
+        .select('settings')
+        .eq('id', 'general')
+        .single();
+      
+      if (error) {
+        if (error.code !== 'PGRST116') throw error; // Not found is okay
+      } else if (data) {
+        setSettings(data.settings);
       }
-      setLoading(false);
-    }, (error) => {
+    } catch (error: any) {
       toast.error('Failed to load settings: ' + error.message);
+    } finally {
       setLoading(false);
-    });
-    return () => unsub();
+    }
+  };
+
+  useEffect(() => {
+    fetchSettings();
   }, []);
 
   const handleSave = async (e: FormEvent) => {
     e.preventDefault();
     try {
-      await setDoc(doc(db, 'settings', 'store'), settings, { merge: true });
+      const { error } = await supabase
+        .from('website_settings')
+        .upsert({ id: 'general', settings, updated_at: new Date().toISOString() });
+      
+      if (error) throw error;
       toast.success('Settings saved successfully');
     } catch (error: any) {
       toast.error(error.message);

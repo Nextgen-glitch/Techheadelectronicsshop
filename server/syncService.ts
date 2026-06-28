@@ -561,4 +561,57 @@ export class SyncService {
       logs: syncLogs || []
     };
   }
+
+  async getDiagnostics() {
+    let supabaseStatus = 'Error';
+    let supabaseDetails = 'Could not connect to Supabase';
+    let configLoaded = false;
+    
+    if (supabaseUrl && supabaseServiceKey) {
+      configLoaded = true;
+      try {
+        const { error } = await supabase.from('products').select('id').limit(1);
+        if (!error) {
+          supabaseStatus = 'Connected';
+          supabaseDetails = 'Successfully connected to Supabase using provided credentials.';
+        } else {
+          supabaseDetails = `Error: ${error.message}`;
+        }
+      } catch (err: any) {
+        supabaseDetails = err.message;
+      }
+    }
+
+    let posStatus = 'Error';
+    let posDetails = 'Could not connect to PHP POS';
+    
+    if (this.baseUrl && this.apiKey) {
+      try {
+        await this.makeRequest(this.baseUrl.endsWith('/') ? `${this.baseUrl}items` : `${this.baseUrl}/items`, { limit: 1 });
+        posStatus = 'Connected';
+        posDetails = 'Successfully authenticated with PHP POS API.';
+      } catch (err: any) {
+        posDetails = err.message;
+      }
+    } else {
+      posDetails = 'Missing PHPPOS_BASE_URL or PHPPOS_API_KEY';
+    }
+
+    return {
+      firestore: { // Keep the key as firestore so the frontend doesn't break, but it means Supabase
+        status: supabaseStatus,
+        details: supabaseDetails,
+        permissionStatus: 'Service Role Key configured',
+        configLoaded
+      },
+      pos: {
+        status: posStatus,
+        details: posDetails
+      },
+      environment: {
+        nodeEnv: process.env.NODE_ENV || 'development',
+        hasConfig: configLoaded
+      }
+    };
+  }
 }

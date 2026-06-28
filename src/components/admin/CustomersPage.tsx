@@ -1,9 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { collection, onSnapshot, doc, updateDoc } from 'firebase/firestore';
-import { db } from '../../firebase';
 import { Customer } from '../../types';
 import { toast } from 'sonner';
-import { Search, Eye } from 'lucide-react';
+import { Search } from 'lucide-react';
 import { format } from 'date-fns';
 
 import { fetchCustomers } from '../../lib/dataService';

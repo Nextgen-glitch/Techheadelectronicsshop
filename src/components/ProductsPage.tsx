@@ -550,7 +550,7 @@ export function ProductsPageContent({
             </div>
           ) : (products?.length || 0) === 0 ? (
             (() => {
-              const isSyncing = !syncStatus || syncStatus.status === 'never_run' || syncStatus.status === 'pending';
+              const isSyncing = syncStatus?.status === 'pending';
               return (
                 <div className="bg-white border border-dashed border-black/10 rounded-[32px] p-12 text-center max-w-lg mx-auto my-12 space-y-4">
                   <div className="w-14 h-14 bg-brand-soft rounded-full flex items-center justify-center text-brand-muted mx-auto">
@@ -562,15 +562,17 @@ export function ProductsPageContent({
                   <p className="text-xs text-brand-secondary-text leading-relaxed">
                     {isSyncing 
                       ? "We're currently importing our latest inventory from our POS system. This will take just a moment." 
-                      : "We're in the middle of a stock update. Our new inventory will be live shortly."
+                      : "Our digital catalog is currently empty. Please check back later or contact us if you're looking for something specific."
                     }
                   </p>
-                  <button
-                    onClick={() => onNavigate('home')}
-                    className="px-6 py-3 bg-brand-luxury text-white text-xs font-bold rounded-full hover:bg-black/95 active:scale-95 transition-all inline-block"
-                  >
-                    Back to Home
-                  </button>
+                  {!isSyncing && (
+                    <button
+                      onClick={() => onNavigate('home')}
+                      className="px-6 py-3 bg-brand-luxury text-white text-xs font-bold rounded-full hover:bg-black/95 active:scale-95 transition-all inline-block"
+                    >
+                      Back to Home
+                    </button>
+                  )}
                 </div>
               );
             })()

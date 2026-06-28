@@ -4,9 +4,8 @@
  */
 
 import React, { useState, useEffect } from 'react';
-import { auth, db } from '../firebase';
-import { onAuthStateChanged, signOut, User as FirebaseUser } from 'firebase/auth';
-import { doc, getDoc } from 'firebase/firestore';
+import { db } from '../firebase';
+import { supabase } from '../supabaseClient';
 import { AdminLayout } from './admin/AdminLayout';
 import { AdminLogin } from './admin/AdminLogin';
 import { DashboardPage } from './admin/DashboardPage';
@@ -23,20 +22,26 @@ import { toast } from 'sonner';
 
 export default function AdminDashboard({ onNavigate }: { onNavigate: (view: string) => void }) {
   const [activeView, setActiveView] = useState('dashboard');
-  const [user, setUser] = useState<FirebaseUser | null>(null);
+  const [user, setUser] = useState<any>(null);
   const [role, setRole] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
-      if (currentUser) {
+    const checkUser = async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (session?.user) {
         try {
-          const userDoc = await getDoc(doc(db, 'users', currentUser.uid));
-          if (userDoc.exists() && (userDoc.data().role === 'admin' || userDoc.data().role === 'staff')) {
-            setUser(currentUser);
-            setRole(userDoc.data().role);
+          const { data: userProfile } = await supabase
+            .from('users')
+            .select('role')
+            .eq('id', session.user.id)
+            .single();
+
+          if (userProfile && (userProfile.role === 'admin' || userProfile.role === 'staff')) {
+            setUser(session.user);
+            setRole(userProfile.role);
           } else {
-            await signOut(auth);
+            await supabase.auth.signOut();
             setUser(null);
             setRole(null);
           }
@@ -50,14 +55,34 @@ export default function AdminDashboard({ onNavigate }: { onNavigate: (view: stri
         setRole(null);
       }
       setLoading(false);
+    };
+
+    checkUser();
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
+      if (event === 'SIGNED_IN' && session?.user) {
+        const { data: userProfile } = await supabase
+          .from('users')
+          .select('role')
+          .eq('id', session.user.id)
+          .single();
+        
+        if (userProfile) {
+          setUser(session.user);
+          setRole(userProfile.role);
+        }
+      } else if (event === 'SIGNED_OUT') {
+        setUser(null);
+        setRole(null);
+      }
     });
 
-    return () => unsubscribe();
+    return () => subscription.unsubscribe();
   }, []);
 
   const handleLogout = async () => {
     try {
-      await signOut(auth);
+      await supabase.auth.signOut();
       toast.success('Logged out successfully');
       onNavigate('home');
     } catch (error: any) {

@@ -1,6 +1,5 @@
 import React, { useEffect, useState, useMemo, ChangeEvent } from 'react';
-import { collection, query, doc, deleteDoc, writeBatch, orderBy, getDocs } from 'firebase/firestore';
-import { db } from '../../firebase';
+import { supabase } from '../../supabaseClient';
 import { DataTable } from './DataTable';
 import { Product } from '../../types';
 import { ProductForm } from './ProductForm';
@@ -31,22 +30,27 @@ export function ProductsPage({ onNavigate }: { onNavigate: (view: string) => voi
         toast.error('Failed to load products: ' + error.message);
       }
 
-      // Fetch last sync status from syncLogs (One-time fetch)
+      // Fetch last sync status from Supabase sync_logs
       try {
-        const syncQuery = query(collection(db, 'syncLogs'), orderBy('timestamp', 'desc'));
-        const snap = await getDocs(syncQuery);
-        setSyncLogsCount(snap.size);
-        if (!snap.empty) {
-          const log = snap.docs[0].data();
-          const date = log.timestamp?.toDate() || new Date();
+        const { data: syncLogs, error: syncError } = await supabase
+          .from('sync_logs')
+          .select('*')
+          .order('started_at', { ascending: false });
+        
+        if (syncError) throw syncError;
+
+        setSyncLogsCount(syncLogs?.length || 0);
+        if (syncLogs && syncLogs.length > 0) {
+          const log = syncLogs[0];
+          const date = log.started_at ? new Date(log.started_at) : new Date();
           setLastSync({
             time: date.toLocaleString(),
             status: log.status === 'success' ? 'Success' : 'Error',
-            count: log.itemsFetched || 0
+            count: log.records_synced || 0
           });
         }
       } catch (err) {
-        console.error('Failed to fetch sync logs', err);
+        console.error('Failed to fetch sync logs from Supabase', err);
       }
     };
 
@@ -116,7 +120,11 @@ export function ProductsPage({ onNavigate }: { onNavigate: (view: string) => voi
 
   const handleDelete = async (id: string) => {
     if(confirm('Are you sure you want to delete this product?')) {
-      await deleteDoc(doc(db, 'products', id));
+      const { error } = await supabase.from('products').delete().eq('id', id);
+      if (error) {
+        toast.error('Failed to delete: ' + error.message);
+        return;
+      }
       // Invalidate cache
       await fetchProducts(true);
       toast.success('Product deleted');
@@ -166,36 +174,33 @@ export function ProductsPage({ onNavigate }: { onNavigate: (view: string) => voi
           return;
         }
         
-        // Simple CSV parsing for demo purposes
-        const batch = writeBatch(db);
-        let count = 0;
-        
+        const productsToImport = [];
         for (let i = 1; i < rows.length; i++) {
           const row = rows[i].split(',');
           if (row.length >= 2) {
-            const newRef = doc(collection(db, 'products'));
-            batch.set(newRef, {
+            productsToImport.push({
               name: row[1]?.replace(/"/g, '') || 'Imported Product',
               sku: row[2] || '',
               price: parseFloat(row[5]) || 0,
               stock: parseInt(row[7]) || 0,
-              status: 'Draft',
-              createdAt: new Date().toISOString(),
-              updatedAt: new Date().toISOString()
+              status: 'draft',
+              created_at: new Date().toISOString(),
+              updated_at: new Date().toISOString()
             });
-            count++;
           }
         }
         
-        if (count > 0) {
-          await batch.commit();
-          toast.success(`Imported ${count} products successfully`);
+        if (productsToImport.length > 0) {
+          const { error } = await supabase.from('products').insert(productsToImport);
+          if (error) throw error;
+          toast.success(`Imported ${productsToImport.length} products successfully`);
         }
       } catch (err: any) {
-        toast.error('Failed to parse CSV: ' + err.message);
+        toast.error('Failed to parse or save CSV: ' + err.message);
       } finally {
         setIsImporting(false);
         if (e.target) e.target.value = '';
+        await fetchProducts(true);
       }
     };
     reader.readAsText(file);
@@ -282,21 +287,21 @@ export function ProductsPage({ onNavigate }: { onNavigate: (view: string) => voi
       {/* Diagnostics Panel */}
       <div className="grid grid-cols-1 md:grid-cols-5 gap-4 mb-6">
         <div className="bg-admin-bg p-3 rounded-lg border border-admin-border flex flex-col gap-1">
-          <span className="text-[10px] uppercase tracking-wider text-admin-muted font-semibold">Firestore</span>
+          <span className="text-[10px] uppercase tracking-wider text-admin-muted font-semibold">Supabase</span>
           <div className="flex items-center gap-2">
             <div className={`w-2 h-2 rounded-full ${isConnected ? 'bg-admin-success-text' : 'bg-admin-danger'}`} />
             <span className="text-sm font-medium text-admin-text">{isConnected ? 'Connected' : 'Offline'}</span>
           </div>
         </div>
         <div className="bg-admin-bg p-3 rounded-lg border border-admin-border flex flex-col gap-1">
-          <span className="text-[10px] uppercase tracking-wider text-admin-muted font-semibold">Collection</span>
+          <span className="text-[10px] uppercase tracking-wider text-admin-muted font-semibold">Table</span>
           <span className="text-sm font-medium text-admin-text">products</span>
-          <span className="text-[10px] text-admin-muted">{products.length > 0 ? 'Exists' : 'Checking...'}</span>
+          <span className="text-[10px] text-admin-muted">{products.length > 0 ? 'Data loaded' : 'Checking...'}</span>
         </div>
         <div className="bg-admin-bg p-3 rounded-lg border border-admin-border flex flex-col gap-1">
           <span className="text-[10px] uppercase tracking-wider text-admin-muted font-semibold">Total Products</span>
           <span className="text-sm font-medium text-admin-text">{products.length}</span>
-          <span className="text-[10px] text-admin-muted">In Firestore</span>
+          <span className="text-[10px] text-admin-muted">In Supabase</span>
         </div>
         <div className="bg-admin-bg p-3 rounded-lg border border-admin-border flex flex-col gap-1">
           <span className="text-[10px] uppercase tracking-wider text-admin-muted font-semibold">Sync Logs</span>
@@ -316,7 +321,7 @@ export function ProductsPage({ onNavigate }: { onNavigate: (view: string) => voi
         <div className="bg-amber-50 border border-amber-200 p-6 rounded-xl flex flex-col items-center gap-4 text-center mb-8">
           <AlertCircle className="w-12 h-12 text-amber-500" />
           <div>
-            <h3 className="text-lg font-semibold text-amber-900">No products found in Firestore</h3>
+            <h3 className="text-lg font-semibold text-amber-900">No products found in Supabase</h3>
             <p className="text-amber-700 mt-1 max-w-md mx-auto">
               Your product catalog is currently empty. Run the PHP POS Import to synchronize your store inventory and details.
             </p>

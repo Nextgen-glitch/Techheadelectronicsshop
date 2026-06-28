@@ -1,7 +1,5 @@
 import React, { useState, useEffect, ChangeEvent, FormEvent } from 'react';
-import { addDoc, collection, doc, updateDoc, getDocs, query, where } from 'firebase/firestore';
-import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
-import { db, storage } from '../../firebase';
+import { supabase } from '../../supabaseClient';
 import { Product, Collection } from '../../types';
 import { toast } from 'sonner';
 
@@ -22,9 +20,12 @@ export function ProductForm({ product, onClose }: { product?: Product, onClose: 
   useEffect(() => {
     const fetchCollections = async () => {
       try {
-        const q = query(collection(db, 'collections'), where('type', '==', 'manual'));
-        const snapshot = await getDocs(q);
-        setManualCollections(snapshot.docs.map(d => d.data() as Collection));
+        // Assuming collections are handled via categories or a separate table in Supabase
+        // For now, if we don't have a collections table, we'll just use a mock or empty
+        const { data, error } = await supabase.from('categories').select('*');
+        if (data) {
+          setManualCollections(data.map(d => ({ name: d.name, slug: d.slug, type: 'manual' } as Collection)));
+        }
       } catch (err) {
         console.error("Error fetching collections", err);
       }
@@ -42,11 +43,21 @@ export function ProductForm({ product, onClose }: { product?: Product, onClose: 
     
     try {
       for (let i = 0; i < files.length; i++) {
-        const file = files[i] as any;
-        const storageRef = ref(storage, `products/${Date.now()}_${file.name}`);
-        const snapshot = await uploadBytes(storageRef, file as any);
-        const url = await getDownloadURL(snapshot.ref);
-        newImages.push(url);
+        const file = files[i];
+        const fileName = `${Date.now()}_${file.name}`;
+        const filePath = `product-images/${fileName}`;
+
+        const { data, error } = await supabase.storage
+          .from('products')
+          .upload(filePath, file);
+
+        if (error) throw error;
+
+        const { data: { publicUrl } } = supabase.storage
+          .from('products')
+          .getPublicUrl(filePath);
+
+        newImages.push(publicUrl);
         setUploadProgress(Math.round(((i + 1) / files.length) * 100));
       }
       setFormData({ ...formData, images: newImages });
@@ -72,20 +83,35 @@ export function ProductForm({ product, onClose }: { product?: Product, onClose: 
     }
     
     const data = {
-      ...formData,
-      inventoryValue: (formData.stock || 0) * (formData.cost || 0),
-      updatedAt: new Date().toISOString()
+      name: formData.name,
+      description: formData.description,
+      short_desc: formData.shortDesc,
+      brand: formData.brand,
+      sku: formData.sku,
+      barcode: formData.barcode,
+      price: Number(formData.price),
+      cost_price: Number(formData.cost),
+      stock: Number(formData.stock),
+      low_stock_threshold: Number(formData.lowStockThreshold),
+      status: formData.status?.toLowerCase() || 'draft',
+      category: formData.category,
+      images: formData.images || [],
+      updated_at: new Date().toISOString()
     };
     
     try {
       if (product) {
-        await updateDoc(doc(db, 'products', product.id), data);
+        const { error } = await supabase
+          .from('products')
+          .update(data)
+          .eq('id', product.id);
+        if (error) throw error;
         toast.success('Product updated');
       } else {
-        await addDoc(collection(db, 'products'), {
-          ...data,
-          createdAt: new Date().toISOString()
-        });
+        const { error } = await supabase
+          .from('products')
+          .insert([{ ...data, created_at: new Date().toISOString() }]);
+        if (error) throw error;
         toast.success('Product created');
       }
       

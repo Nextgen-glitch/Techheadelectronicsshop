@@ -5,8 +5,23 @@ import dotenv from 'dotenv';
 dotenv.config();
 
 const supabaseUrl = process.env.VITE_SUPABASE_URL || '';
-const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.VITE_SUPABASE_ANON_KEY || '';
-const supabase = createClient(supabaseUrl, supabaseServiceKey);
+const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const anonKey = process.env.VITE_SUPABASE_ANON_KEY || '';
+const supabaseServiceKey = serviceKey || anonKey;
+
+console.log('[SyncService] Supabase config:', {
+  url: supabaseUrl,
+  hasServiceKey: !!serviceKey,
+  hasAnonKey: !!anonKey,
+  usingServiceKey: !!serviceKey
+});
+
+const supabase = createClient(supabaseUrl, supabaseServiceKey, {
+  auth: {
+    autoRefreshToken: false,
+    persistSession: false
+  }
+});
 
 export class SyncService {
   private baseUrl: string;
@@ -14,74 +29,172 @@ export class SyncService {
 
   constructor() {
     this.baseUrl = process.env.PHPPOS_BASE_URL || '';
-    this.apiKey = process.env.PHPPOS_API_KEY || '';
+    this.apiKey = (process.env.PHPPOS_API_KEY || '').trim();
+    
+    const maskedKey = this.apiKey.length > 8 
+      ? `${this.apiKey.substring(0, 4)}...${this.apiKey.substring(this.apiKey.length - 4)}`
+      : '****';
+
+    console.log('[SyncService] Initialized', {
+      hasBaseUrl: !!this.baseUrl,
+      baseUrlLength: this.baseUrl.length,
+      hasApiKey: !!this.apiKey,
+      maskedKey: maskedKey
+    });
+  }
+
+  private async makeRequest(url: string, params: any = {}) {
+    console.log(`[SyncService] Request URL: ${url}`);
+    console.log(`[SyncService] Request Headers: { 'x-api-key': 'MASKED', 'accept': 'application/json' }`);
+    
+    try {
+      const response = await axios.get(url, {
+        params,
+        headers: { 
+          'x-api-key': this.apiKey, 
+          'accept': 'application/json' 
+        }
+      });
+
+      console.log(`[SyncService] Response Status: ${response.status}`);
+      // Only log first 500 chars of body to avoid flooding
+      const bodyStr = JSON.stringify(response.data);
+      console.log(`[SyncService] Response Body: ${bodyStr.substring(0, 500)}${bodyStr.length > 500 ? '...' : ''}`);
+
+      if (bodyStr.includes('Invalid API key')) {
+        const errorMsg = `Invalid API key detected in response from ${url}`;
+        console.error(`[SyncService] CRITICAL: ${errorMsg}`);
+        throw new Error(errorMsg);
+      }
+
+      return response;
+    } catch (err: any) {
+      if (err.response) {
+        console.error(`[SyncService] Response Error Status: ${err.response.status}`);
+        const errorBody = JSON.stringify(err.response.data);
+        console.error(`[SyncService] Response Error Body: ${errorBody}`);
+        
+        if (errorBody.includes('Invalid API key')) {
+          const errorMsg = `Invalid API key error (${err.response.status}) from ${url}`;
+          console.error(`[SyncService] CRITICAL: ${errorMsg}`);
+          throw new Error(errorMsg);
+        }
+      }
+      throw err;
+    }
   }
 
   private async logSync(type: string, status: 'success' | 'failure', records: number, error?: string, startedAt?: string) {
-    await supabase.from('sync_logs').insert({
-      sync_type: type,
-      status,
-      records_synced: records,
-      error_message: error,
-      started_at: startedAt || new Date().toISOString(),
-      completed_at: new Date().toISOString()
-    });
+    try {
+      await supabase.from('sync_logs').insert({
+        sync_type: type,
+        status,
+        records_synced: records,
+        error_message: error,
+        started_at: startedAt || new Date().toISOString(),
+        completed_at: new Date().toISOString()
+      });
+    } catch (logErr) {
+      console.error('[SyncService] Failed to write to sync_logs table:', logErr);
+    }
   }
 
   async syncCategories() {
     const startedAt = new Date().toISOString();
     let count = 0;
+    console.log('[SyncService] Starting categories sync...');
     try {
+      if (!this.baseUrl || !this.apiKey) {
+        throw new Error('PHPPOS_BASE_URL or PHPPOS_API_KEY is missing');
+      }
+
       const url = this.baseUrl.endsWith('/') ? `${this.baseUrl}categories` : `${this.baseUrl}/categories`;
-      const response = await axios.get(url, {
-        headers: { 'x-api-key': this.apiKey, 'accept': 'application/json' }
-      });
+      const response = await this.makeRequest(url);
+      
       const categories = Array.isArray(response.data) ? response.data : (response.data?.data || []);
+      console.log(`[SyncService] Received ${categories.length} categories from POS`);
       
       for (const cat of categories) {
         const catName = (cat.name || cat.category || 'Uncategorized') as string;
         const slug = catName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') || 'uncategorized';
         
-        await supabase.from('categories').upsert({
+        const { error: upsertError } = await supabase.from('categories').upsert({
           name: catName,
           slug: slug
         }, { onConflict: 'name' });
-        count++;
+
+        if (upsertError) {
+          console.error(`[SyncService] Failed to upsert category "${catName}":`, upsertError);
+        } else {
+          count++;
+        }
       }
       
+      console.log(`[SyncService] Successfully synced ${count} categories to Supabase`);
       await this.logSync('categories', 'success', count, undefined, startedAt);
       return { status: 'success', count };
     } catch (err: any) {
+      console.error('[SyncService] Categories sync failed:', err.message);
       await this.logSync('categories', 'failure', count, err.message, startedAt);
       throw err;
     }
   }
 
-  async syncProducts() {
+  async syncProducts(limitOverride?: number) {
     const startedAt = new Date().toISOString();
     let count = 0;
+    let inserted = 0;
+    let updated = 0;
+    
+    console.log('[SyncService] Starting products sync...');
     try {
+      if (!this.baseUrl || !this.apiKey) {
+        throw new Error('PHPPOS_BASE_URL or PHPPOS_API_KEY is missing');
+      }
+
       const url = this.baseUrl.endsWith('/') ? `${this.baseUrl}items` : `${this.baseUrl}/items`;
       let hasMore = true;
       let offset = 0;
-      const limit = 100;
+      const limit = limitOverride || 100;
 
-      const { data: categories } = await supabase.from('categories').select('id, name');
+      console.log('[SyncService] Fetching existing categories for mapping...');
+      const { data: categories, error: catFetchError } = await supabase.from('categories').select('id, name');
+      if (catFetchError) {
+        console.warn('[SyncService] Failed to fetch categories for mapping:', catFetchError);
+      }
       const catMap = new Map(categories?.map(c => [c.name, c.id]));
 
       while (hasMore) {
-        const response = await axios.get(url, {
-          params: { offset, limit },
-          headers: { 'x-api-key': this.apiKey, 'accept': 'application/json' }
-        });
+        console.log(`[SyncService] Fetching products offset=${offset}, limit=${limit}...`);
+        const response = await this.makeRequest(url, { offset, limit });
 
         const items = Array.isArray(response.data) ? response.data : (response.data?.data || []);
-        if (items.length === 0) break;
+        console.log(`[SyncService] Received ${items.length} items from POS chunk`);
+        
+        if (items.length === 0) {
+          console.log('[SyncService] No more items returned from POS');
+          break;
+        }
 
         for (const item of items) {
           try {
             const catName = item.category || 'Uncategorized';
             let categoryId = catMap.get(catName);
+
+            if (!categoryId) {
+              // Try to find or create category inline
+              const slug = catName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') || 'uncategorized';
+              const { data: newCat } = await supabase
+                .from('categories')
+                .upsert({ name: catName, slug: slug }, { onConflict: 'name' })
+                .select()
+                .single();
+              
+              if (newCat) {
+                categoryId = newCat.id;
+                catMap.set(catName, categoryId);
+              }
+            }
 
             const imageUrls = Array.isArray(item.images) 
               ? item.images.map((img: any) => img.image_url).filter(Boolean)
@@ -107,6 +220,7 @@ export class SyncService {
               price: Number(item.unit_price) || 0,
               cost_price: Number(item.cost_price) || 0,
               stock: totalStock,
+              reorder_level: Number(item.reorder_level) || 0,
               tax_rate: (item.taxes && item.taxes[0]) ? Number(item.taxes[0].percent) : 0,
               images: imageUrls,
               thumbnail_url: imageUrls[0] || null,
@@ -114,20 +228,43 @@ export class SyncService {
               updated_at: new Date().toISOString()
             };
 
-            await supabase.from('products').upsert(productData, { onConflict: 'php_pos_item_id' });
-            count++;
+            // Check if it exists to track insert vs update
+            const { data: existing } = await supabase
+              .from('products')
+              .select('id')
+              .eq('php_pos_item_id', productData.php_pos_item_id)
+              .single();
+
+            const { error: upsertError } = await supabase.from('products').upsert(productData, { onConflict: 'php_pos_item_id' });
+            
+            if (upsertError) {
+              console.error(`[SyncService] Failed to upsert item ${item.item_id}:`, upsertError);
+            } else {
+              count++;
+              if (existing) updated++;
+              else inserted++;
+            }
           } catch (itemErr) {
-            console.error(`Failed to sync item ${item.item_id}:`, itemErr);
+            console.error(`[SyncService] Failed to process item ${item.item_id}:`, itemErr);
           }
         }
 
-        if (items.length < limit) hasMore = false;
-        else offset += limit;
+        if (items.length < limit) {
+          hasMore = false;
+          console.log('[SyncService] Reached last page of products');
+        } else {
+          offset += limit;
+        }
       }
 
+      console.log(`[SyncService] Products sync completed. Total: ${count}, Inserted: ${inserted}, Updated: ${updated}`);
       await this.logSync('products', 'success', count, undefined, startedAt);
-      return { status: 'success', count };
+      return { status: 'success', count, inserted, updated };
     } catch (err: any) {
+      console.error('[SyncService] Products sync failed:', err.message);
+      if (err.response) {
+        console.error('[SyncService] POS API Error details:', err.response.data);
+      }
       await this.logSync('products', 'failure', count, err.message, startedAt);
       throw err;
     }
@@ -143,10 +280,7 @@ export class SyncService {
       const limit = 100;
 
       while (hasMore) {
-        const response = await axios.get(url, {
-          params: { offset, limit },
-          headers: { 'x-api-key': this.apiKey, 'accept': 'application/json' }
-        });
+        const response = await this.makeRequest(url, { offset, limit });
 
         const customers = Array.isArray(response.data) ? response.data : (response.data?.data || []);
         if (customers.length === 0) break;
@@ -195,10 +329,7 @@ export class SyncService {
       const limit = 100;
 
       while (hasMore) {
-        const response = await axios.get(url, {
-          params: { offset, limit },
-          headers: { 'x-api-key': this.apiKey, 'accept': 'application/json' }
-        });
+        const response = await this.makeRequest(url, { offset, limit });
 
         const sales = Array.isArray(response.data) ? response.data : (response.data?.data || []);
         if (sales.length === 0) break;
@@ -270,10 +401,7 @@ export class SyncService {
 
       while (hasMore) {
         try {
-          const response = await axios.get(url, {
-            params: { offset, limit },
-            headers: { 'x-api-key': this.apiKey, 'accept': 'application/json' }
-          });
+          const response = await this.makeRequest(url, { offset, limit });
 
           const workOrders = Array.isArray(response.data) ? response.data : (response.data?.data || []);
           if (workOrders.length === 0) break;
@@ -331,16 +459,56 @@ export class SyncService {
   async syncAll() {
     const startedAt = new Date().toISOString();
     const results: any = {};
+    const errors: any = {};
+    
+    console.log('[SyncService] Starting full synchronization...');
+    
     try {
-      results.categories = await this.syncCategories();
-      results.products = await this.syncProducts();
-      results.customers = await this.syncCustomers();
-      results.orders = await this.syncOrders();
-      results.repairs = await this.syncRepairs();
+      try {
+        results.categories = await this.syncCategories();
+      } catch (e: any) {
+        errors.categories = e.message;
+        console.error('[SyncService] Categories step failed:', e.message);
+      }
+
+      try {
+        results.products = await this.syncProducts();
+      } catch (e: any) {
+        errors.products = e.message;
+        console.error('[SyncService] Products step failed:', e.message);
+      }
+
+      try {
+        results.customers = await this.syncCustomers();
+      } catch (e: any) {
+        errors.customers = e.message;
+        console.error('[SyncService] Customers step failed:', e.message);
+      }
+
+      try {
+        results.orders = await this.syncOrders();
+      } catch (e: any) {
+        errors.orders = e.message;
+        console.error('[SyncService] Orders step failed:', e.message);
+      }
+
+      try {
+        results.repairs = await this.syncRepairs();
+      } catch (e: any) {
+        errors.repairs = e.message;
+        console.error('[SyncService] Repairs step failed:', e.message);
+      }
       
-      await this.logSync('all', 'success', 0, JSON.stringify(results), startedAt);
-      return { status: 'success', results };
+      const status = Object.keys(errors).length === 0 ? 'success' : 'partial_failure';
+      await this.logSync('all', status as any, 0, JSON.stringify({ results, errors }), startedAt);
+      
+      return { 
+        status, 
+        results, 
+        errors: Object.keys(errors).length > 0 ? errors : undefined 
+      };
     } catch (err: any) {
+      console.error('[SyncService] Fatal error in syncAll:', err.message);
       await this.logSync('all', 'failure', 0, err.message, startedAt);
       throw err;
     }
@@ -358,6 +526,10 @@ export class SyncService {
     const { count: customerCount } = await supabase.from('customers').select('*', { count: 'exact', head: true });
     const { count: orderCount } = await supabase.from('orders').select('*', { count: 'exact', head: true });
     const { count: repairCount } = await supabase.from('repair_bookings').select('*', { count: 'exact', head: true });
+
+    // Count unique brands from products table
+    const { data: brandsData } = await supabase.from('products').select('brand');
+    const uniqueBrands = new Set(brandsData?.map(p => p.brand).filter(Boolean));
 
     const lastSync = syncLogs?.find(l => l.sync_type === 'all' || l.sync_type === 'products');
     
@@ -377,7 +549,8 @@ export class SyncService {
         categories: categoryCount || 0,
         customers: customerCount || 0,
         orders: orderCount || 0,
-        repairs: repairCount || 0
+        repairs: repairCount || 0,
+        brands: uniqueBrands.size
       },
       logs: syncLogs || []
     };

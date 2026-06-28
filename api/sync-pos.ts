@@ -5,8 +5,10 @@ import dotenv from 'dotenv';
 dotenv.config();
 
 const supabaseUrl = process.env.VITE_SUPABASE_URL || '';
-const supabaseAnonKey = process.env.VITE_SUPABASE_ANON_KEY || '';
-const supabase = createClient(supabaseUrl, supabaseAnonKey);
+const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const anonKey = process.env.VITE_SUPABASE_ANON_KEY || '';
+const supabaseKey = serviceKey || anonKey;
+const supabase = createClient(supabaseUrl, supabaseKey);
 
 export async function statusHandler(req: any, res: any) {
   try {

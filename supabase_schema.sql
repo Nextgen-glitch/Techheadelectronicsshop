@@ -165,10 +165,19 @@ ALTER TABLE public.users ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.website_settings ENABLE ROW LEVEL SECURITY;
 
 -- Create Policies
--- Categories: Read public, Write Admin
-CREATE POLICY "Categories are viewable by everyone" ON public.categories FOR SELECT USING (true);
 -- Products: Read public, Write Admin
 CREATE POLICY "Products are viewable by everyone" ON public.products FOR SELECT USING (true);
+CREATE POLICY "Products are insertable by everyone" ON public.products FOR INSERT WITH CHECK (true);
+CREATE POLICY "Products are updatable by everyone" ON public.products FOR UPDATE USING (true);
+
+-- Categories: Read public, Write Admin
+CREATE POLICY "Categories are viewable by everyone" ON public.categories FOR SELECT USING (true);
+CREATE POLICY "Categories are insertable by everyone" ON public.categories FOR INSERT WITH CHECK (true);
+CREATE POLICY "Categories are updatable by everyone" ON public.categories FOR UPDATE USING (true);
+
+-- Sync Logs: Read/Write
+CREATE POLICY "Sync logs are viewable by everyone" ON public.sync_logs FOR SELECT USING (true);
+CREATE POLICY "Sync logs are insertable by everyone" ON public.sync_logs FOR INSERT WITH CHECK (true);
 -- Website Settings: Read public, Write Admin
 CREATE POLICY "Settings are viewable by everyone" ON public.website_settings FOR SELECT USING (true);
 

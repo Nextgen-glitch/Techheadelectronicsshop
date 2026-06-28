@@ -1,10 +1,8 @@
 import React, { useState, useEffect, FormEvent } from 'react';
-import { collection, onSnapshot, doc, updateDoc, setDoc } from 'firebase/firestore';
-import { db } from '../../firebase';
+import { supabase } from '../../supabaseClient';
 import { User } from '../../types';
 import { toast } from 'sonner';
 import { Plus, Edit2, X } from 'lucide-react';
-import { format } from 'date-fns';
 
 export function StaffPage({ onNavigate }: { onNavigate: (view: string) => void }) {
   const [staff, setStaff] = useState<User[]>([]);
@@ -13,14 +11,30 @@ export function StaffPage({ onNavigate }: { onNavigate: (view: string) => void }
   const [editingStaff, setEditingStaff] = useState<User | null>(null);
 
   useEffect(() => {
-    const unsub = onSnapshot(collection(db, 'users'), (snap) => {
-      setStaff(snap.docs.map(doc => ({ uid: doc.id, ...doc.data() } as User)));
+    const fetchStaff = async () => {
+      const { data, error } = await supabase
+        .from('users')
+        .select('*');
+      
+      if (error) {
+        toast.error('Failed to load staff: ' + error.message);
+      } else if (data) {
+        setStaff(data.map(d => ({ uid: d.id, ...d } as User)));
+      }
       setLoading(false);
-    }, (error) => {
-      toast.error('Failed to load staff: ' + error.message);
-      setLoading(false);
-    });
-    return () => unsub();
+    };
+
+    fetchStaff();
+
+    // Set up realtime subscription
+    const subscription = supabase
+      .channel('public:users')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'users' }, fetchStaff)
+      .subscribe();
+
+    return () => {
+      subscription.unsubscribe();
+    };
   }, []);
 
   return (
@@ -29,7 +43,7 @@ export function StaffPage({ onNavigate }: { onNavigate: (view: string) => void }
         <h1 className="text-xl font-medium text-admin-text hidden md:block">Staff Management</h1>
         <button 
           onClick={() => { setEditingStaff(null); setIsFormOpen(true); }}
-          className="flex items-center gap-2 px-5 py-2.5 bg-admin-primary text-white rounded-lg text-sm font-medium hover:opacity-90 transition-opacity ml-auto"
+          className="flex items-center gap-2 px-5 py-2.5 bg-admin-primary text-white rounded-lg text-sm font-medium hover:opacity-90 transition-opacity ml-auto cursor-pointer"
         >
           <Plus className="w-4 h-4" />
           Add staff
@@ -97,23 +111,32 @@ function StaffModal({ staff, onClose }: { staff: User | null; onClose: () => voi
     e.preventDefault();
     try {
       if (staff) {
-        await updateDoc(doc(db, 'users', staff.uid), {
-          name,
-          role,
-          status
-        });
+        const { error } = await supabase
+          .from('users')
+          .update({
+            name,
+            role,
+            status
+          })
+          .eq('id', staff.uid);
+        
+        if (error) throw error;
         toast.success('Staff updated');
       } else {
-        // Mocking invite since we can't create Auth user cleanly from client without dropping session
-        const newUid = `invited_${Date.now()}`;
-        await setDoc(doc(db, 'users', newUid), {
-          email,
-          name,
-          role,
-          status,
-          createdAt: new Date().toISOString()
-        });
-        toast.success('Staff invitation added (User must sign up with this email)');
+        // In Supabase, adding staff usually involves inviting them or manually creating a record
+        // For this app, we'll just insert into the users table
+        const { error } = await supabase
+          .from('users')
+          .insert([{
+            email,
+            name,
+            role,
+            status,
+            created_at: new Date().toISOString()
+          }]);
+        
+        if (error) throw error;
+        toast.success('Staff added. User must sign up with this email.');
       }
       onClose();
     } catch (error: any) {

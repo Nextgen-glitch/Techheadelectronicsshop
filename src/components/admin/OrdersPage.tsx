@@ -1,12 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { collection, onSnapshot, updateDoc, doc } from 'firebase/firestore';
-import { db } from '../../firebase';
+import { supabase } from '../../supabaseClient';
 import { Order } from '../../types';
-import { AdminLayout } from './AdminLayout';
 import { toast } from 'sonner';
-import { Search, Eye, Edit2, X } from 'lucide-react';
+import { Search, Eye, X } from 'lucide-react';
 import { format } from 'date-fns';
-
 import { fetchOrders } from '../../lib/dataService';
 
 export function OrdersPage({ onNavigate }: { onNavigate: (view: string) => void }) {
@@ -31,10 +28,15 @@ export function OrdersPage({ onNavigate }: { onNavigate: (view: string) => void 
 
   const handleUpdateStatus = async (orderId: string, newStatus: string) => {
     try {
-      await updateDoc(doc(db, 'orders', orderId), {
-        fulfillmentStatus: newStatus,
-        updatedAt: new Date().toISOString()
-      });
+      const { error } = await supabase
+        .from('orders')
+        .update({
+          fulfillment_status: newStatus,
+          updated_at: new Date().toISOString()
+        })
+        .eq('id', orderId);
+
+      if (error) throw error;
 
       // Best Sellers logic: increment salesCount if delivered
       if (newStatus === 'delivered' || newStatus === 'completed') {
@@ -42,14 +44,20 @@ export function OrdersPage({ onNavigate }: { onNavigate: (view: string) => void 
         if (order && order.items) {
           for (const item of order.items) {
             if (item.productId) {
-              const productRef = doc(db, 'products', item.productId);
               try {
                 // Fetch product to increment salesCount safely
-                const { getDoc } = await import('firebase/firestore');
-                const pDoc = await getDoc(productRef);
-                if (pDoc.exists()) {
-                  const currentCount = pDoc.data().salesCount || 0;
-                  await updateDoc(productRef, { salesCount: currentCount + item.quantity });
+                const { data: product, error: fetchError } = await supabase
+                  .from('products')
+                  .select('sales_count')
+                  .eq('id', item.productId)
+                  .single();
+                
+                if (!fetchError && product) {
+                  const currentCount = product.sales_count || 0;
+                  await supabase
+                    .from('products')
+                    .update({ sales_count: currentCount + item.quantity })
+                    .eq('id', item.productId);
                 }
               } catch (e) {
                 console.error("Failed to update sales count for product", item.productId, e);

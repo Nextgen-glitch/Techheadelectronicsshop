@@ -1,7 +1,7 @@
 import React, { useState, FormEvent } from 'react';
-import { signInWithEmailAndPassword, sendPasswordResetEmail } from 'firebase/auth';
+import { supabase } from '../../supabaseClient';
 import { doc, getDoc } from 'firebase/firestore';
-import { auth, db } from '../../firebase';
+import { db } from '../../firebase';
 import { Terminal, Lock } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -17,7 +17,8 @@ export function AdminLogin({ onLogin }: { onLogin: (user: any, role: string) => 
     
     if (isReset) {
       try {
-        await sendPasswordResetEmail(auth, email);
+        const { error } = await supabase.auth.resetPasswordForEmail(email);
+        if (error) throw error;
         toast.success('Password reset email sent');
         setIsReset(false);
       } catch (error: any) {
@@ -28,25 +29,37 @@ export function AdminLogin({ onLogin }: { onLogin: (user: any, role: string) => 
     }
 
     try {
-      const userCredential = await signInWithEmailAndPassword(auth, email, password);
-      const userDoc = await getDoc(doc(db, 'users', userCredential.user.uid));
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      });
+
+      if (error) throw error;
+      if (!data.user) throw new Error('No user found');
+
+      // Check role in Supabase users table
+      const { data: userProfile, error: profileError } = await supabase
+        .from('users')
+        .select('role')
+        .eq('id', data.user.id)
+        .single();
       
-      if (!userDoc.exists()) {
-        await auth.signOut();
-        throw new Error('Access denied. No staff profile found.');
+      if (profileError || !userProfile) {
+        await supabase.auth.signOut();
+        throw new Error('Access denied. No staff profile found in Supabase.');
       }
       
-      const role = userDoc.data()?.role;
+      const role = userProfile.role;
       if (role !== 'admin' && role !== 'staff') {
-        await auth.signOut();
+        await supabase.auth.signOut();
         throw new Error('Access denied. Insufficient permissions.');
       }
       
-      onLogin(userCredential.user, role);
+      onLogin(data.user, role);
       toast.success('Login successful');
     } catch (error: any) {
       toast.error(error.message || 'Failed to login');
-      await auth.signOut();
+      await supabase.auth.signOut();
     }
     setLoading(false);
   };

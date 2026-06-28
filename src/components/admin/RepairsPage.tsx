@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { collection, onSnapshot, updateDoc, doc, addDoc } from 'firebase/firestore';
-import { db } from '../../firebase';
+import { supabase } from '../../supabaseClient';
 import { RepairBooking } from '../../types';
 import { toast } from 'sonner';
 import { Search, Eye, Plus, X, Upload as UploadIcon, FileText } from 'lucide-react';
@@ -31,10 +30,15 @@ export function RepairsPage({ onNavigate }: { onNavigate: (view: string) => void
 
   const handleUpdateStatus = async (repairId: string, newStatus: string) => {
     try {
-      await updateDoc(doc(db, 'repairs', repairId), {
-        status: newStatus,
-        updatedAt: new Date().toISOString()
-      });
+      const { error } = await supabase
+        .from('repairs')
+        .update({
+          status: newStatus,
+          updated_at: new Date().toISOString()
+        })
+        .eq('id', repairId);
+      
+      if (error) throw error;
       toast.success('Repair status updated');
     } catch (error: any) {
       toast.error(error.message);
@@ -162,18 +166,43 @@ function RepairModal({ repair, onClose, isNew = false }: { repair: RepairBooking
 
   const handleSave = async () => {
     try {
+      const data = {
+        ...formData,
+        updated_at: new Date().toISOString()
+      };
+      
+      // Map frontend fields to snake_case backend fields if necessary
+      const dbData = {
+        customer_name: data.customerName,
+        phone: data.phone,
+        device_type: data.deviceType,
+        brand_model: data.brandModel,
+        serial_number: data.serialNumber,
+        imei: data.imei,
+        issue_description: data.issueDescription,
+        customer_notes: data.customerNotes,
+        diagnosis: data.diagnosis,
+        technician: data.technician,
+        status: data.status,
+        estimated_cost: data.estimatedCost,
+        final_cost: data.finalCost,
+        estimated_completion_date: data.estimatedCompletionDate,
+        updated_at: data.updated_at
+      };
+
       if (isNew) {
-        await addDoc(collection(db, 'repairs'), {
-          ...formData,
-          createdAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString()
-        });
+        const { error } = await supabase.from('repairs').insert([{
+          ...dbData,
+          created_at: new Date().toISOString()
+        }]);
+        if (error) throw error;
         toast.success('Repair ticket created');
       } else if (repair?.id) {
-        await updateDoc(doc(db, 'repairs', repair.id), {
-          ...formData,
-          updatedAt: new Date().toISOString()
-        });
+        const { error } = await supabase
+          .from('repairs')
+          .update(dbData)
+          .eq('id', repair.id);
+        if (error) throw error;
         toast.success('Repair details saved');
       }
       onClose();

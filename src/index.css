@@ -62,6 +62,10 @@
   background: #1687C7;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   background-color: #F5F5F2;
   color: #111111;

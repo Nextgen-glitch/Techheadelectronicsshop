@@ -2,8 +2,6 @@ import express from 'express';
 import { createServer as createViteServer } from 'vite';
 import path from 'path';
 import dotenv from 'dotenv';
-import cron from 'node-cron';
-import { SyncService } from './server/syncService.js';
 import apiRouter from './server/apiRouter.js';
 
 dotenv.config();
@@ -11,24 +9,11 @@ dotenv.config();
 async function startServer() {
   const app = express();
   const PORT = 3000;
-  const syncService = new SyncService();
 
   app.use(express.json());
   
   // Mount the API router
   app.use('/api', apiRouter);
-
-  // --- Scheduler ---
-  // Runs every 24 hours at midnight
-  cron.schedule('0 0 * * *', async () => {
-    console.log('Running scheduled sync all...');
-    try {
-      await syncService.syncAll();
-      console.log('Scheduled sync completed');
-    } catch (err) {
-      console.error('Scheduled sync failed:', err);
-    }
-  });
 
   // Serve Vite in dev or static files in prod
   if (process.env.NODE_ENV !== 'production') {

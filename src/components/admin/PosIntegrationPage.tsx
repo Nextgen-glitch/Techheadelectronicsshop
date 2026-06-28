@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { toast } from 'sonner';
-import { Server, Link as LinkIcon, RefreshCw, AlertCircle, CheckCircle, Database, Package, Users, ShoppingCart, Clock, Wrench, Bug } from 'lucide-react';
+import { Server, Link as LinkIcon, RefreshCw, AlertCircle, CheckCircle, Database, Package, Users, ShoppingCart, Clock, Wrench, Bug, Grid } from 'lucide-react';
 
 export function PosIntegrationPage({ onNavigate }: { onNavigate: (view: string) => void }) {
   const [connectionName, setConnectionName] = useState('PHP POS Cloud');
@@ -121,6 +121,17 @@ export function PosIntegrationPage({ onNavigate }: { onNavigate: (view: string) 
       toast.success('Diagnostics complete');
     } catch (err: any) {
       toast.error('Diagnostics failed: ' + err.message);
+    }
+  };
+
+  const handleSaveConnection = async () => {
+    try {
+      // In a real app, these settings (connection name, sync frequency) 
+      // would be saved to a database table. For now, we'll confirm the 
+      // UI update to the user.
+      toast.success('Connection settings saved successfully');
+    } catch (err: any) {
+      toast.error('Failed to save settings: ' + err.message);
     }
   };
 

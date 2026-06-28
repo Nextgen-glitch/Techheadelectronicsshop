@@ -5,9 +5,14 @@ import dotenv from 'dotenv';
 dotenv.config();
 
 const supabaseUrl = process.env.VITE_SUPABASE_URL || '';
+// The sync backend REQUIRES the service role key to bypass RLS.
 const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const anonKey = process.env.VITE_SUPABASE_ANON_KEY || '';
 const supabaseServiceKey = serviceKey || anonKey;
+
+if (!serviceKey) {
+  console.warn('⚠️ WARNING: SUPABASE_SERVICE_ROLE_KEY is not set in environment variables! Sync will likely fail due to Row Level Security (RLS) blocking inserts because it is falling back to the anon key.');
+}
 
 console.log('[SyncService] Supabase config:', {
   url: supabaseUrl,
@@ -124,7 +129,9 @@ export class SyncService {
         }, { onConflict: 'name' });
 
         if (upsertError) {
-          console.error(`[SyncService] Failed to upsert category "${catName}":`, upsertError);
+          const fullError = JSON.stringify(upsertError);
+          console.error(`[SyncService] Failed to upsert category "${catName}". Error: ${fullError}`);
+          throw new Error(`Supabase insert failed for category "${catName}": ${upsertError.message} (Code: ${upsertError.code})`);
         } else {
           count++;
         }
@@ -238,7 +245,9 @@ export class SyncService {
             const { error: upsertError } = await supabase.from('products').upsert(productData, { onConflict: 'php_pos_item_id' });
             
             if (upsertError) {
-              console.error(`[SyncService] Failed to upsert item ${item.item_id}:`, upsertError);
+              const fullError = JSON.stringify(upsertError);
+              console.error(`[SyncService] Failed to upsert item ${item.item_id}. Full error: ${fullError}`);
+              throw new Error(`Supabase insert failed for item ${item.item_id}: ${upsertError.message} (Code: ${upsertError.code})`);
             } else {
               count++;
               if (existing) updated++;
@@ -246,6 +255,7 @@ export class SyncService {
             }
           } catch (itemErr) {
             console.error(`[SyncService] Failed to process item ${item.item_id}:`, itemErr);
+            throw itemErr; // Abort sync on first error to avoid silent failures
           }
         }
 
@@ -300,10 +310,15 @@ export class SyncService {
               updated_at: new Date().toISOString()
             };
 
-            await supabase.from('customers').upsert(customerData, { onConflict: 'php_pos_customer_id' });
+            const { error: upsertError } = await supabase.from('customers').upsert(customerData, { onConflict: 'php_pos_customer_id' });
+            if (upsertError) {
+              const fullError = JSON.stringify(upsertError);
+              throw new Error(`Supabase insert failed for customer ${customer.person_id}: ${upsertError.message} (Code: ${upsertError.code})`);
+            }
             count++;
           } catch (custErr) {
             console.error(`Failed to sync customer ${customer.person_id}:`, custErr);
+            throw custErr;
           }
         }
 
@@ -356,24 +371,32 @@ export class SyncService {
               updated_at: new Date().toISOString()
             };
 
-            const { data: newOrder } = await supabase.from('orders').upsert(orderData, { onConflict: 'order_number' }).select().single();
+            const { data: newOrder, error: upsertError } = await supabase.from('orders').upsert(orderData, { onConflict: 'order_number' }).select().single();
+            if (upsertError) {
+              const fullError = JSON.stringify(upsertError);
+              throw new Error(`Supabase insert failed for order ${sale.sale_id}: ${upsertError.message} (Code: ${upsertError.code})`);
+            }
             
             if (newOrder && sale.items) {
                // Handle order items
                for (const item of sale.items) {
                  const { data: prod } = await supabase.from('products').select('id').eq('php_pos_item_id', String(item.item_id)).single();
-                 await supabase.from('order_items').upsert({
+                 const { error: itemError } = await supabase.from('order_items').upsert({
                    order_id: newOrder.id,
                    product_id: prod?.id,
                    name: item.name || 'Unknown Item',
                    price: Number(item.item_unit_price) || 0,
                    quantity: Number(item.quantity_purchased) || 1
                  }, { onConflict: 'order_id, product_id, name' });
+                 if (itemError) {
+                   throw new Error(`Supabase insert failed for order item ${item.name}: ${itemError.message}`);
+                 }
                }
             }
             count++;
           } catch (orderErr) {
             console.error(`Failed to sync sale ${sale.sale_id}:`, orderErr);
+            throw orderErr;
           }
         }
 

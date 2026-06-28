@@ -9,6 +9,7 @@
     "start": "node dist/server.cjs"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.45.0",
     "@vitejs/plugin-react": "^4.7.0",
     "axios": "^1.6.0",
     "date-fns": "^3.6.0",
@@ -18,18 +19,20 @@
     "firebase-admin": "^11.11.0",
     "framer-motion": "^11.18.2",
     "lucide-react": "^0.300.0",
+    "node-cron": "^4.5.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
+    "react-router-dom": "^6.30.4",
     "sonner": "^1.7.4"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.0.0-alpha.26",
-    "tailwindcss": "^4.0.0-alpha.26",
     "@types/express": "^4.17.21",
     "@types/node": "^20.10.0",
     "@types/react": "^18.3.31",
     "@types/react-dom": "^18.3.7",
     "esbuild": "^0.19.0",
+    "tailwindcss": "^4.0.0-alpha.26",
     "tsx": "^4.0.0",
     "typescript": "^5.3.0",
     "vite": "^5.0.0"

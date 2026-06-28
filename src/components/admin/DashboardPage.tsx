@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { collection, onSnapshot, query, orderBy, limit } from 'firebase/firestore';
-import { db } from '../../firebase';
+import { fetchOrders, fetchRepairs, fetchProducts, fetchCustomers } from '../../lib/dataService';
 import { Order, RepairBooking, Product } from '../../types';
 import { DollarSign, ShoppingBag, Wrench, AlertTriangle, Package, Users, TrendingUp, Activity } from 'lucide-react';
 
@@ -9,27 +8,29 @@ export function DashboardPage() {
   const [bookings, setBookings] = useState<RepairBooking[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
   const [customers, setCustomers] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const unsubOrders = onSnapshot(collection(db, 'orders'), (snap) => {
-      setOrders(snap.docs.map(doc => ({ id: doc.id, ...(doc.data() as any) } as Order)));
-    });
-    const unsubRepairs = onSnapshot(collection(db, 'repairs'), (snap) => {
-      setBookings(snap.docs.map(doc => ({ id: doc.id, ...(doc.data() as any) } as RepairBooking)));
-    });
-    const unsubProducts = onSnapshot(collection(db, 'products'), (snap) => {
-      setProducts(snap.docs.map(doc => ({ id: doc.id, ...(doc.data() as any) } as Product)));
-    });
-    const unsubCustomers = onSnapshot(collection(db, 'customers'), (snap) => {
-      setCustomers(snap.docs.map(doc => ({ id: doc.id, ...doc.data() })));
-    });
-
-    return () => {
-      unsubOrders();
-      unsubRepairs();
-      unsubProducts();
-      unsubCustomers();
+    const loadDashboardData = async () => {
+      try {
+        const [o, b, p, c] = await Promise.all([
+          fetchOrders(),
+          fetchRepairs(),
+          fetchProducts(),
+          fetchCustomers()
+        ]);
+        setOrders(o);
+        setBookings(b);
+        setProducts(p);
+        setCustomers(c);
+      } catch (err) {
+        console.error('Failed to load dashboard data', err);
+      } finally {
+        setLoading(false);
+      }
     };
+
+    loadDashboardData();
   }, []);
 
   const stats = useMemo(() => {

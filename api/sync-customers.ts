@@ -1,72 +1,12 @@
-import admin from 'firebase-admin';
-import { getFirestore, FieldValue, Timestamp } from 'firebase-admin/firestore';
+import { createClient } from '@supabase/supabase-js';
 import axios from 'axios';
-import fs from 'fs';
-import path from 'path';
+import dotenv from 'dotenv';
 
-// Load configuration for fallback
-const configPath = path.resolve(process.cwd(), 'firebase-applet-config.json');
-let firebaseConfig: any = {};
-try {
-  if (fs.existsSync(configPath)) {
-    firebaseConfig = JSON.parse(fs.readFileSync(configPath, 'utf8'));
-  }
-} catch (err) {
-  console.error('Error reading firebase-applet-config.json:', err);
-}
+dotenv.config();
 
-/**
- * Ensures Firebase Admin is initialized.
- * Prioritizes service account if provided, otherwise falls back to ADC with Project ID.
- */
-function ensureInitialized() {
-  if (admin.apps.length > 0) return true;
-
-  try {
-    const serviceAccountB64 = process.env.FIREBASE_SERVICE_ACCOUNT_B64;
-    
-    if (serviceAccountB64 && serviceAccountB64.trim().length > 0) {
-      console.log('Initializing Firebase Admin with service account from env...');
-      const serviceAccountJson = Buffer.from(serviceAccountB64, 'base64').toString('utf-8');
-      if (!serviceAccountJson.trim()) {
-        throw new Error('Decoded service account JSON is empty');
-      }
-      const serviceAccount = JSON.parse(serviceAccountJson);
-      admin.initializeApp({
-        credential: admin.credential.cert(serviceAccount),
-        projectId: firebaseConfig.projectId
-      });
-      console.log('Firebase Admin initialized with service account.');
-      return true;
-    } else if (firebaseConfig.projectId) {
-      console.log('Initializing Firebase Admin with Project ID fallback:', firebaseConfig.projectId);
-      admin.initializeApp({
-        projectId: firebaseConfig.projectId
-      });
-      console.log('Firebase Admin initialized with Project ID.');
-      return true;
-    } else {
-      console.error('Critical: No Firebase configuration found (env or config file).');
-      return false;
-    }
-  } catch (error) {
-    console.error('Failed to initialize Firebase Admin:', error);
-    return false;
-  }
-}
-
-/**
- * Returns the Firestore instance for the configured database.
- */
-function getDb() {
-  if (!ensureInitialized()) {
-    throw new Error('Firebase Admin could not be initialized. Check configuration.');
-  }
-  
-  // Use the specific database ID if present in config, otherwise default.
-  const databaseId = firebaseConfig.firestoreDatabaseId || '(default)';
-  return getFirestore(admin.app(), databaseId);
-}
+const supabaseUrl = process.env.VITE_SUPABASE_URL || '';
+const supabaseAnonKey = process.env.VITE_SUPABASE_ANON_KEY || '';
+const supabase = createClient(supabaseUrl, supabaseAnonKey);
 
 export default async function handler(req: any, res: any) {
   // Protect the route
@@ -79,18 +19,7 @@ export default async function handler(req: any, res: any) {
     return res.status(401).json({ error: 'Unauthorized' });
   }
 
-  if (req.method !== 'GET' && req.method !== 'POST') {
-    return res.status(405).json({ error: 'Method not allowed' });
-  }
-
-  let db: any;
-  try {
-    db = getDb();
-  } catch (initError: any) {
-    console.error('Initialization error in handler:', initError);
-    return res.status(500).json({ error: 'Firebase initialization failed', details: initError.message });
-  }
-
+  const startedAt = new Date().toISOString();
   let itemsFetched = 0;
   let createdCount = 0;
   let updatedCount = 0;
@@ -111,10 +40,7 @@ export default async function handler(req: any, res: any) {
     while (hasMore) {
       console.log(`Fetching customers with offset ${offset}...`);
       const response = await axios.get(url, {
-        params: {
-          offset,
-          limit
-        },
+        params: { offset, limit },
         headers: {
           'x-api-key': apiKey,
           'accept': 'application/json'
@@ -128,56 +54,50 @@ export default async function handler(req: any, res: any) {
       }
 
       itemsFetched += customers.length;
-
-      const batch = db.batch();
       
       for (const customer of customers) {
-        const posCustomerId = customer.person_id;
+        const posCustomerId = String(customer.person_id);
         if (!posCustomerId) continue;
 
-        const name = `${customer.first_name || ''} ${customer.last_name || ''}`.trim() || 'Unknown Customer';
-        
-        // Combine address fields
         const addressParts = [customer.address_1, customer.address_2].filter(Boolean);
         const address = addressParts.join(', ');
 
         const customerData = {
-          posCustomerId,
-          name,
-          firstName: customer.first_name || '',
-          lastName: customer.last_name || '',
+          php_pos_customer_id: posCustomerId,
+          first_name: customer.first_name || '',
+          last_name: customer.last_name || '',
           email: customer.email || '',
           phone: customer.phone_number || '',
           address: address || '',
           city: customer.city || '',
-          state: customer.state || '',
-          zip: customer.zip || '',
+          postal_code: customer.zip || '',
           country: customer.country || '',
-          companyName: customer.company_name || '',
-          notes: customer.comments || '',
-          updatedAt: FieldValue.serverTimestamp()
+          updated_at: new Date().toISOString()
         };
 
-        const customerQuery = await db.collection('customers')
-          .where('posCustomerId', '==', posCustomerId)
-          .limit(1)
-          .get();
+        const { data: existingCust } = await supabase
+          .from('customers')
+          .select('id')
+          .eq('php_pos_customer_id', posCustomerId)
+          .single();
 
-        if (!customerQuery.empty) {
-          const docRef = customerQuery.docs[0].ref;
-          batch.update(docRef, customerData);
-          updatedCount++;
+        if (existingCust) {
+          const { error: updateError } = await supabase
+            .from('customers')
+            .update(customerData)
+            .eq('id', existingCust.id);
+          
+          if (!updateError) updatedCount++;
+          else console.error(`Error updating customer ${posCustomerId}:`, updateError);
         } else {
-          const docRef = db.collection('customers').doc();
-          batch.set(docRef, {
-            ...customerData,
-            createdAt: FieldValue.serverTimestamp()
-          });
-          createdCount++;
+          const { error: insertError } = await supabase
+            .from('customers')
+            .insert({ ...customerData, created_at: new Date().toISOString() });
+          
+          if (!insertError) createdCount++;
+          else console.error(`Error inserting customer ${posCustomerId}:`, insertError);
         }
       }
-
-      await batch.commit();
 
       if (customers.length < limit) {
         hasMore = false;
@@ -186,13 +106,13 @@ export default async function handler(req: any, res: any) {
       }
     }
 
-    await db.collection('syncLogs').add({
-      timestamp: FieldValue.serverTimestamp(),
-      type: 'customers',
-      itemsFetched,
-      created: createdCount,
-      updated: updatedCount,
-      status: 'success'
+    // Log the sync
+    await supabase.from('sync_logs').insert({
+      sync_type: 'customers',
+      status: 'success',
+      records_synced: itemsFetched,
+      started_at: startedAt,
+      completed_at: new Date().toISOString()
     });
 
     return res.status(200).json({
@@ -206,18 +126,14 @@ export default async function handler(req: any, res: any) {
   } catch (error: any) {
     console.error('Customer Sync error:', error);
 
-    try {
-      if (db) {
-        await db.collection('syncLogs').add({
-          timestamp: FieldValue.serverTimestamp(),
-          type: 'customers',
-          status: 'error',
-          error: error.message || 'Unknown error'
-        });
-      }
-    } catch (logError) {
-      console.error('Failed to log customer sync error to Firestore:', logError);
-    }
+    // Log the error
+    await supabase.from('sync_logs').insert({
+      sync_type: 'customers',
+      status: 'failure',
+      error_message: error.message || 'Unknown error',
+      started_at: startedAt,
+      completed_at: new Date().toISOString()
+    });
 
     return res.status(500).json({
       status: 'error',

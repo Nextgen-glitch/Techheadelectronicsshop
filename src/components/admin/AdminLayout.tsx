@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, ReactNode } from 'react';
 import { 
   LayoutDashboard, Package, ClipboardList, Users, TrendingUp, 
   Wrench, Settings, LogOut, Search, Bell, Menu, X, Server
@@ -8,7 +8,7 @@ export interface AdminLayoutProps {
   activeView: string;
   onNavigate: (view: string) => void;
   onLogout?: () => void;
-  children: React.ReactNode;
+  children: ReactNode;
 }
 
 const menuItems = [

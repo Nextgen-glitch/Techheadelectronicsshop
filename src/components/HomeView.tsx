@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, FormEvent } from 'react';
 import { motion } from 'framer-motion';
 import { 
   ArrowRight, Sparkles, Star, ChevronLeft, ChevronRight, 
@@ -21,6 +21,8 @@ import ProductImage from './ProductImage';
 
 interface HomeViewProps {
   products: Product[];
+  loading?: boolean;
+  syncStatus?: any;
   onNavigate: (view: string, targetProduct?: Product) => void;
   onAddToCart: (product: Product, quantity?: number) => void;
   onAddToWishlist: (product: Product) => void;
@@ -29,6 +31,8 @@ interface HomeViewProps {
 
 export default function HomeView({ 
   products,
+  loading = false,
+  syncStatus,
   onNavigate, 
   onAddToCart, 
   onAddToWishlist,
@@ -39,7 +43,7 @@ export default function HomeView({
   const [emailSubscribed, setEmailSubscribed] = useState(false);
   const [emailInput, setEmailInput] = useState('');
 
-  const handleSubscribe = (e: React.FormEvent) => {
+  const handleSubscribe = (e: FormEvent) => {
     e.preventDefault();
     if (emailInput.trim()) {
       setEmailSubscribed(true);
@@ -56,10 +60,11 @@ export default function HomeView({
     setReviewIndex((prev) => (prev - 1 + REVIEWS.length) % REVIEWS.length);
   };
 
-  if (products.length === 0) {
+  if (loading) {
     return (
-      <div className="min-h-[60vh] flex items-center justify-center">
-        <div className="animate-pulse text-brand-muted font-bold uppercase tracking-widest">Loading Products...</div>
+      <div className="min-h-[60vh] flex flex-col items-center justify-center space-y-4">
+        <div className="w-12 h-12 border-4 border-brand-accent/20 border-t-brand-accent rounded-full animate-spin" />
+        <div className="animate-pulse text-brand-muted font-bold uppercase tracking-widest text-[10px]">Synchronizing Inventory...</div>
       </div>
     );
   }
@@ -235,6 +240,7 @@ export default function HomeView({
       {/* NEWEST ARRIVALS, SHOP BY CATEGORY, BEST SELLERS SECTIONS */}
       <HomeMainSections 
         products={products} 
+        syncStatus={syncStatus}
         onNavigate={onNavigate} 
       />
 

@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, FormEvent } from 'react';
 import { 
   ShoppingBag, Trash2, ArrowRight, Minus, Plus, ShieldCheck, 
   Tag, Heart, Check, HelpCircle, Sparkles, RefreshCw
@@ -39,7 +39,7 @@ export default function CartView({
   const [savedForLater, setSavedForLater] = useState<Product[]>([]);
 
   // Apply Coupon Logic
-  const handleApplyPromo = (e: React.FormEvent) => {
+  const handleApplyPromo = (e: FormEvent) => {
     e.preventDefault();
     const code = promoCode.trim().toUpperCase();
     if (code === 'TECHHEAD10' || code === 'CREATOR10') {

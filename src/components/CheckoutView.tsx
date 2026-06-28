@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState } from 'react';
+import React, { useState, useMemo, FormEvent } from 'react';
 import { 
   Lock, CreditCard, ChevronRight, CheckCircle, ArrowLeft, 
   Plus, Sparkles, ClipboardCheck, ArrowRight,
@@ -45,7 +45,7 @@ export default function CheckoutView({
   const [validationError, setValidationError] = useState('');
 
   // Calculations
-  const calculations = React.useMemo(() => {
+  const calculations = useMemo(() => {
     const subtotal = cartItems.reduce((acc, item) => acc + (item.product.price * item.quantity), 0);
     const shipping = subtotal > 350 ? 0 : 12;
     const tax = Math.round(subtotal * 0.08);
@@ -53,7 +53,7 @@ export default function CheckoutView({
     return { subtotal, shipping, tax, total };
   }, [cartItems]);
 
-  const handleStep1Submit = (e: React.FormEvent) => {
+  const handleStep1Submit = (e: FormEvent) => {
     e.preventDefault();
     if (!email.trim() || !phone.trim()) {
       setValidationError('Please configure email and mobile contact contact pathways.');
@@ -63,7 +63,7 @@ export default function CheckoutView({
     setStep(2);
   };
 
-  const handleStep2Submit = (e: React.FormEvent) => {
+  const handleStep2Submit = (e: FormEvent) => {
     e.preventDefault();
     if (!firstName.trim() || !lastName.trim() || !address.trim() || !city.trim() || !postalCode.trim()) {
       setValidationError('Please complete all physical logistics dispatch attributes.');
@@ -73,7 +73,7 @@ export default function CheckoutView({
     setStep(3);
   };
 
-  const handleStep3Submit = (e: React.FormEvent) => {
+  const handleStep3Submit = (e: FormEvent) => {
     e.preventDefault();
     if (!cardName.trim() || !cardNumber.trim() || !cardExpiry.trim() || !cardCVV.trim()) {
       setValidationError('Please populate credit card transaction fields.');

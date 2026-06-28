@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, ChangeEvent, FormEvent } from 'react';
 import { addDoc, collection, doc, updateDoc, getDocs, query, where } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { db, storage } from '../../firebase';
@@ -32,7 +32,7 @@ export function ProductForm({ product, onClose }: { product?: Product, onClose: 
     fetchCollections();
   }, []);
 
-  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageUpload = async (e: ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files?.length) return;
     setIsUploading(true);
     setUploadProgress(0);
@@ -64,7 +64,7 @@ export function ProductForm({ product, onClose }: { product?: Product, onClose: 
     setFormData({ ...formData, images: newImages });
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!formData.name || !formData.sku || formData.price === undefined) {
       toast.error('Name, SKU, and Price are required.');

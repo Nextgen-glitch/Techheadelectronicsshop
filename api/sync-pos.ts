@@ -1,71 +1,38 @@
-import admin from 'firebase-admin';
-import { getFirestore, FieldValue, Timestamp } from 'firebase-admin/firestore';
+import { createClient } from '@supabase/supabase-js';
 import axios from 'axios';
-import fs from 'fs';
-import path from 'path';
+import dotenv from 'dotenv';
 
-// Load configuration for fallback
-const configPath = path.resolve(process.cwd(), 'firebase-applet-config.json');
-let firebaseConfig: any = {};
-try {
-  if (fs.existsSync(configPath)) {
-    firebaseConfig = JSON.parse(fs.readFileSync(configPath, 'utf8'));
-  }
-} catch (err) {
-  console.error('Error reading firebase-applet-config.json:', err);
-}
+dotenv.config();
 
-/**
- * Ensures Firebase Admin is initialized.
- * Prioritizes service account if provided, otherwise falls back to ADC with Project ID.
- */
-function ensureInitialized() {
-  if (admin.apps.length > 0) return true;
+const supabaseUrl = process.env.VITE_SUPABASE_URL || '';
+const supabaseAnonKey = process.env.VITE_SUPABASE_ANON_KEY || '';
+const supabase = createClient(supabaseUrl, supabaseAnonKey);
 
+export async function statusHandler(req: any, res: any) {
   try {
-    const serviceAccountB64 = process.env.FIREBASE_SERVICE_ACCOUNT_B64;
-    
-    if (serviceAccountB64 && serviceAccountB64.trim().length > 0) {
-      console.log('Initializing Firebase Admin with service account from env...');
-      const serviceAccountJson = Buffer.from(serviceAccountB64, 'base64').toString('utf-8');
-      if (!serviceAccountJson.trim()) {
-        throw new Error('Decoded service account JSON is empty');
-      }
-      const serviceAccount = JSON.parse(serviceAccountJson);
-      admin.initializeApp({
-        credential: admin.credential.cert(serviceAccount),
-        projectId: firebaseConfig.projectId
-      });
-      console.log('Firebase Admin initialized with service account.');
-      return true;
-    } else if (firebaseConfig.projectId) {
-      console.log('Initializing Firebase Admin with Project ID fallback:', firebaseConfig.projectId);
-      admin.initializeApp({
-        projectId: firebaseConfig.projectId
-      });
-      console.log('Firebase Admin initialized with Project ID.');
-      return true;
-    } else {
-      console.error('Critical: No Firebase configuration found (env or config file).');
-      return false;
-    }
-  } catch (error) {
-    console.error('Failed to initialize Firebase Admin:', error);
-    return false;
-  }
-}
+    const { data: lastSync, error } = await supabase
+      .from('sync_logs')
+      .select('*')
+      .eq('sync_type', 'products')
+      .order('started_at', { ascending: false })
+      .limit(1)
+      .single();
 
-/**
- * Returns the Firestore instance for the configured database.
- */
-function getDb() {
-  if (!ensureInitialized()) {
-    throw new Error('Firebase Admin could not be initialized. Check configuration.');
+    if (error && error.code !== 'PGRST116') { // PGRST116 is "No rows found"
+      return res.status(500).json({ error: error.message });
+    }
+
+    return res.status(200).json({
+      last_sync: lastSync?.started_at || null,
+      completed_at: lastSync?.completed_at || null,
+      status: lastSync?.status || 'never_run',
+      records_synced: lastSync?.records_synced || 0,
+      error_message: lastSync?.error_message || null,
+      results: lastSync?.metadata || {} // Store extra info if needed
+    });
+  } catch (err: any) {
+    return res.status(500).json({ error: err.message });
   }
-  
-  // Use the specific database ID if present in config, otherwise default.
-  const databaseId = firebaseConfig.firestoreDatabaseId || '(default)';
-  return getFirestore(admin.app(), databaseId);
 }
 
 export default async function handler(req: any, res: any) {
@@ -79,22 +46,12 @@ export default async function handler(req: any, res: any) {
     return res.status(401).json({ error: 'Unauthorized' });
   }
 
-  if (req.method !== 'GET' && req.method !== 'POST') {
-    return res.status(405).json({ error: 'Method not allowed' });
-  }
-
-  let db: any;
-  try {
-    db = getDb();
-  } catch (initError: any) {
-    console.error('Initialization error in handler:', initError);
-    return res.status(500).json({ error: 'Firebase initialization failed', details: initError.message });
-  }
-
-  const startedAt = Timestamp.now();
+  const startedAt = new Date().toISOString();
   let itemsFetched = 0;
-  let createdCount = 0;
-  let updatedCount = 0;
+  let categoriesCreated = 0;
+  let productsCreated = 0;
+  let productsUpdated = 0;
+  let imagesProcessed = 0;
 
   try {
     const baseUrl = process.env.PHPPOS_BASE_URL;
@@ -104,25 +61,50 @@ export default async function handler(req: any, res: any) {
       throw new Error('Missing PHPPOS_BASE_URL or PHPPOS_API_KEY');
     }
 
-    let url = baseUrl.endsWith('/') ? `${baseUrl}items` : `${baseUrl}/items`;
+    const itemsUrl = baseUrl.endsWith('/') ? `${baseUrl}items` : `${baseUrl}/items`;
+    const categoriesUrl = baseUrl.endsWith('/') ? `${baseUrl}categories` : `${baseUrl}/categories`;
+    
+    // 1. Fetch and Sync Categories
+    console.log('Fetching categories from PHP POS...');
+    try {
+      const catResponse = await axios.get(categoriesUrl, {
+        headers: { 'x-api-key': apiKey, 'accept': 'application/json' }
+      });
+      const posCategories = Array.isArray(catResponse.data) ? catResponse.data : (catResponse.data?.data || []);
+      
+      for (const cat of posCategories) {
+        const catName = (cat.name || cat.category || 'Uncategorized') as string;
+        const slug = catName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') || 'uncategorized';
+        await supabase
+          .from('categories')
+          .upsert({ name: catName, slug: slug }, { onConflict: 'name' });
+        
+        categoriesCreated++;
+      }
+    } catch (catFetchErr) {
+      console.warn('Failed to fetch categories endpoint, will sync inline.');
+    }
+
     let hasMore = true;
     let offset = 0;
     const limit = 100;
 
+    // To track categories and avoid redundant lookups/inserts
+    const categoryMap = new Map<string, string>();
+
+    // 1. Pre-fetch existing categories
+    const { data: existingCats } = await supabase.from('categories').select('id, name');
+    existingCats?.forEach(cat => categoryMap.set(cat.name, cat.id));
+
     while (hasMore) {
       console.log(`Fetching items with offset ${offset}...`);
-      const response = await axios.get(url, {
-        params: {
-          offset,
-          limit
-        },
+      const response = await axios.get(itemsUrl, {
+        params: { offset, limit },
         headers: {
           'x-api-key': apiKey,
           'accept': 'application/json'
         }
       });
-
-      console.log('PHPPOS RAW RESPONSE:', JSON.stringify(response.data));
 
       const items = Array.isArray(response.data) ? response.data : (response.data?.data || []);
       if (items.length === 0) {
@@ -132,13 +114,41 @@ export default async function handler(req: any, res: any) {
 
       itemsFetched += items.length;
 
-      const batch = db.batch();
-      
       for (const item of items) {
-        const posItemId = item.item_id;
+        const posItemId = String(item.item_id);
         if (!posItemId) continue;
 
-        // Calculate total stock from all locations
+        // --- Handle Category ---
+        const catName = item.category || 'Uncategorized';
+        let categoryId = categoryMap.get(catName);
+
+        if (!categoryId) {
+          // Create category if it doesn't exist
+          const slug = catName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+          const { data: newCat, error: catError } = await supabase
+            .from('categories')
+            .upsert({ name: catName, slug: slug || 'uncategorized' }, { onConflict: 'name' })
+            .select()
+            .single();
+          
+          if (newCat && newCat.id) {
+            const cid = String(newCat.id);
+            categoryId = cid;
+            categoryMap.set(catName, cid);
+            categoriesCreated++;
+          } else if (catError) {
+            console.error(`Error creating category ${catName}:`, catError);
+            // Fallback: try to find it again in case of race condition
+            const { data: foundCat } = await supabase.from('categories').select('id').eq('name', catName).single();
+            if (foundCat && foundCat.id) {
+              const fid = String(foundCat.id);
+              categoryId = fid;
+              categoryMap.set(catName, fid);
+            }
+          }
+        }
+
+        // --- Handle Stock ---
         let totalStock = 0;
         if (item.locations && typeof item.locations === 'object') {
           Object.values(item.locations).forEach((loc: any) => {
@@ -146,46 +156,58 @@ export default async function handler(req: any, res: any) {
           });
         }
 
-        // Map images array of objects to array of URL strings
+        // --- Handle Images ---
         const imageUrls = Array.isArray(item.images) 
           ? item.images.map((img: any) => img.image_url).filter(Boolean)
           : [];
+        
+        imagesProcessed += imageUrls.length;
 
+        // --- Upsert Product ---
         const productData = {
-          posItemId,
+          php_pos_item_id: posItemId,
+          item_number: item.item_number || null,
           name: item.name || 'Unknown Product',
-          category: item.category || 'Uncategorized',
+          description: item.description || '',
+          category_id: categoryId,
+          category: catName,
+          brand: item.manufacturer || item.brand || null,
+          barcode: item.item_number || item.product_id || null,
+          sku: item.product_id || null,
           price: Number(item.unit_price) || 0,
+          cost_price: Number(item.cost_price) || 0,
           stock: totalStock,
+          reorder_level: Number(item.reorder_level) || 0,
+          tax_rate: (item.taxes && item.taxes[0]) ? Number(item.taxes[0].percent) : 0,
           images: imageUrls,
-          updatedAt: FieldValue.serverTimestamp()
+          thumbnail_url: imageUrls[0] || null,
+          status: item.deleted ? 'archived' : 'active',
+          updated_at: new Date().toISOString()
         };
 
-        const productQuery = await db.collection('products')
-          .where('posItemId', '==', posItemId)
-          .limit(1)
-          .get();
+        const { data: existingProd } = await supabase
+          .from('products')
+          .select('id')
+          .eq('php_pos_item_id', posItemId)
+          .single();
 
-        if (!productQuery.empty) {
-          const docRef = productQuery.docs[0].ref;
-          batch.update(docRef, productData);
-          updatedCount++;
+        if (existingProd) {
+          const { error: updateError } = await supabase
+            .from('products')
+            .update(productData)
+            .eq('id', existingProd.id);
+          
+          if (!updateError) productsUpdated++;
+          else console.error(`Error updating product ${posItemId}:`, updateError);
         } else {
-          const docRef = db.collection('products').doc();
-          batch.set(docRef, {
-            ...productData,
-            createdAt: FieldValue.serverTimestamp(),
-            status: 'active',
-            description: '',
-            salePrice: null,
-            collections: [],
-            featured: false
-          });
-          createdCount++;
+          const { error: insertError } = await supabase
+            .from('products')
+            .insert({ ...productData, created_at: new Date().toISOString() });
+          
+          if (!insertError) productsCreated++;
+          else console.error(`Error inserting product ${posItemId}:`, insertError);
         }
       }
-
-      await batch.commit();
 
       if (items.length < limit) {
         hasMore = false;
@@ -194,35 +216,38 @@ export default async function handler(req: any, res: any) {
       }
     }
 
-    await db.collection('syncLogs').add({
-      timestamp: FieldValue.serverTimestamp(),
-      itemsFetched,
-      created: createdCount,
-      updated: updatedCount,
-      status: 'success'
+    // Log the sync
+    await supabase.from('sync_logs').insert({
+      sync_type: 'products',
+      status: 'success',
+      records_synced: itemsFetched,
+      completed_at: new Date().toISOString(),
+      started_at: startedAt
     });
 
     return res.status(200).json({
       status: 'success',
-      itemsFetched,
-      created: createdCount,
-      updated: updatedCount
+      message: 'Synchronization completed successfully',
+      results: {
+        itemsFetched,
+        categoriesCreated,
+        productsCreated,
+        productsUpdated,
+        imagesProcessed
+      }
     });
 
   } catch (error: any) {
     console.error('Sync error:', error);
 
-    try {
-      if (db) {
-        await db.collection('syncLogs').add({
-          timestamp: FieldValue.serverTimestamp(),
-          status: 'error',
-          error: error.message || 'Unknown error'
-        });
-      }
-    } catch (logError) {
-      console.error('Failed to log error to Firestore:', logError);
-    }
+    // Log the error
+    await supabase.from('sync_logs').insert({
+      sync_type: 'products',
+      status: 'failure',
+      error_message: error.message || 'Unknown error',
+      started_at: startedAt,
+      completed_at: new Date().toISOString()
+    });
 
     return res.status(500).json({
       status: 'error',

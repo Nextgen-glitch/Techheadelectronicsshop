@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, FormEvent } from 'react';
 import { 
   Search, Truck, ShieldCheck, Mail, MapPin, Box, Check, HelpCircle, 
   ArrowRight, Clock, Sparkles, AlertCircle
@@ -35,7 +35,7 @@ export default function OrderTrackingView({
     }
   }, [prefilledOrderId, orders]);
 
-  const handleSearch = (e: React.FormEvent) => {
+  const handleSearch = (e: FormEvent) => {
     e.preventDefault();
     const query = searchVal.trim().toUpperCase();
     if (!query) return;

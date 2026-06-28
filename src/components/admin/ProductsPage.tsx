@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo, ChangeEvent } from 'react';
 import { collection, query, doc, deleteDoc, writeBatch, orderBy, getDocs } from 'firebase/firestore';
 import { db } from '../../firebase';
 import { DataTable } from './DataTable';
@@ -150,7 +150,7 @@ export function ProductsPage({ onNavigate }: { onNavigate: (view: string) => voi
     toast.success('Products exported successfully');
   };
 
-  const handleImportCSV = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImportCSV = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
     

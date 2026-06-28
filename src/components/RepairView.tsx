@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, FormEvent } from 'react';
 import { 
   Wrench, Smartphone, Laptop, Tablet, Gamepad, Zap, AlertTriangle, 
   Settings, Clock, Sparkles, ShieldAlert, ArrowLeft, ArrowRight,
@@ -61,7 +61,7 @@ export default function RepairView({
     setStep(2);
   };
 
-  const handleStep2Submit = (e: React.FormEvent) => {
+  const handleStep2Submit = (e: FormEvent) => {
     e.preventDefault();
     if (!brandModel.trim()) {
       setValidationError('Please configure a specific brand and product model name.');
@@ -71,7 +71,7 @@ export default function RepairView({
     setStep(3);
   };
 
-  const handleStep3Submit = (e: React.FormEvent) => {
+  const handleStep3Submit = (e: FormEvent) => {
     e.preventDefault();
     if (!date || !time) {
       setValidationError('Please choose an engineering arrival date and block timing.');
@@ -81,7 +81,7 @@ export default function RepairView({
     setStep(4);
   };
 
-  const handleStep4Submit = (e: React.FormEvent) => {
+  const handleStep4Submit = (e: FormEvent) => {
     e.preventDefault();
     if (!contactName.trim() || !contactEmail.trim() || !contactPhone.trim()) {
       setValidationError('Please complete primary client contact channels.');

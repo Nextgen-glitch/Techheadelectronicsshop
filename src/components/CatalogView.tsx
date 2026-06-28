@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, Fragment } from 'react';
 import { 
   Search, SlidersHorizontal, Heart, ShoppingBag, X, Check, 
   ArrowUpDown, Star, Grid3X3, Layers, Sparkles, Filter,
@@ -14,6 +14,8 @@ import ProductImage from './ProductImage';
 
 interface CatalogViewProps {
   products: Product[];
+  loading?: boolean;
+  syncStatus?: any;
   onNavigate: (view: string, targetProduct?: Product) => void;
   onAddToCart: (product: Product) => void;
   onAddToWishlist: (product: Product) => void;
@@ -23,6 +25,8 @@ interface CatalogViewProps {
 
 export default function CatalogView({ 
   products,
+  loading = false,
+  syncStatus,
   onNavigate, 
   onAddToCart, 
   onAddToWishlist,
@@ -491,8 +495,39 @@ export default function CatalogView({
         {/* Product Grid Area */}
         <section className="col-span-1 lg:col-span-3">
           
-          {filteredProducts.length === 0 ? (
-            /* EMPTY STATE */
+          {loading ? (
+            <div className="min-h-[40vh] flex flex-col items-center justify-center space-y-4">
+              <div className="w-10 h-10 border-4 border-brand-accent/20 border-t-brand-accent rounded-full animate-spin" />
+              <div className="animate-pulse text-brand-muted font-bold uppercase tracking-widest text-[9px]">Fetching Latest Tech...</div>
+            </div>
+          ) : products.length === 0 ? (
+            (() => {
+              const isSyncing = !syncStatus || syncStatus.status === 'never_run' || syncStatus.status === 'pending';
+              return (
+                <div className="bg-white border border-dashed border-black/10 rounded-[32px] p-12 text-center max-w-lg mx-auto my-12 space-y-4">
+                  <div className="w-14 h-14 bg-brand-soft rounded-full flex items-center justify-center text-brand-muted mx-auto">
+                    <Package className="w-6 h-6 text-brand-muted" />
+                  </div>
+                  <h3 className="text-lg font-bold text-brand-primary-text font-display">
+                    {isSyncing ? "Catalog is being synchronized" : "No products available yet"}
+                  </h3>
+                  <p className="text-xs text-brand-secondary-text leading-relaxed">
+                    {isSyncing 
+                      ? "We're currently importing our latest inventory from our POS system. This will take just a moment." 
+                      : "We're in the middle of a stock update. Our new inventory will be live shortly."
+                    }
+                  </p>
+                  <button
+                    onClick={() => onNavigate('home')}
+                    className="px-6 py-3 bg-brand-luxury text-white text-xs font-bold rounded-full hover:bg-black/95 active:scale-95 transition-all inline-block"
+                  >
+                    Back to Home
+                  </button>
+                </div>
+              );
+            })()
+          ) : filteredProducts.length === 0 ? (
+            /* EMPTY STATE FOR FILTERS */
             <div className="bg-white border border-dashed border-black/10 rounded-[32px] p-12 text-center max-w-lg mx-auto my-12 space-y-4">
               <div className="w-14 h-14 bg-brand-soft rounded-full flex items-center justify-center text-brand-muted mx-auto">
                 <Search className="w-6 h-6 text-brand-muted" />
@@ -606,7 +641,7 @@ export default function CatalogView({
 
                 <div className="flex items-center gap-1.5">
                   {getPageNumbers().map((page, idx) => (
-                    <React.Fragment key={idx}>
+                    <Fragment key={idx}>
                       {page === '...' ? (
                         <span className="px-2 text-brand-muted">...</span>
                       ) : (
@@ -621,7 +656,7 @@ export default function CatalogView({
                           {page}
                         </button>
                       )}
-                    </React.Fragment>
+                    </Fragment>
                   ))}
                 </div>
 

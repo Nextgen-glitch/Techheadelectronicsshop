@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, ChangeEvent, FormEvent } from 'react';
 import { collection, onSnapshot, doc, updateDoc, setDoc, deleteDoc, query, orderBy, getDocs, where } from 'firebase/firestore';
 import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
 import { db, storage } from '../../firebase';
@@ -232,7 +232,7 @@ function CollectionModal({ collection: editingCol, onClose }: { collection: Coll
   const [uploadProgress, setUploadProgress] = useState(0);
 
   // Auto-generate slug from name
-  const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleNameChange = (e: ChangeEvent<HTMLInputElement>) => {
     const val = e.target.value;
     if (!editingCol) {
       setFormData({
@@ -245,7 +245,7 @@ function CollectionModal({ collection: editingCol, onClose }: { collection: Coll
     }
   };
 
-  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageUpload = (e: ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files || e.target.files.length === 0) return;
     const file = e.target.files[0];
     
@@ -271,7 +271,7 @@ function CollectionModal({ collection: editingCol, onClose }: { collection: Coll
     );
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     try {
       const now = new Date().toISOString();

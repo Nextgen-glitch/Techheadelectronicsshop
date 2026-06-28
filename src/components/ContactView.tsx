@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState } from 'react';
+import React, { useState, FormEvent } from 'react';
 import { 
   Mail, Phone, MapPin, Clock, MessageSquare, ChevronDown, CheckCircle, 
   HelpCircle, ShieldCheck, Sparkles, Send, ArrowRight
@@ -17,7 +17,7 @@ export default function ContactView() {
   const [subject, setSubject] = useState('Product Question');
   const [message, setMessage] = useState('');
 
-  const handleMessageSubmit = (e: React.FormEvent) => {
+  const handleMessageSubmit = (e: FormEvent) => {
     e.preventDefault();
     if (name.trim() && email.trim() && message.trim()) {
       setFormSubmitted(true);

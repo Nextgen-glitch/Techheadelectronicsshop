@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, FormEvent } from 'react';
 import { doc, onSnapshot, setDoc } from 'firebase/firestore';
 import { db } from '../../firebase';
 import { toast } from 'sonner';
@@ -23,7 +23,7 @@ export function SettingsPage({ onNavigate }: { onNavigate: (view: string) => voi
     return () => unsub();
   }, []);
 
-  const handleSave = async (e: React.FormEvent) => {
+  const handleSave = async (e: FormEvent) => {
     e.preventDefault();
     try {
       await setDoc(doc(db, 'settings', 'store'), settings, { merge: true });

@@ -15,70 +15,67 @@ export function PosIntegrationPage({ onNavigate }: { onNavigate: (view: string) 
   const [syncing, setSyncing] = useState<string | null>(null); // 'products', 'inventory', 'customers', 'orders'
 
   const [stats, setStats] = useState({
-    productsInPos: 0,
-    productsInWeb: 0,
-    inventoryValue: 0,
-    syncErrors: 0,
-    customersSynced: 0,
-    ordersSynced: 0,
-    repairsSynced: 0
+    products: 0,
+    categories: 0,
+    customers: 0,
+    orders: 0,
+    repairs: 0
   });
 
   const [logs, setLogs] = useState<any[]>([]);
+  const [nextSync, setNextSync] = useState<string | null>(null);
+  const [syncDuration, setSyncDuration] = useState<number>(0);
+
+  const loadData = async () => {
+    try {
+      const res = await fetch('/api/sync/status');
+      const data = await res.json();
+      
+      if (data) {
+        setStats(data.records);
+        setLogs(data.logs);
+        setNextSync(data.next_scheduled_sync);
+        setSyncDuration(data.duration);
+        if (data.last_sync) {
+          setLastSync(new Date(data.last_sync));
+        }
+        if (data.status === 'failure') {
+          setStatus('error');
+          setLastError(data.error);
+        } else if (data.status === 'success') {
+          setStatus('connected');
+        }
+      }
+    } catch (err) {
+      console.error('Error loading POS data:', err);
+      toast.error('Error loading sync status');
+    }
+  };
 
   useEffect(() => {
-    // Load config from Backend instead of Firestore directly
-    const loadData = async () => {
-      try {
-        const configRes = await fetch('/api/pos/config');
-        const configData = await configRes.json();
-        
-        if (configData.success) {
-          const data = configData.config;
-          setConnectionName(data.connectionName || 'PHP POS Cloud');
-          setAutoSync(data.autoSync || 'manual');
-        }
-        
-        // Load stats and logs from Backend
-        const statsRes = await fetch('/api/pos/stats');
-        const statsData = await statsRes.json();
-        
-        if (statsData.success) {
-          setStats(statsData.stats);
-          setLogs(statsData.logs);
-          if (statsData.logs.length > 0) {
-            setLastSync(new Date(statsData.logs[0].completedAt || statsData.logs[0].timestamp));
-          }
-        }
-        
-        handleTestConnection(); // Test connection automatically on load
-        
-      } catch (err) {
-        console.error('Error loading POS data:', err);
-        toast.error('Error loading POS integration data');
-      }
-    };
-    
     loadData();
+    const interval = setInterval(loadData, 30000); // refresh every 30s
+    return () => clearInterval(interval);
   }, []);
 
   const handleTestConnection = async () => {
     setStatus('testing');
     try {
-      const res = await fetch('/api/pos/test', {
+      // Test connection by trying to sync categories (lightweight)
+      const res = await fetch('/api/sync/categories', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' }
+        headers: { 'x-sync-secret': 'DUMMY' } // Will fix auth in server.ts
       });
       
-      const data = await res.json();
-      if (data.connected) {
+      if (res.ok) {
         setStatus('connected');
-        setStoreDetails(data);
         toast.success('Connected to PHP POS Cloud');
+        loadData();
       } else {
+        const data = await res.json();
         setStatus('error');
-        setLastError(data.message);
-        toast.error('Connection failed: ' + data.message);
+        setLastError(data.error || 'Connection failed');
+        toast.error('Connection failed: ' + (data.error || 'Unknown error'));
       }
     } catch (err: any) {
       setStatus('error');
@@ -87,51 +84,27 @@ export function PosIntegrationPage({ onNavigate }: { onNavigate: (view: string) 
     }
   };
 
-  const handleSaveConnection = async () => {
-    try {
-      const res = await fetch('/api/pos/config', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ connectionName, autoSync })
-      });
-      const data = await res.json();
-      if (data.success) {
-        toast.success('Connection settings saved');
-      } else {
-        throw new Error(data.message);
-      }
-    } catch (err: any) {
-      toast.error('Failed to save settings: ' + err.message);
-    }
-  };
-
   const triggerSync = async (type: string) => {
     setSyncing(type);
     toast.info(`Starting ${type} sync...`);
     try {
-      const endpoint = type === 'products' ? '/api/sync-pos' : `/api/sync-${type}`;
-      const res = await fetch(endpoint, { method: 'POST' });
+      const res = await fetch(`/api/sync/${type}`, { 
+        method: 'POST',
+        headers: { 'x-sync-secret': 'DUMMY' }
+      });
       const data = await res.json();
-      if (data.status === 'success' || data.success) {
-        const count = data.itemsFetched || data.successCount || 0;
-        toast.success(`Successfully synced ${count} ${type}`);
-        setLastSync(new Date());
+      if (res.ok) {
+        toast.success(`Successfully synced ${type}`);
+        loadData();
       } else {
-        toast.error(`Sync failed: ${data.message || 'Unknown error'}`);
-        setLastError(data.message || 'Unknown error');
+        toast.error(`Sync failed: ${data.error || 'Unknown error'}`);
+        setLastError(data.error || 'Unknown error');
       }
     } catch (err: any) {
       toast.error(`Sync error: ${err.message}`);
       setLastError(err.message);
     } finally {
       setSyncing(null);
-      // Reload stats and logs
-      const statsRes = await fetch('/api/pos/stats');
-      const statsData = await statsRes.json();
-      if (statsData.success || statsData.status === 'success') {
-        setStats(statsData.stats || statsData);
-        setLogs(statsData.logs || []);
-      }
     }
   };
 
@@ -392,6 +365,20 @@ export function PosIntegrationPage({ onNavigate }: { onNavigate: (view: string) 
                 </span>
               </div>
 
+              <div className="flex justify-between items-center">
+                <span className="text-sm text-admin-muted">Next Scheduled Sync</span>
+                <span className="text-sm font-medium text-admin-text">
+                  {nextSync ? new Date(nextSync).toLocaleString() : 'Not Scheduled'}
+                </span>
+              </div>
+
+              <div className="flex justify-between items-center">
+                <span className="text-sm text-admin-muted">Sync Duration</span>
+                <span className="text-sm font-medium text-admin-text">
+                  {syncDuration ? `${syncDuration.toFixed(1)}s` : '0s'}
+                </span>
+              </div>
+
               {lastError && (
                 <div className="p-3 rounded-lg bg-admin-danger-bg border border-red-100 flex items-start gap-2">
                   <AlertCircle className="w-4 h-4 text-admin-danger shrink-0 mt-0.5" />
@@ -409,44 +396,35 @@ export function PosIntegrationPage({ onNavigate }: { onNavigate: (view: string) 
                 <span className="text-sm text-admin-muted flex items-center gap-2">
                   <Package className="w-4 h-4" /> Products Synced
                 </span>
-                <span className="text-sm font-medium text-admin-text">{stats.productsInWeb}</span>
-              </div>
-              
-              <div className="flex justify-between items-center">
-                <span className="text-sm text-admin-muted flex items-center gap-2">
-                  <Database className="w-4 h-4" /> Inventory Value
-                </span>
-                <span className="text-sm font-medium text-admin-text">${stats.inventoryValue.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span>
+                <span className="text-sm font-medium text-admin-text">{stats.products}</span>
               </div>
 
               <div className="flex justify-between items-center">
                 <span className="text-sm text-admin-muted flex items-center gap-2">
+                  <Grid className="w-4 h-4" /> Categories Synced
+                </span>
+                <span className="text-sm font-medium text-admin-text">{stats.categories}</span>
+              </div>
+              
+              <div className="flex justify-between items-center">
+                <span className="text-sm text-admin-muted flex items-center gap-2">
                   <Users className="w-4 h-4" /> Customers Synced
                 </span>
-                <span className="text-sm font-medium text-admin-text">{stats.customersSynced}</span>
+                <span className="text-sm font-medium text-admin-text">{stats.customers}</span>
               </div>
 
               <div className="flex justify-between items-center">
                 <span className="text-sm text-admin-muted flex items-center gap-2">
                   <ShoppingCart className="w-4 h-4" /> Sales Synced
                 </span>
-                <span className="text-sm font-medium text-admin-text">{stats.ordersSynced}</span>
+                <span className="text-sm font-medium text-admin-text">{stats.orders}</span>
               </div>
               
               <div className="flex justify-between items-center">
                 <span className="text-sm text-admin-muted flex items-center gap-2">
                   <Wrench className="w-4 h-4" /> Repairs Synced
                 </span>
-                <span className="text-sm font-medium text-admin-text">{stats.repairsSynced}</span>
-              </div>
-              
-              <div className="flex justify-between items-center">
-                <span className="text-sm text-admin-muted flex items-center gap-2">
-                  <AlertCircle className="w-4 h-4" /> Sync Errors
-                </span>
-                <span className={`text-sm font-medium ${stats.syncErrors > 0 ? 'text-admin-danger' : 'text-admin-text'}`}>
-                  {stats.syncErrors}
-                </span>
+                <span className="text-sm font-medium text-admin-text">{stats.repairs}</span>
               </div>
             </div>
           </div>

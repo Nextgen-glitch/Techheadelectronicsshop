@@ -3,12 +3,13 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { 
   Laptop, Smartphone, Music, Gamepad, Sparkles, Heart, ShoppingBag, 
   User, Wrench, Grid, Compass, HelpCircle, X, ShieldCheck, ArrowRight,
   Menu, Info, Terminal, Settings, Search, Check
 } from 'lucide-react';
+import { Routes, Route, useNavigate, useLocation } from 'react-router-dom';
 
 // Models, Mock Data & Interlocking Views
 import { Product, ColorSwatch, CartItem, Order, RepairBooking } from './types';
@@ -29,11 +30,12 @@ import ContactView from './components/ContactView';
 import AdminDashboard from './components/AdminDashboard';
 import CollectionDetailView from './components/CollectionDetailView';
 import SplashScreen from './components/SplashScreen';
-import { db } from './firebase';
-import { collection, query, orderBy, addDoc } from 'firebase/firestore';
-import { fetchProducts, fetchRepairs, fetchOrders } from './lib/dataService';
+import { fetchProducts, fetchRepairs, fetchOrders, createOrder } from './lib/dataService';
 
 export default function App() {
+  const navigate = useNavigate();
+  const location = useLocation();
+
   // Splash state
   const [showSplash, setShowSplash] = useState(true);
 
@@ -43,22 +45,53 @@ export default function App() {
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [initialCatalogCategory, setInitialCatalogCategory] = useState<string | null>(null);
 
+  // Sync currentView with URL path
+  useEffect(() => {
+    const path = location.pathname;
+    if (path === '/') setCurrentView('home');
+    else if (path === '/products') setCurrentView('catalog');
+    else if (path === '/cart') setCurrentView('cart');
+    else if (path === '/checkout') setCurrentView('checkout');
+    else if (path === '/repairs') setCurrentView('repairs');
+    else if (path === '/account') setCurrentView('account');
+    else if (path === '/tracking') setCurrentView('tracking');
+    else if (path === '/contact') setCurrentView('contact');
+    else if (path === '/admin') setCurrentView('admin');
+    else if (path.startsWith('/product/')) setCurrentView('product-detail');
+    else if (path.startsWith('/collection/')) setCurrentView('collection-detail');
+  }, [location.pathname]);
+
   // Core business states
   const [products, setProducts] = useState<Product[]>([]);
   const [loadingProducts, setLoadingProducts] = useState(true);
+  const [syncStatus, setSyncStatus] = useState<any>(null);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [wishlist, setWishlist] = useState<Product[]>([]);
 
+  // Fetch sync status
+  useEffect(() => {
+    const checkSyncStatus = async () => {
+      try {
+        const res = await fetch('/api/sync/status');
+        if (res.ok) {
+          const data = await res.json();
+          setSyncStatus(data);
+        }
+      } catch (err) {
+        console.error('Failed to check sync status', err);
+      }
+    };
+    checkSyncStatus();
+  }, []);
+
   // Fetch live products from Firestore (Optimized with caching)
-  React.useEffect(() => {
+  useEffect(() => {
     const loadProducts = async () => {
       try {
         const allProducts = await fetchProducts();
         const activeProducts = allProducts.filter(p => p.status?.toLowerCase() === 'active');
         
-        if (activeProducts.length > 0) {
-          setProducts(activeProducts);
-        }
+        setProducts(activeProducts);
       } catch (err) {
         console.error('Failed to load products', err);
       } finally {
@@ -125,7 +158,7 @@ export default function App() {
   ]);
 
   // Fetch live repairs from Firestore (Optimized with caching)
-  React.useEffect(() => {
+  useEffect(() => {
     const loadRepairs = async () => {
       try {
         const fetchedBookings = await fetchRepairs();
@@ -140,7 +173,7 @@ export default function App() {
   }, []);
 
   // Fetch live orders from Firestore (Optimized with caching)
-  React.useEffect(() => {
+  useEffect(() => {
     const loadOrders = async () => {
       try {
         const fetchedOrders = await fetchOrders();
@@ -163,7 +196,7 @@ export default function App() {
   const [toast, setToast] = useState<string | null>(null);
 
   // Scroll Position tracker for Parallax and Navbar Glassiness
-  React.useEffect(() => {
+  useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const handleScroll = () => {
       const scrolled = window.scrollY;
@@ -186,7 +219,7 @@ export default function App() {
   }, []);
 
   // IntersectionObserver for Scroll Reveal
-  React.useEffect(() => {
+  useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       document.querySelectorAll('.reveal-on-scroll, .stagger-container').forEach(el => {
         el.classList.add('is-revealed');
@@ -226,18 +259,18 @@ export default function App() {
 
     if (view === 'product-detail' && targetProduct) {
       setSelectedProduct(targetProduct);
-      setCurrentView('product-detail');
+      navigate(`/product/${targetProduct.id}`);
     } else if (view === 'collection-detail' && targetProduct) {
-      // We will reuse selectedProduct to hold { id: slug } 
       setSelectedProduct(targetProduct);
-      setCurrentView('collection-detail');
+      navigate(`/collection/${targetProduct.id}`);
     } else if (view === 'catalog') {
-      // Allow catalog view with optional pre-filtered category
       const preFiltered = targetProduct ? targetProduct.category : null;
       setInitialCatalogCategory(preFiltered);
-      setCurrentView('catalog');
+      navigate('/products');
+    } else if (view === 'home') {
+      navigate('/');
     } else {
-      setCurrentView(view);
+      navigate(`/${view}`);
     }
     
     // Scroll window smoothly to avoid coordinate jumps
@@ -302,27 +335,61 @@ export default function App() {
     setWishlist(wishlist.filter(p => p.id !== product.id));
   };
 
-  const handleAddBooking = (booking: RepairBooking) => {
+  const handleAddBooking = async (booking: RepairBooking) => {
     setBookings([booking, ...bookings]);
+    
+    // Save to Supabase for POS integration
+    try {
+      const supabaseBooking = {
+        case_id: booking.id,
+        device_type: booking.deviceType,
+        brand_model: booking.brandModel,
+        issue: booking.issue,
+        service_mode: booking.serviceMode,
+        scheduled_date: booking.date,
+        scheduled_time: booking.time,
+        contact_name: booking.contactName,
+        contact_email: booking.contactEmail,
+        contact_phone: booking.contactPhone,
+        notes: booking.notes,
+        status: booking.status,
+        price_quote: booking.priceQuote,
+        sync_status: 'pending'
+      };
+
+      await createRepairBooking(supabaseBooking);
+
+      // Trigger POS Repair Sync async
+      fetch('/api/sync/repairs', { method: 'POST' }).catch(console.error);
+    } catch (err) {
+      console.error('Failed to save repair booking to Supabase', err);
+    }
   };
 
   const handleCompleteCheckout = async (orderId: string, orderDetails: any) => {
     setOrders([orderDetails, ...orders]);
     setPrefilledOrderId(orderId);
     
-    // Save to Firestore for POS integration
+    // Save to Supabase for POS integration
     try {
-      await addDoc(collection(db, 'orders'), {
-        ...orderDetails,
-        createdAt: new Date().toISOString(),
-        syncStatus: 'pending',
-        saleId: null
-      });
+      const supabaseOrder = {
+        order_number: orderId,
+        status: 'pending',
+        payment_status: 'paid',
+        subtotal: orderDetails.subtotal,
+        tax: orderDetails.tax,
+        total: orderDetails.total,
+        shipping_address: orderDetails.shippingAddress,
+        payment_method: orderDetails.paymentMethod,
+        sync_status: 'pending'
+      };
+
+      await createOrder(supabaseOrder, cart);
 
       // Trigger POS Order Sync async
-      fetch('/api/pos/sync-orders', { method: 'POST' }).catch(console.error);
+      fetch('/api/sync/orders', { method: 'POST' }).catch(console.error);
     } catch (err) {
-      console.error('Failed to save order to db', err);
+      console.error('Failed to save order to Supabase', err);
     }
   };
 
@@ -347,118 +414,6 @@ export default function App() {
   const wishlistIds = useMemo(() => {
     return wishlist.map(p => p.id);
   }, [wishlist]);
-
-  // View router
-  const renderActiveView = () => {
-    switch (currentView) {
-      case 'home':
-        return (
-          <HomeView 
-            products={products}
-            onNavigate={handleNavigate}
-            onAddToCart={handleAddToCart}
-            onAddToWishlist={handleToggleWishlist}
-            wishlistIds={wishlistIds}
-          />
-        );
-      case 'catalog':
-        return (
-          <CatalogView 
-            products={products}
-            onNavigate={handleNavigate}
-            onAddToCart={(prod) => handleAddToCart(prod, 1, prod.colors?.[0] || { name: 'Default', value: '#000' }, prod.storageOptions?.[0])}
-            onAddToWishlist={handleToggleWishlist}
-            wishlistIds={wishlistIds}
-            initialCategory={initialCatalogCategory}
-          />
-        );
-      case 'collection-detail':
-        if (!selectedProduct) return <div className="p-12 text-center text-xs">Error loading collection. Return to Home.</div>;
-        return (
-          <CollectionDetailView 
-            slug={selectedProduct.id}
-            onNavigate={handleNavigate}
-            onAddToCart={(prod) => handleAddToCart(prod, 1, prod.colors[0], prod.storageOptions?.[0])}
-            onAddToWishlist={handleToggleWishlist}
-            wishlistIds={wishlistIds}
-          />
-        );
-      case 'product-detail':
-        if (!selectedProduct) {
-          return <div className="p-12 text-center text-xs">Error loading product details. Return to Home.</div>;
-        }
-        return (
-          <ProductDetailView 
-            product={selectedProduct}
-            onNavigate={handleNavigate}
-            onAddToCart={handleAddToCart}
-            onAddToWishlist={handleToggleWishlist}
-            wishlistIds={wishlistIds}
-          />
-        );
-      case 'cart':
-        return (
-          <CartView 
-            cartItems={cart}
-            onUpdateQuantity={handleUpdateCartQuantity}
-            onRemoveItem={handleRemoveCartItem}
-            onNavigate={handleNavigate}
-            onAddToCart={handleAddToCart}
-          />
-        );
-      case 'checkout':
-        return (
-          <CheckoutView 
-            cartItems={cart}
-            onClearCart={() => setCart([])}
-            onNavigate={handleNavigate}
-            onCompleteCheckout={handleCompleteCheckout}
-          />
-        );
-      case 'repairs':
-        return (
-          <RepairView 
-            onAddBooking={handleAddBooking}
-            onNavigate={handleNavigate}
-          />
-        );
-      case 'account':
-        return (
-          <AccountView 
-            orders={orders}
-            bookings={bookings}
-            wishlist={wishlist}
-            onRemoveFromWishlist={handleRemoveFromWishlist}
-            onAddToCart={(prod) => handleAddToCart(prod, 1, prod.colors[0], prod.storageOptions?.[0])}
-            onNavigate={handleNavigate}
-          />
-        );
-      case 'tracking':
-        return (
-          <OrderTrackingView 
-            orders={orders}
-            prefilledOrderId={prefilledOrderId}
-          />
-        );
-      case 'contact':
-        return <ContactView />;
-      case 'admin':
-        return (
-          <AdminDashboard 
-            onNavigate={handleNavigate}
-          />
-        );
-      default:
-        return (
-          <HomeView 
-            onNavigate={handleNavigate}
-            onAddToCart={handleAddToCart}
-            onAddToWishlist={handleToggleWishlist}
-            wishlistIds={wishlistIds}
-          />
-        );
-    }
-  };
 
   return (
     <div className="min-h-screen bg-brand-warm-bg text-brand-primary-text font-sans antialiased pb-20 md:pb-0">
@@ -623,7 +578,109 @@ export default function App() {
 
       {/* MAIN ACTIVE SCREEN VIEW PORT */}
       <main key={currentView} className="min-h-[400px] animate-page-enter">
-        {renderActiveView()}
+        <Routes>
+          <Route path="/" element={
+            <HomeView 
+              products={products}
+              loading={loadingProducts}
+              syncStatus={syncStatus}
+              onNavigate={handleNavigate}
+              onAddToCart={handleAddToCart}
+              onAddToWishlist={handleToggleWishlist}
+              wishlistIds={wishlistIds}
+            />
+          } />
+          <Route path="/products" element={
+            <CatalogView 
+              products={products}
+              loading={loadingProducts}
+              syncStatus={syncStatus}
+              onNavigate={handleNavigate}
+              onAddToCart={(prod) => handleAddToCart(prod, 1, prod.colors?.[0] || { name: 'Default', value: '#000' }, prod.storageOptions?.[0])}
+              onAddToWishlist={handleToggleWishlist}
+              wishlistIds={wishlistIds}
+              initialCategory={initialCatalogCategory}
+            />
+          } />
+          <Route path="/collection/:id" element={
+            selectedProduct ? (
+              <CollectionDetailView 
+                slug={selectedProduct.id}
+                onNavigate={handleNavigate}
+                onAddToCart={(prod) => handleAddToCart(prod, 1, prod.colors[0], prod.storageOptions?.[0])}
+                onAddToWishlist={handleToggleWishlist}
+                wishlistIds={wishlistIds}
+              />
+            ) : <div className="p-12 text-center text-xs">Error loading collection. Return to Home.</div>
+          } />
+          <Route path="/product/:id" element={
+            selectedProduct ? (
+              <ProductDetailView 
+                product={selectedProduct}
+                onNavigate={handleNavigate}
+                onAddToCart={handleAddToCart}
+                onAddToWishlist={handleToggleWishlist}
+                wishlistIds={wishlistIds}
+              />
+            ) : <div className="p-12 text-center text-xs">Error loading product details. Return to Home.</div>
+          } />
+          <Route path="/cart" element={
+            <CartView 
+              cartItems={cart}
+              onUpdateQuantity={handleUpdateCartQuantity}
+              onRemoveItem={handleRemoveCartItem}
+              onNavigate={handleNavigate}
+              onAddToCart={handleAddToCart}
+            />
+          } />
+          <Route path="/checkout" element={
+            <CheckoutView 
+              cartItems={cart}
+              onClearCart={() => setCart([])}
+              onNavigate={handleNavigate}
+              onCompleteCheckout={handleCompleteCheckout}
+            />
+          } />
+          <Route path="/repairs" element={
+            <RepairView 
+              onAddBooking={handleAddBooking}
+              onNavigate={handleNavigate}
+            />
+          } />
+          <Route path="/account" element={
+            <AccountView 
+              orders={orders}
+              bookings={bookings}
+              wishlist={wishlist}
+              onRemoveFromWishlist={handleRemoveFromWishlist}
+              onAddToCart={(prod) => handleAddToCart(prod, 1, prod.colors[0], prod.storageOptions?.[0])}
+              onNavigate={handleNavigate}
+            />
+          } />
+          <Route path="/tracking" element={
+            <OrderTrackingView 
+              orders={orders}
+              prefilledOrderId={prefilledOrderId}
+            />
+          } />
+          <Route path="/contact" element={<ContactView />} />
+          <Route path="/admin" element={
+            <AdminDashboard 
+              onNavigate={handleNavigate}
+            />
+          } />
+          <Route path="*" element={
+            <HomeView 
+              products={products}
+              loading={loadingProducts}
+              syncStatus={syncStatus}
+              onNavigate={handleNavigate}
+              onAddToCart={handleAddToCart}
+              onAddToWishlist={handleToggleWishlist}
+              wishlistIds={wishlistIds}
+            />
+          } />
+        </Routes>
       </main>
 
       {/* ULTRA LUXURY PRIMARY PAGE FOOTER (Drawn when not inside step payment corridor checkout) */}

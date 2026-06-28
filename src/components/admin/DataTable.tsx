@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, ReactNode } from 'react';
 import { Search, ChevronLeft, ChevronRight, Filter } from 'lucide-react';
 
 export interface Column<T> {
   header: string;
-  accessor: (item: T) => React.ReactNode;
+  accessor: (item: T) => ReactNode;
 }
 
 interface DataTableProps<T> {

@@ -1,4 +1,4 @@
-import React, { useRef, useMemo } from 'react';
+import React, { useRef, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { 
   ChevronLeft, ChevronRight, ArrowRight, 
@@ -9,6 +9,7 @@ import { Product } from '../types';
 
 interface SectionProps {
   products: Product[];
+  syncStatus?: any;
   onNavigate: (view: string, targetProduct?: Product) => void;
 }
 
@@ -61,14 +62,14 @@ const ProductCard = ({ product, onNavigate, badge }: { product: Product, onNavig
   );
 };
 
-const CarouselSection = ({ title, subtitle, icon: Icon, items, onNavigate, badge, viewAllId }: { 
+const CarouselSection = ({ title, subtitle, icon: Icon, items, onNavigate, badge, syncStatus }: { 
   title: string, 
   subtitle: string, 
   icon?: any, 
   items: Product[], 
   onNavigate: any,
   badge?: { text: string, color: string },
-  viewAllId?: string
+  syncStatus?: any
 }) => {
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -79,6 +80,8 @@ const CarouselSection = ({ title, subtitle, icon: Icon, items, onNavigate, badge
       scrollRef.current.scrollTo({ left: scrollTo, behavior: 'smooth' });
     }
   };
+
+  const isSyncing = !syncStatus || syncStatus.status === 'never_run' || syncStatus.status === 'pending';
 
   return (
     <section className="py-12 md:py-16">
@@ -117,17 +120,36 @@ const CarouselSection = ({ title, subtitle, icon: Icon, items, onNavigate, badge
         </div>
       </div>
 
-      <div 
-        ref={scrollRef}
-        className="flex gap-6 overflow-x-auto pb-4 scroll-smooth no-scrollbar scroll-snap-x snap-mandatory"
-        style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
-      >
-        {items.map((product) => (
-          <div key={product.id} className="snap-start">
-            <ProductCard product={product} onNavigate={onNavigate} badge={badge} />
+      {items.length === 0 ? (
+        <div className="bg-[#F4F6F8] rounded-[32px] p-10 border border-dashed border-black/10 flex flex-col items-center justify-center text-center space-y-4">
+          <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center text-[#266C86] shadow-sm">
+            <Package className={`w-6 h-6 ${isSyncing ? 'animate-pulse' : ''}`} />
           </div>
-        ))}
-      </div>
+          <div className="space-y-1">
+            <h3 className="text-base font-bold text-[#16313F]">
+              {isSyncing ? "Catalog is being synchronized" : "No products available yet"}
+            </h3>
+            <p className="text-xs text-brand-muted max-w-xs mx-auto">
+              {isSyncing 
+                ? "We're currently importing our latest inventory from our POS system. This will take just a moment." 
+                : "We're currently updating our catalog with the latest tech. Please check back soon."
+              }
+            </p>
+          </div>
+        </div>
+      ) : (
+        <div 
+          ref={scrollRef}
+          className="flex gap-6 overflow-x-auto pb-4 scroll-smooth no-scrollbar scroll-snap-x snap-mandatory"
+          style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+        >
+          {items.map((product) => (
+            <div key={product.id} className="snap-start">
+              <ProductCard product={product} onNavigate={onNavigate} badge={badge} />
+            </div>
+          ))}
+        </div>
+      )}
     </section>
   );
 };
@@ -150,7 +172,7 @@ const cleanCategoryName = (name: string): string => {
 };
 
 const CategoryTile = ({ cat, onNavigate }: { cat: any, onNavigate: any }) => {
-  const [imgError, setImgError] = React.useState(false);
+  const [imgError, setImgError] = useState(false);
   const imageUrl = `https://images.unsplash.com/featured/?${encodeURIComponent(cat.keywords)}`;
 
   return (
@@ -187,7 +209,7 @@ const CategoryTile = ({ cat, onNavigate }: { cat: any, onNavigate: any }) => {
   );
 };
 
-export const HomeMainSections = ({ products, onNavigate }: SectionProps) => {
+export const HomeMainSections = ({ products, syncStatus, onNavigate }: SectionProps) => {
   // Section 1: Newest Arrivals
   const newestArrivals = useMemo(() => {
     return [...products]
@@ -236,6 +258,7 @@ export const HomeMainSections = ({ products, onNavigate }: SectionProps) => {
           items={newestArrivals}
           onNavigate={onNavigate}
           badge={{ text: 'New', color: 'bg-[#10B981]' }}
+          syncStatus={syncStatus}
         />
       </div>
 
@@ -271,6 +294,7 @@ export const HomeMainSections = ({ products, onNavigate }: SectionProps) => {
         items={bestSellers}
         onNavigate={onNavigate}
         badge={{ text: 'Popular', color: 'bg-[#F59E0B]' }}
+        syncStatus={syncStatus}
       />
     </div>
   );

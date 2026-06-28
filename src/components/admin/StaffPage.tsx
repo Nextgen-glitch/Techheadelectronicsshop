@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, FormEvent } from 'react';
 import { collection, onSnapshot, doc, updateDoc, setDoc } from 'firebase/firestore';
 import { db } from '../../firebase';
 import { User } from '../../types';
@@ -93,7 +93,7 @@ function StaffModal({ staff, onClose }: { staff: User | null; onClose: () => voi
   const [role, setRole] = useState(staff?.role || 'staff');
   const [status, setStatus] = useState(staff?.status || 'active');
 
-  const handleSave = async (e: React.FormEvent) => {
+  const handleSave = async (e: FormEvent) => {
     e.preventDefault();
     try {
       if (staff) {

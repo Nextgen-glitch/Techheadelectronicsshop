@@ -1,5 +1,4 @@
-import { collection, getDocs, query, orderBy } from 'firebase/firestore';
-import { db } from '../firebase';
+import { supabase } from '../supabaseClient';
 import { Product, Order, Customer, RepairBooking } from '../types';
 
 const CACHE_EXPIRATION = 30 * 60 * 1000; // 30 minutes
@@ -40,7 +39,7 @@ async function getCachedData<T>(key: string, fetchFn: () => Promise<T[]>): Promi
   }
 
   // 3. Fetch fresh data
-  console.log(`Fetching fresh data for ${key} from Firestore...`);
+  console.log(`Fetching fresh data for ${key} from Supabase...`);
   const data = await fetchFn();
   
   const cacheObj: CachedData<T> = {
@@ -61,12 +60,19 @@ export async function fetchProducts(forceRefresh = false): Promise<Product[]> {
   }
 
   return getCachedData<Product>('products', async () => {
-    const q = query(collection(db, 'products'), orderBy('createdAt', 'desc'));
-    const snap = await getDocs(q);
-    return snap.docs.map(doc => ({
-      id: doc.id,
-      ...doc.data()
-    } as Product));
+    const { data, error } = await supabase
+      .from('products')
+      .select('*')
+      .order('created_at', { ascending: false });
+    
+    if (error) {
+      if (error.code === '42P01') { // Relation does not exist
+        console.warn('Products table not found. Returning empty list.');
+        return [];
+      }
+      throw error;
+    }
+    return data as Product[];
   });
 }
 
@@ -77,12 +83,19 @@ export async function fetchOrders(forceRefresh = false): Promise<Order[]> {
   }
 
   return getCachedData<Order>('orders', async () => {
-    const q = query(collection(db, 'orders'), orderBy('createdAt', 'desc'));
-    const snap = await getDocs(q);
-    return snap.docs.map(doc => ({
-      id: doc.id,
-      ...doc.data()
-    } as Order));
+    const { data, error } = await supabase
+      .from('orders')
+      .select('*')
+      .order('created_at', { ascending: false });
+    
+    if (error) {
+      if (error.code === '42P01') {
+        console.warn('Orders table not found. Returning empty list.');
+        return [];
+      }
+      throw error;
+    }
+    return data as Order[];
   });
 }
 
@@ -93,12 +106,19 @@ export async function fetchCustomers(forceRefresh = false): Promise<Customer[]> 
   }
 
   return getCachedData<Customer>('customers', async () => {
-    const q = query(collection(db, 'customers'), orderBy('createdAt', 'desc'));
-    const snap = await getDocs(q);
-    return snap.docs.map(doc => ({
-      id: doc.id,
-      ...doc.data()
-    } as Customer));
+    const { data, error } = await supabase
+      .from('customers')
+      .select('*')
+      .order('created_at', { ascending: false });
+    
+    if (error) {
+      if (error.code === '42P01') {
+        console.warn('Customers table not found. Returning empty list.');
+        return [];
+      }
+      throw error;
+    }
+    return data as Customer[];
   });
 }
 
@@ -109,28 +129,61 @@ export async function fetchRepairs(forceRefresh = false): Promise<RepairBooking[
   }
 
   return getCachedData<RepairBooking>('repairs', async () => {
-    const q = query(collection(db, 'repairs'), orderBy('createdAt', 'desc'));
-    const snap = await getDocs(q);
-    return snap.docs.map(doc => {
-      const data = doc.data();
-      return {
-        id: data.repairId || doc.id,
-        deviceType: 'Device',
-        brandModel: data.deviceName || 'Unknown',
-        issue: data.issueDescription || '',
-        serviceMode: 'Carry-In',
-        date: new Date(data.createdAt).toLocaleDateString(),
-        time: 'TBD',
-        contactName: 'Customer',
-        contactEmail: '',
-        contactPhone: '',
-        notes: data.issueDescription || '',
-        status: data.status,
-        priceQuote: data.estimatedCost || 0,
-        createdAt: data.createdAt
-      } as RepairBooking;
-    });
+    const { data, error } = await supabase
+      .from('repair_bookings')
+      .select('*')
+      .order('created_at', { ascending: false });
+    
+    if (error) {
+      if (error.code === '42P01') {
+        console.warn('Repair bookings table not found. Returning empty list.');
+        return [];
+      }
+      throw error;
+    }
+    return data as any as RepairBooking[];
   });
+}
+
+export async function createOrder(orderData: any, items: any[]) {
+  const { data: order, error: orderError } = await supabase
+    .from('orders')
+    .insert(orderData)
+    .select()
+    .single();
+
+  if (orderError) throw orderError;
+
+  if (order && items.length > 0) {
+    const orderItems = items.map(item => ({
+      order_id: order.id,
+      product_id: item.product.id,
+      name: item.product.name,
+      price: item.product.price,
+      quantity: item.quantity,
+      color: item.selectedColor?.name,
+      storage: item.selectedStorage
+    }));
+
+    const { error: itemsError } = await supabase
+      .from('order_items')
+      .insert(orderItems);
+
+    if (itemsError) throw itemsError;
+  }
+
+  return order;
+}
+
+export async function createRepairBooking(bookingData: any) {
+  const { data, error } = await supabase
+    .from('repair_bookings')
+    .insert(bookingData)
+    .select()
+    .single();
+
+  if (error) throw error;
+  return data;
 }
 
 export function clearAllCaches() {

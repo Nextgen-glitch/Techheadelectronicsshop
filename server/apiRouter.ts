@@ -10,12 +10,13 @@ const syncService = new SyncService();
 
 // Auth middleware for sync routes
 const authSync = (req: any, res: any, next: any) => {
-  const syncSecret = process.env.SYNC_SECRET || process.env.VITE_SYNC_SECRET;
+  const syncSecret = (process.env.SYNC_SECRET || process.env.VITE_SYNC_SECRET || '').trim();
   if (!syncSecret) {
     // If no secret configured, allow (for easier initial setup)
     return next();
   }
-  const secret = req.query.secret || req.headers['x-sync-secret'];
+  
+  const secret = (req.query.secret || req.headers['x-sync-secret'] || '').toString().trim();
   
   // also check Vercel cron auth
   const cronSecret = process.env.CRON_SECRET;

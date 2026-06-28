@@ -7,10 +7,11 @@ import React, { useState, useMemo, useEffect, Fragment } from 'react';
 import { 
   Search, SlidersHorizontal, Heart, ShoppingBag, X, Check, 
   ArrowUpDown, Star, Grid3X3, Layers, Sparkles, Filter,
-  ChevronLeft, ChevronRight, ChevronDown
+  ChevronLeft, ChevronRight, ChevronDown, AlertTriangle, Package
 } from 'lucide-react';
 import { Product, ColorSwatch } from '../types';
 import ProductImage from './ProductImage';
+import ErrorBoundary from './ErrorBoundary';
 
 interface CatalogViewProps {
   products: Product[];
@@ -23,8 +24,8 @@ interface CatalogViewProps {
   initialCategory?: string | null;
 }
 
-export default function CatalogView({ 
-  products,
+export function ProductsPageContent({ 
+  products = [],
   loading = false,
   syncStatus,
   onNavigate, 
@@ -33,6 +34,9 @@ export default function CatalogView({
   wishlistIds,
   initialCategory = null
 }: CatalogViewProps) {
+  console.log('ProductsPageContent rendering', { productsCount: products?.length, loading });
+  
+  const [error, setError] = useState<string | null>(null);
   // Filter States
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>(initialCategory || 'All');
@@ -48,15 +52,29 @@ export default function CatalogView({
   const [currentPage, setCurrentPage] = useState(1);
   const PRODUCTS_PER_PAGE = 24;
 
-  // Available brands and options
+  // Available brands and options with safety guards
   const brands = useMemo(() => {
-    const bSet = new Set(products.map(p => p.brand || 'Other'));
-    return ['All', ...Array.from(bSet)];
+    try {
+      console.log('Calculating brands useMemo');
+      const safeProducts = Array.isArray(products) ? products : [];
+      const bSet = new Set(safeProducts.map(p => p.brand || 'Other'));
+      return ['All', ...Array.from(bSet)];
+    } catch (err) {
+      console.error('Error in brands useMemo:', err);
+      return ['All'];
+    }
   }, [products]);
 
   const categories = useMemo(() => {
-    const cSet = new Set(products.map(p => p.category || 'Uncategorized'));
-    return ['All', ...Array.from(cSet).sort((a, b) => a.localeCompare(b))];
+    try {
+      console.log('Calculating categories useMemo');
+      const safeProducts = Array.isArray(products) ? products : [];
+      const cSet = new Set(safeProducts.map(p => p.category || 'Uncategorized'));
+      return ['All', ...Array.from(cSet).sort((a, b) => a.localeCompare(b))];
+    } catch (err) {
+      console.error('Error in categories useMemo:', err);
+      return ['All'];
+    }
   }, [products]);
 
   const conditions = ['All', 'Brand New', 'Factory Refurbished'];
@@ -73,80 +91,87 @@ export default function CatalogView({
     setSortBy('featured');
   };
 
-  // Filter & Sort Logic
+  // Filter & Sort Logic with safety guards
   const filteredProducts = useMemo(() => {
-    let result = [...products];
+    try {
+      console.log('Calculating filteredProducts useMemo');
+      const safeProducts = Array.isArray(products) ? products : [];
+      let result = [...safeProducts];
 
-    // Search query matching
-    if (searchQuery.trim() !== '') {
-      const query = searchQuery.toLowerCase();
-      result = result.filter(p => 
-        p.name.toLowerCase().includes(query) || 
-        (p.brand && p.brand.toLowerCase().includes(query)) || 
-        (p.shortDesc && p.shortDesc.toLowerCase().includes(query))
-      );
-    }
-
-    // Category Filter
-    if (selectedCategory !== 'All') {
-      result = result.filter(p => p.category === selectedCategory);
-    }
-
-    // Brand Filter
-    if (selectedBrand !== 'All') {
-      result = result.filter(p => p.brand === selectedBrand);
-    }
-
-    // Price Filter
-    if (selectedPriceRange !== 'All') {
-      if (selectedPriceRange === 'under-200') {
-        result = result.filter(p => p.price < 200);
-      } else if (selectedPriceRange === '200-500') {
-        result = result.filter(p => p.price >= 200 && p.price <= 500);
-      } else if (selectedPriceRange === '500-1000') {
-        result = result.filter(p => p.price >= 500 && p.price <= 1000);
-      } else if (selectedPriceRange === 'over-1000') {
-        result = result.filter(p => p.price > 1000);
+      // Search query matching
+      if (searchQuery.trim() !== '') {
+        const query = searchQuery.toLowerCase();
+        result = result.filter(p => 
+          (p.name && p.name.toLowerCase().includes(query)) || 
+          (p.brand && p.brand.toLowerCase().includes(query)) || 
+          (p.shortDesc && p.shortDesc.toLowerCase().includes(query))
+        );
       }
-    }
 
-    // Rating Filter
-    if (selectedRating !== 'All') {
-      const minRating = parseFloat(selectedRating);
-      result = result.filter(p => p.rating >= minRating);
-    }
+      // Category Filter
+      if (selectedCategory !== 'All') {
+        result = result.filter(p => p.category === selectedCategory);
+      }
 
-    // Condition mock filter (simulate stock tag rules)
-    if (selectedCondition !== 'All') {
-      if (selectedCondition === 'Brand New') {
-        result = result.filter(p => !p.tag?.toLowerCase().includes('refurbished'));
+      // Brand Filter
+      if (selectedBrand !== 'All') {
+        result = result.filter(p => p.brand === selectedBrand);
+      }
+
+      // Price Filter
+      if (selectedPriceRange !== 'All') {
+        if (selectedPriceRange === 'under-200') {
+          result = result.filter(p => p.price < 200);
+        } else if (selectedPriceRange === '200-500') {
+          result = result.filter(p => p.price >= 200 && p.price <= 500);
+        } else if (selectedPriceRange === '500-1000') {
+          result = result.filter(p => p.price >= 500 && p.price <= 1000);
+        } else if (selectedPriceRange === 'over-1000') {
+          result = result.filter(p => p.price > 1000);
+        }
+      }
+
+      // Rating Filter
+      if (selectedRating !== 'All') {
+        const minRating = parseFloat(selectedRating);
+        result = result.filter(p => p.rating >= minRating);
+      }
+
+      // Condition mock filter (simulate stock tag rules)
+      if (selectedCondition !== 'All') {
+        if (selectedCondition === 'Brand New') {
+          result = result.filter(p => !p.tag?.toLowerCase().includes('refurbished'));
+        } else {
+          result = result.filter(p => p.price < 300); // Mocking lower tier representing refurbished
+        }
+      }
+
+      // In Stock Only Filter
+      if (inStockOnly) {
+        result = result.filter(p => p.stock > 0);
+      }
+
+      // Sorting block
+      if (sortBy === 'price-asc') {
+        result.sort((a, b) => (a.price || 0) - (b.price || 0));
+      } else if (sortBy === 'price-desc') {
+        result.sort((a, b) => (b.price || 0) - (a.price || 0));
+      } else if (sortBy === 'rating') {
+        result.sort((a, b) => (b.rating || 0) - (a.rating || 0));
+      } else if (sortBy === 'newest') {
+        result.sort((a, b) => (b.newArrival ? 1 : 0) - (a.newArrival ? 1 : 0));
       } else {
-        result = result.filter(p => p.price < 300); // Mocking lower tier representing refurbished
+        // default: featured first
+        result.sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
       }
-    }
 
-    // In Stock Only Filter
-    if (inStockOnly) {
-      result = result.filter(p => p.stock > 0);
+      return result;
+    } catch (err) {
+      console.error('Error in filteredProducts useMemo:', err);
+      return [];
     }
-
-    // Sorting block
-    if (sortBy === 'price-asc') {
-      result.sort((a, b) => a.price - b.price);
-    } else if (sortBy === 'price-desc') {
-      result.sort((a, b) => b.price - a.price);
-    } else if (sortBy === 'rating') {
-      result.sort((a, b) => b.rating - a.rating);
-    } else if (sortBy === 'newest') {
-      result.sort((a, b) => (b.newArrival ? 1 : 0) - (a.newArrival ? 1 : 0));
-    } else {
-      // default: featured first
-      result.sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
-    }
-
-    return result;
   }, [
-    searchQuery, selectedCategory, selectedBrand, selectedPriceRange, 
+    products, searchQuery, selectedCategory, selectedBrand, selectedPriceRange, 
     selectedRating, selectedCondition, inStockOnly, sortBy
   ]);
 
@@ -163,14 +188,21 @@ export default function CatalogView({
 
   // Reset to first page when filters change
   useEffect(() => {
+    console.log('Resetting to first page due to filter change');
     setCurrentPage(1);
   }, [searchQuery, selectedCategory, selectedBrand, selectedPriceRange, selectedRating, selectedCondition, inStockOnly, sortBy]);
 
   // Pagination Logic
-  const totalPages = Math.ceil(filteredProducts.length / PRODUCTS_PER_PAGE);
+  const totalPages = Math.max(1, Math.ceil((filteredProducts?.length || 0) / PRODUCTS_PER_PAGE));
   const paginatedProducts = useMemo(() => {
-    const start = (currentPage - 1) * PRODUCTS_PER_PAGE;
-    return filteredProducts.slice(start, start + PRODUCTS_PER_PAGE);
+    try {
+      const safeFiltered = Array.isArray(filteredProducts) ? filteredProducts : [];
+      const start = (currentPage - 1) * PRODUCTS_PER_PAGE;
+      return safeFiltered.slice(start, start + PRODUCTS_PER_PAGE);
+    } catch (err) {
+      console.error('Error in paginatedProducts useMemo:', err);
+      return [];
+    }
   }, [filteredProducts, currentPage]);
 
   const handlePageChange = (page: number) => {
@@ -218,14 +250,14 @@ export default function CatalogView({
             {selectedCategory === 'All' ? 'Shop Products' : selectedCategory}
           </h1>
           <p className="text-sm text-brand-secondary-text max-w-lg">
-            Choose from our collection of {filteredProducts.length} high-quality, authentic products that we can deliver to your door.
+            Choose from our collection of {filteredProducts?.length || 0} high-quality, authentic products that we can deliver to your door.
           </p>
         </div>
 
         {/* Short stats counter */}
         <div className="bg-white/80 border border-black/5 px-6 py-4 rounded-brand-lg text-xs space-y-1 shadow-sm">
           <div className="text-brand-muted font-bold tracking-wider uppercase">Total Products</div>
-          <div className="text-2xl font-bold font-mono text-brand-primary-text">{filteredProducts.length} <span className="text-xs font-sans text-brand-muted font-normal">Devices Matching</span></div>
+          <div className="text-2xl font-bold font-mono text-brand-primary-text">{filteredProducts?.length || 0} <span className="text-xs font-sans text-brand-muted font-normal">Devices Matching</span></div>
         </div>
       </div>
 
@@ -495,12 +527,28 @@ export default function CatalogView({
         {/* Product Grid Area */}
         <section className="col-span-1 lg:col-span-3">
           
-          {loading ? (
+          {error ? (
+            <div className="bg-white border border-dashed border-brand-error/20 rounded-[32px] p-12 text-center max-w-lg mx-auto my-12 space-y-4">
+              <div className="w-14 h-14 bg-red-50 rounded-full flex items-center justify-center text-brand-error mx-auto">
+                <AlertTriangle className="w-6 h-6" />
+              </div>
+              <h3 className="text-lg font-bold text-brand-primary-text font-display">Something went wrong</h3>
+              <p className="text-xs text-brand-secondary-text leading-relaxed">
+                {error}
+              </p>
+              <button
+                onClick={() => { setError(null); onNavigate('home'); }}
+                className="px-6 py-3 bg-brand-luxury text-white text-xs font-bold rounded-full hover:bg-black/95 active:scale-95 transition-all inline-block"
+              >
+                Return to Home
+              </button>
+            </div>
+          ) : loading ? (
             <div className="min-h-[40vh] flex flex-col items-center justify-center space-y-4">
               <div className="w-10 h-10 border-4 border-brand-accent/20 border-t-brand-accent rounded-full animate-spin" />
               <div className="animate-pulse text-brand-muted font-bold uppercase tracking-widest text-[9px]">Fetching Latest Tech...</div>
             </div>
-          ) : products.length === 0 ? (
+          ) : (products?.length || 0) === 0 ? (
             (() => {
               const isSyncing = !syncStatus || syncStatus.status === 'never_run' || syncStatus.status === 'pending';
               return (
@@ -526,7 +574,7 @@ export default function CatalogView({
                 </div>
               );
             })()
-          ) : filteredProducts.length === 0 ? (
+          ) : (filteredProducts?.length || 0) === 0 ? (
             /* EMPTY STATE FOR FILTERS */
             <div className="bg-white border border-dashed border-black/10 rounded-[32px] p-12 text-center max-w-lg mx-auto my-12 space-y-4">
               <div className="w-14 h-14 bg-brand-soft rounded-full flex items-center justify-center text-brand-muted mx-auto">
@@ -619,10 +667,10 @@ export default function CatalogView({
           )}
 
           {/* Bottom Pagination Info */}
-          {filteredProducts.length > 0 && (
+          {(filteredProducts?.length || 0) > 0 && (
             <div className="mt-12 pt-6 border-t border-black/5 flex flex-col sm:flex-row justify-between items-center gap-6">
               <span className="text-[10px] font-bold text-brand-muted uppercase tracking-widest font-mono">
-                Showing {Math.min(filteredProducts.length, (currentPage - 1) * PRODUCTS_PER_PAGE + 1)} - {Math.min(filteredProducts.length, currentPage * PRODUCTS_PER_PAGE)} of {filteredProducts.length} Products
+                Showing {Math.min(filteredProducts?.length || 0, (currentPage - 1) * PRODUCTS_PER_PAGE + 1)} - {Math.min(filteredProducts?.length || 0, currentPage * PRODUCTS_PER_PAGE)} of {filteredProducts?.length || 0} Products
               </span>
               
               <div className="flex items-center gap-2">
@@ -796,5 +844,13 @@ export default function CatalogView({
       )}
 
     </div>
+  );
+}
+
+export default function ProductsPage(props: CatalogViewProps) {
+  return (
+    <ErrorBoundary>
+      <ProductsPageContent {...props} />
+    </ErrorBoundary>
   );
 }

@@ -3,13 +3,13 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { 
   Laptop, Smartphone, Music, Gamepad, Sparkles, Heart, ShoppingBag, 
   User, Wrench, Grid, Compass, HelpCircle, X, ShieldCheck, ArrowRight,
   Menu, Info, Terminal, Settings, Search, Check
 } from 'lucide-react';
-import { Routes, Route, useNavigate, useLocation } from 'react-router-dom';
+import { Routes, Route, useNavigate, useLocation, Navigate } from 'react-router-dom';
 
 // Models, Mock Data & Interlocking Views
 import { Product, ColorSwatch, CartItem, Order, RepairBooking } from './types';
@@ -19,7 +19,7 @@ import { Toaster } from 'sonner';
 import { motion, AnimatePresence } from 'framer-motion';
 // Custom Sub-Views
 import HomeView from './components/HomeView';
-import CatalogView from './components/CatalogView';
+import ProductsPage from './components/ProductsPage';
 import ProductDetailView from './components/ProductDetailView';
 import CartView from './components/CartView';
 import CheckoutView from './components/CheckoutView';
@@ -49,7 +49,7 @@ export default function App() {
   useEffect(() => {
     const path = location.pathname;
     if (path === '/') setCurrentView('home');
-    else if (path === '/products') setCurrentView('catalog');
+    else if (path === '/products' || path === '/shop' || path === '/catalog') setCurrentView('catalog');
     else if (path === '/cart') setCurrentView('cart');
     else if (path === '/checkout') setCurrentView('checkout');
     else if (path === '/repairs') setCurrentView('repairs');
@@ -76,9 +76,12 @@ export default function App() {
         if (res.ok) {
           const data = await res.json();
           setSyncStatus(data);
+        } else {
+          setSyncStatus(null);
         }
       } catch (err) {
-        console.error('Failed to check sync status', err);
+        console.warn('Sync API unavailable (Expected in dev)', err);
+        setSyncStatus(null);
       }
     };
     checkSyncStatus();
@@ -89,7 +92,7 @@ export default function App() {
     const loadProducts = async () => {
       try {
         const allProducts = await fetchProducts();
-        const activeProducts = allProducts.filter(p => p.status?.toLowerCase() === 'active');
+        const activeProducts = (allProducts || []).filter(p => p.status?.toLowerCase() === 'active');
         
         setProducts(activeProducts);
       } catch (err) {
@@ -591,7 +594,7 @@ export default function App() {
             />
           } />
           <Route path="/products" element={
-            <CatalogView 
+            <ProductsPage 
               products={products}
               loading={loadingProducts}
               syncStatus={syncStatus}
@@ -602,6 +605,8 @@ export default function App() {
               initialCategory={initialCatalogCategory}
             />
           } />
+          <Route path="/shop" element={<Navigate to="/products" replace />} />
+          <Route path="/catalog" element={<Navigate to="/products" replace />} />
           <Route path="/collection/:id" element={
             selectedProduct ? (
               <CollectionDetailView 
@@ -669,17 +674,7 @@ export default function App() {
               onNavigate={handleNavigate}
             />
           } />
-          <Route path="*" element={
-            <HomeView 
-              products={products}
-              loading={loadingProducts}
-              syncStatus={syncStatus}
-              onNavigate={handleNavigate}
-              onAddToCart={handleAddToCart}
-              onAddToWishlist={handleToggleWishlist}
-              wishlistIds={wishlistIds}
-            />
-          } />
+          <Route path="*" element={<Navigate to="/products" replace />} />
         </Routes>
       </main>
 

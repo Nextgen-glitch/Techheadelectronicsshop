@@ -456,6 +456,12 @@ export class SyncService {
     }
   }
 
+  async syncInventory() {
+    // For now, inventory sync is handled by products sync which updates stock levels
+    console.log('[SyncService] Starting inventory sync (via products sync)...');
+    return this.syncProducts();
+  }
+
   async syncAll() {
     const startedAt = new Date().toISOString();
     const results: any = {};

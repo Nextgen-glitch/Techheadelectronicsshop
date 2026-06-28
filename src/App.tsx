@@ -363,7 +363,11 @@ export default function App() {
       await createRepairBooking(supabaseBooking);
 
       // Trigger POS Repair Sync async
-      fetch('/api/sync/repairs', { method: 'POST' }).catch(console.error);
+      const syncSecret = import.meta.env.VITE_SYNC_SECRET || '';
+      fetch('/api/sync/repairs', { 
+        method: 'POST',
+        headers: { 'x-sync-secret': syncSecret }
+      }).catch(console.error);
     } catch (err) {
       console.error('Failed to save repair booking to Supabase', err);
     }
@@ -390,7 +394,11 @@ export default function App() {
       await createOrder(supabaseOrder, cart);
 
       // Trigger POS Order Sync async
-      fetch('/api/sync/orders', { method: 'POST' }).catch(console.error);
+      const syncSecret = import.meta.env.VITE_SYNC_SECRET || '';
+      fetch('/api/sync/orders', { 
+        method: 'POST',
+        headers: { 'x-sync-secret': syncSecret }
+      }).catch(console.error);
     } catch (err) {
       console.error('Failed to save order to Supabase', err);
     }

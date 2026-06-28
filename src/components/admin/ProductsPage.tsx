@@ -93,13 +93,17 @@ export function ProductsPage({ onNavigate }: { onNavigate: (view: string) => voi
   const handleImportFromPos = async () => {
     setIsSyncing(true);
     const toastId = toast.loading('Synchronizing products from PHP POS...');
+    const syncSecret = import.meta.env.VITE_SYNC_SECRET || '';
     try {
-      const response = await fetch('/api/sync-pos', { method: 'POST' });
+      const response = await fetch('/api/sync-pos', { 
+        method: 'POST',
+        headers: { 'x-sync-secret': syncSecret }
+      });
       const data = await response.json();
       if (data.status === 'success') {
-        toast.success(`Imported ${data.itemsFetched} products successfully`, { id: toastId });
+        toast.success(`Imported ${data.count || data.itemsFetched} products successfully`, { id: toastId });
       } else {
-        throw new Error(data.message || 'Sync failed');
+        throw new Error(data.message || data.error || 'Sync failed');
       }
     } catch (err: any) {
       toast.error('Sync failed: ' + err.message, { id: toastId });

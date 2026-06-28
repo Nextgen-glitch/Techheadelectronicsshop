@@ -60,11 +60,12 @@ export function PosIntegrationPage({ onNavigate }: { onNavigate: (view: string) 
 
   const handleTestConnection = async () => {
     setStatus('testing');
+    const syncSecret = import.meta.env.VITE_SYNC_SECRET || '';
     try {
       // Test connection by trying to sync categories (lightweight)
       const res = await fetch('/api/sync/categories', {
         method: 'POST',
-        headers: { 'x-sync-secret': 'DUMMY' } // Will fix auth in server.ts
+        headers: { 'x-sync-secret': syncSecret }
       });
       
       if (res.ok) {
@@ -87,10 +88,11 @@ export function PosIntegrationPage({ onNavigate }: { onNavigate: (view: string) 
   const triggerSync = async (type: string) => {
     setSyncing(type);
     toast.info(`Starting ${type} sync...`);
+    const syncSecret = import.meta.env.VITE_SYNC_SECRET || '';
     try {
       const res = await fetch(`/api/sync/${type}`, { 
         method: 'POST',
-        headers: { 'x-sync-secret': 'DUMMY' }
+        headers: { 'x-sync-secret': syncSecret }
       });
       const data = await res.json();
       if (res.ok) {

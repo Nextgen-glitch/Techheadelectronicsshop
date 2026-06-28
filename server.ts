@@ -17,13 +17,14 @@ async function startServer() {
 
   // Auth middleware for sync routes
   const authSync = (req: any, res: any, next: any) => {
-    const syncSecret = process.env.SYNC_SECRET;
+    const syncSecret = process.env.SYNC_SECRET || process.env.VITE_SYNC_SECRET;
     if (!syncSecret) {
       // If no secret configured, allow (for easier initial setup)
       return next();
     }
     const secret = req.query.secret || req.headers['x-sync-secret'];
     if (!secret || secret !== syncSecret) {
+      console.warn('[Auth] Sync unauthorized attempt');
       return res.status(401).json({ error: 'Unauthorized' });
     }
     next();
@@ -57,6 +58,15 @@ async function startServer() {
   app.post('/api/sync/products', authSync, async (req, res) => {
     try {
       const result = await syncService.syncProducts();
+      res.json(result);
+    } catch (err: any) {
+      res.status(500).json({ error: err.message });
+    }
+  });
+
+  app.post('/api/sync/inventory', authSync, async (req, res) => {
+    try {
+      const result = await syncService.syncInventory();
       res.json(result);
     } catch (err: any) {
       res.status(500).json({ error: err.message });

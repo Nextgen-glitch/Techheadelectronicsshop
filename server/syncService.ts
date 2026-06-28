@@ -283,6 +283,10 @@ export class SyncService {
   async syncCustomers() {
     const startedAt = new Date().toISOString();
     let count = 0;
+    let updated = 0;
+    let skipped = 0;
+    const skippedDetails: string[] = [];
+    
     try {
       const url = this.baseUrl.endsWith('/') ? `${this.baseUrl}customers` : `${this.baseUrl}/customers`;
       let hasMore = true;
@@ -297,11 +301,10 @@ export class SyncService {
 
         for (const customer of customers) {
           try {
-            const customerData = {
+            const customerData: any = {
               php_pos_customer_id: String(customer.person_id),
               first_name: customer.first_name || '',
               last_name: customer.last_name || '',
-              email: customer.email || '',
               phone: customer.phone_number || '',
               address: [customer.address_1, customer.address_2].filter(Boolean).join(', ') || '',
               city: customer.city || '',
@@ -310,15 +313,39 @@ export class SyncService {
               updated_at: new Date().toISOString()
             };
 
+            const email = customer.email?.trim();
+            if (email) {
+              customerData.email = email;
+            } else {
+              customerData.email = null;
+            }
+
+            // Check if it exists to track insert vs update
+            const { data: existing } = await supabase
+              .from('customers')
+              .select('id')
+              .eq('php_pos_customer_id', customerData.php_pos_customer_id)
+              .maybeSingle();
+
             const { error: upsertError } = await supabase.from('customers').upsert(customerData, { onConflict: 'php_pos_customer_id' });
             if (upsertError) {
               const fullError = JSON.stringify(upsertError);
-              throw new Error(`Supabase insert failed for customer ${customer.person_id}: ${upsertError.message} (Code: ${upsertError.code})`);
+              const errMsg = `Supabase insert failed for customer ${customer.person_id}: ${upsertError.message} (Code: ${upsertError.code})`;
+              console.error(errMsg, fullError);
+              skipped++;
+              skippedDetails.push(`Customer ${customer.person_id} (${email}): ${upsertError.message}`);
+              continue; // Skip without crashing
             }
-            count++;
-          } catch (custErr) {
+            
+            if (existing) {
+              updated++;
+            } else {
+              count++;
+            }
+          } catch (custErr: any) {
             console.error(`Failed to sync customer ${customer.person_id}:`, custErr);
-            throw custErr;
+            skipped++;
+            skippedDetails.push(`Customer ${customer.person_id}: ${custErr.message}`);
           }
         }
 
@@ -326,9 +353,21 @@ export class SyncService {
         else offset += limit;
       }
 
-      await this.logSync('customers', 'success', count, undefined, startedAt);
-      return { status: 'success', count };
+      const status = 'success';
+      const resultMessage = `Completed. Inserted: ${count}, Updated: ${updated}, Skipped: ${skipped}. ${skipped > 0 ? 'See logs for details.' : ''}`;
+      
+      await this.logSync('customers', status, count + updated, resultMessage, startedAt);
+      
+      return { 
+        status, 
+        message: resultMessage,
+        inserted: count,
+        updated: updated,
+        skipped: skipped,
+        skippedDetails: skippedDetails.length > 0 ? skippedDetails : undefined
+      };
     } catch (err: any) {
+      console.error('[SyncService] Failed to sync customers:', err);
       await this.logSync('customers', 'failure', count, err.message, startedAt);
       throw err;
     }

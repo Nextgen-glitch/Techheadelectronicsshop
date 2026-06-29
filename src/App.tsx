@@ -9,7 +9,7 @@ import {
   User, Wrench, Grid, Compass, HelpCircle, X, ShieldCheck, ArrowRight,
   Menu, Info, Terminal, Settings, Search, Check
 } from 'lucide-react';
-import { Routes, Route, useNavigate, useLocation, Navigate } from 'react-router-dom';
+import { Routes, Route, useNavigate, useLocation, Navigate, useParams } from 'react-router-dom';
 
 // Models, Mock Data & Interlocking Views
 import { Product, ColorSwatch, CartItem, Order, RepairBooking } from './types';
@@ -32,6 +32,59 @@ import CollectionDetailView from './components/CollectionDetailView';
 import SplashScreen from './components/SplashScreen';
 import ProductImage from './components/ProductImage';
 import { fetchProducts, fetchRepairs, fetchOrders, createOrder } from './lib/dataService';
+
+// Wrapper to handle direct navigation to product pages
+const ProductDetailWrapper = ({ products, selectedProduct, onNavigate, onAddToCart, onAddToWishlist, wishlistIds }: any) => {
+  const { id } = useParams();
+  const product = selectedProduct || products.find((p: any) => p.id === id);
+  
+  if (!product) {
+    return (
+      <div className="flex flex-col items-center justify-center p-24 text-center">
+        <h2 className="text-xl font-bold mb-4">Product Not Found</h2>
+        <button onClick={() => onNavigate('catalog')} className="px-6 py-2 bg-black text-white rounded-full text-xs font-bold uppercase tracking-wider">
+          Return to Shop
+        </button>
+      </div>
+    );
+  }
+  
+  return (
+    <ProductDetailView 
+      product={product}
+      onNavigate={onNavigate}
+      onAddToCart={onAddToCart}
+      onAddToWishlist={onAddToWishlist}
+      wishlistIds={wishlistIds}
+    />
+  );
+};
+
+// Wrapper to handle direct navigation to collection pages
+const CollectionDetailWrapper = ({ products, selectedProduct, onNavigate, onAddToCart, onAddToWishlist, wishlistIds }: any) => {
+  const { id } = useParams();
+  
+  if (!id) {
+    return (
+      <div className="flex flex-col items-center justify-center p-24 text-center">
+        <h2 className="text-xl font-bold mb-4">Collection Not Found</h2>
+        <button onClick={() => onNavigate('home')} className="px-6 py-2 bg-black text-white rounded-full text-xs font-bold uppercase tracking-wider">
+          Return to Home
+        </button>
+      </div>
+    );
+  }
+  
+  return (
+    <CollectionDetailView 
+      slug={id}
+      onNavigate={onNavigate}
+      onAddToCart={onAddToCart}
+      onAddToWishlist={onAddToWishlist}
+      wishlistIds={wishlistIds}
+    />
+  );
+};
 
 export default function App() {
   const navigate = useNavigate();
@@ -617,26 +670,24 @@ export default function App() {
           <Route path="/shop" element={<Navigate to="/products" replace />} />
           <Route path="/catalog" element={<Navigate to="/products" replace />} />
           <Route path="/collection/:id" element={
-            selectedProduct ? (
-              <CollectionDetailView 
-                slug={selectedProduct.id}
-                onNavigate={handleNavigate}
-                onAddToCart={(prod) => handleAddToCart(prod, 1, prod.colors[0], prod.storageOptions?.[0])}
-                onAddToWishlist={handleToggleWishlist}
-                wishlistIds={wishlistIds}
-              />
-            ) : <div className="p-12 text-center text-xs">Error loading collection. Return to Home.</div>
+            <CollectionDetailWrapper 
+              products={products}
+              selectedProduct={selectedProduct}
+              onNavigate={handleNavigate}
+              onAddToCart={(prod) => handleAddToCart(prod, 1, prod.colors[0], prod.storageOptions?.[0])}
+              onAddToWishlist={handleToggleWishlist}
+              wishlistIds={wishlistIds}
+            />
           } />
           <Route path="/product/:id" element={
-            selectedProduct ? (
-              <ProductDetailView 
-                product={selectedProduct}
-                onNavigate={handleNavigate}
-                onAddToCart={handleAddToCart}
-                onAddToWishlist={handleToggleWishlist}
-                wishlistIds={wishlistIds}
-              />
-            ) : <div className="p-12 text-center text-xs">Error loading product details. Return to Home.</div>
+            <ProductDetailWrapper 
+              products={products}
+              selectedProduct={selectedProduct}
+              onNavigate={handleNavigate}
+              onAddToCart={handleAddToCart}
+              onAddToWishlist={handleToggleWishlist}
+              wishlistIds={wishlistIds}
+            />
           } />
           <Route path="/cart" element={
             <CartView 

@@ -1,129 +1,102 @@
-import React, { useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import React, { useEffect } from 'react';
+import { motion } from 'framer-motion';
 
 interface SplashScreenProps {
   onComplete: () => void;
 }
 
 export default function SplashScreen({ onComplete }: SplashScreenProps) {
-  const [progress, setProgress] = useState(0);
-
   useEffect(() => {
-    const duration = 6000; // 6 seconds
-    const interval = 50; // Update every 50ms
-    const step = (interval / duration) * 100;
-
-    const timer = setInterval(() => {
-      setProgress((prev) => {
-        if (prev >= 100) {
-          clearInterval(timer);
-          return 100;
-        }
-        return prev + step;
-      });
-    }, interval);
-
-    const completeTimer = setTimeout(() => {
+    // Auto-dismiss after 4.5 seconds
+    const timer = setTimeout(() => {
       onComplete();
-    }, duration);
+    }, 4500);
 
-    return () => {
-      clearInterval(timer);
-      clearTimeout(completeTimer);
-    };
+    return () => clearTimeout(timer);
   }, [onComplete]);
 
   return (
-    <div className="fixed inset-0 z-[9999] bg-white flex flex-col items-center justify-center overflow-hidden">
-      {/* Background Circuit Decoration (Subtle) */}
-      <svg className="absolute inset-0 w-full h-full opacity-[0.03] pointer-events-none" xmlns="http://www.w3.org/2000/svg">
-        <pattern id="circuit-pattern" x="0" y="0" width="100" height="100" patternUnits="userSpaceOnUse">
-          <path d="M0 50 H30 L50 30 H70 L100 0" fill="none" stroke="#266C86" strokeWidth="1" />
-          <path d="M0 100 H20 L40 80 H60 L80 100" fill="none" stroke="#266C86" strokeWidth="1" />
-          <circle cx="30" cy="50" r="2" fill="#266C86" />
-          <circle cx="70" cy="30" r="2" fill="#266C86" />
-        </pattern>
-        <rect width="100%" height="100%" fill="url(#circuit-pattern)" />
-      </svg>
+    <div className="fixed top-0 left-0 w-[100vw] h-[100vh] h-[100dvh] z-[9999] bg-white flex flex-col items-center justify-center overflow-hidden m-0 p-0">
+      
+      {/* Background Glow / Energy */}
+      <motion.div 
+        initial={{ opacity: 0, scale: 0.5 }}
+        animate={{ opacity: [0, 0.15, 0.05], scale: [0.5, 1.2, 1] }}
+        transition={{ duration: 4, ease: "easeOut" }}
+        className="absolute w-[80vw] h-[80vw] max-w-[600px] max-h-[600px] rounded-full blur-[100px] pointer-events-none"
+        style={{
+          background: 'radial-gradient(circle, rgba(0,255,254,0.4) 0%, rgba(38,108,134,0.1) 50%, rgba(255,255,255,0) 100%)'
+        }}
+      />
 
-      <div className="relative flex flex-col items-center">
-        {/* Glow Ring */}
-        <motion.div 
-          initial={{ opacity: 0, scale: 0.8 }}
-          animate={{ 
-            opacity: [0.1, 0.3, 0.1],
-            scale: [1, 1.1, 1],
-          }}
-          transition={{ 
-            duration: 3, 
-            repeat: Infinity,
-            ease: "easeInOut"
-          }}
-          className="absolute inset-[-40px] rounded-full border-2 border-[#00FFFE] blur-xl"
-        />
+      {/* Radiating Rings */}
+      <motion.div
+        initial={{ opacity: 0.8, scale: 0.2 }}
+        animate={{ opacity: 0, scale: 2.5 }}
+        transition={{ duration: 3, ease: "easeOut", repeat: Infinity, repeatDelay: 1 }}
+        className="absolute w-[200px] h-[200px] border border-[#266C86] rounded-full pointer-events-none opacity-20"
+      />
+      <motion.div
+        initial={{ opacity: 0.5, scale: 0.5 }}
+        animate={{ opacity: 0, scale: 3 }}
+        transition={{ duration: 3.5, ease: "easeOut", repeat: Infinity, repeatDelay: 0.5 }}
+        className="absolute w-[200px] h-[200px] border border-[#00FFFE] rounded-full pointer-events-none opacity-10"
+      />
 
-        {/* Logo Container */}
+      {/* Rotating Tech Arc */}
+      <motion.div
+        animate={{ rotate: 360 }}
+        transition={{ duration: 8, ease: "linear", repeat: Infinity }}
+        className="absolute w-[280px] h-[280px] md:w-[360px] md:h-[360px] rounded-full border-t border-r border-[#266C86]/20 pointer-events-none"
+      />
+
+      {/* Main Logo Container */}
+      <div className="relative z-10 flex flex-col items-center">
         <motion.div
-          initial={{ opacity: 0, scale: 0.9, y: 10 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          transition={{ duration: 1.5, ease: "easeOut" }}
-          className="relative w-32 h-32 md:w-40 md:h-40 bg-white rounded-full flex items-center justify-center shadow-premium border border-black/5 p-4 z-10"
+          initial={{ opacity: 0, scale: 0.8 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
+          className="w-48 h-48 md:w-64 md:h-64 flex items-center justify-center bg-white rounded-full shadow-[0_0_40px_rgba(38,108,134,0.08)] border border-[#266C86]/5 p-6 mb-8"
         >
           <img 
             src="/techhead_logo.png" 
-            alt="TechHead Electronics" 
-            className="w-full h-full object-contain"
+            alt="TechHead Electronics Logo" 
+            className="w-full h-full object-contain drop-shadow-sm"
           />
         </motion.div>
 
-        {/* Brand Name */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
+        {/* Tagline */}
+        <motion.p
+          initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 1, duration: 1 }}
-          className="mt-8 text-center"
+          transition={{ delay: 0.8, duration: 1, ease: "easeOut" }}
+          className="text-[#1B3747] font-display font-medium tracking-widest uppercase text-sm md:text-base opacity-80 text-center px-4"
         >
-          <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-[#1B3747] uppercase font-display">
-            TechHead <span className="text-[#266C86]">Electronics</span>
-          </h1>
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 2, duration: 1 }}
-            className="mt-2 text-xs md:text-sm font-bold text-brand-muted tracking-widest uppercase italic"
-          >
-            Leave the Headache to Us!
-          </motion.p>
-        </motion.div>
+          Leave the Headache to Us!
+        </motion.p>
       </div>
 
-      {/* Progress Bar Container */}
-      <div className="absolute bottom-12 w-full max-w-[280px] md:max-w-[320px] px-6">
-        <div className="h-1 w-full bg-black/5 rounded-full overflow-hidden">
-          <motion.div 
-            className="h-full bg-gradient-to-r from-[#266C86] to-[#00FFFE]"
-            style={{ width: `${progress}%` }}
-          />
-        </div>
-        <div className="flex justify-between mt-2 font-mono text-[8px] font-bold text-brand-muted tracking-tighter uppercase">
-          <span>Initializing Systems</span>
-          <span>{Math.round(progress)}%</span>
-        </div>
+      {/* Loading Bar at bottom */}
+      <div className="absolute bottom-12 w-48 md:w-64 h-[2px] md:h-1 bg-gray-100 rounded-full overflow-hidden">
+        <motion.div 
+          initial={{ x: "-100%" }}
+          animate={{ x: "0%" }}
+          transition={{ duration: 4.3, ease: "easeInOut" }}
+          className="w-full h-full bg-gradient-to-r from-[#266C86] to-[#00FFFE]"
+        />
       </div>
 
-      {/* Circuit Accent Lines (Cinematic) */}
-      <motion.div 
-        initial={{ scaleX: 0 }}
-        animate={{ scaleX: 1 }}
-        transition={{ delay: 0.5, duration: 1.5, ease: "easeInOut" }}
-        className="absolute bottom-0 left-0 w-1/3 h-px bg-gradient-to-r from-transparent to-[#266C86]/30 origin-left"
-      />
-      <motion.div 
-        initial={{ scaleX: 0 }}
-        animate={{ scaleX: 1 }}
-        transition={{ delay: 0.5, duration: 1.5, ease: "easeInOut" }}
-        className="absolute bottom-0 right-0 w-1/3 h-px bg-gradient-to-l from-transparent to-[#266C86]/30 origin-right"
-      />
+      {/* Skip Button */}
+      <motion.button
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 1.5, duration: 0.5 }}
+        onClick={onComplete}
+        className="absolute top-6 right-6 md:top-8 md:right-8 z-20 px-4 py-2 bg-black/5 hover:bg-black/10 backdrop-blur-md border border-black/5 rounded-full text-[10px] md:text-xs font-bold text-gray-500 tracking-wider uppercase transition-colors"
+      >
+        Skip
+      </motion.button>
     </div>
   );
 }
+

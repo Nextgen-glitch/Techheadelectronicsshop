@@ -27,14 +27,27 @@ export default function CollectionDetailView({
     const fetchCollection = async () => {
       try {
         const { data, error } = await supabase
-          .from('collections')
+          .from('categories')
           .select('*')
           .eq('slug', slug)
           .single();
 
         if (mounted) {
           if (data) {
-            setColData(data as Collection);
+            const mappedData: Collection = {
+              id: data.id,
+              name: data.name,
+              slug: data.slug,
+              description: data.description || '',
+              image: data.image_url || '',
+              type: 'manual',
+              autoSort: null,
+              displayOrder: 1,
+              active: true,
+              createdAt: data.created_at,
+              updatedAt: data.updated_at
+            };
+            setColData(mappedData);
           }
           setLoading(false);
         }

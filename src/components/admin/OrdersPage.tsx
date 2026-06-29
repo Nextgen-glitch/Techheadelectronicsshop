@@ -28,15 +28,24 @@ export function OrdersPage({ onNavigate }: { onNavigate: (view: string) => void 
 
   const handleUpdateStatus = async (orderId: string, newStatus: string) => {
     try {
-      const { error } = await supabase
-        .from('orders')
-        .update({
-          fulfillment_status: newStatus,
-          updated_at: new Date().toISOString()
+      const response = await fetch(`/api/orders/${orderId}/status`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          status: newStatus,
+          fulfillment_status: newStatus
         })
-        .eq('id', orderId);
+      });
 
-      if (error) throw error;
+      if (!response.ok) {
+        const errData = await response.json();
+        throw new Error(errData.error || 'Failed to update order status');
+      }
+
+      // Update state locally
+      setOrders(prev => prev.map(o => o.id === orderId ? { ...o, fulfillmentStatus: newStatus } : o));
 
       // Best Sellers logic: increment salesCount if delivered
       if (newStatus === 'delivered' || newStatus === 'completed') {
@@ -67,6 +76,28 @@ export function OrdersPage({ onNavigate }: { onNavigate: (view: string) => void 
         }
       }
 
+      // =========================================================================
+      // FUTURE EMAIL NOTIFICATION TRIGGER STUB FOR ORDERS
+      // Designed to notify customers when their order fulfillment status changes.
+      // e.g., Notifying when status becomes 'shipped' or 'delivered'
+      // =========================================================================
+      try {
+        const order = orders.find(o => o.id === orderId);
+        if (order) {
+          const contactEmail = (order as any).customerEmail || '';
+          const orderNum = order.order_number || order.id;
+          console.log('===================================================');
+          console.log('[ORDER STATUS CHANGE EMAIL STUB]');
+          console.log(`To: ${contactEmail}`);
+          console.log(`Order Number: ${orderNum}`);
+          console.log(`New Fulfillment Status: ${newStatus}`);
+          console.log('Would trigger order status change email via Mailer integration...');
+          console.log('===================================================');
+        }
+      } catch (emailErr) {
+        console.error('Failed to trigger order status change email stub', emailErr);
+      }
+
       toast.success('Order status updated');
     } catch (error: any) {
       toast.error(error.message);
@@ -75,6 +106,7 @@ export function OrdersPage({ onNavigate }: { onNavigate: (view: string) => void 
 
   const filteredOrders = orders.filter(o => 
     o.id.toLowerCase().includes(search.toLowerCase()) || 
+    (o.order_number && o.order_number.toLowerCase().includes(search.toLowerCase())) ||
     o.customerId?.toLowerCase().includes(search.toLowerCase())
   );
 
@@ -130,8 +162,12 @@ export function OrdersPage({ onNavigate }: { onNavigate: (view: string) => void 
                 <tr><td colSpan={7} className="px-6 py-8 text-center text-admin-muted">No orders found.</td></tr>
               ) : filteredOrders.map(order => (
                 <tr key={order.id} className="hover:bg-admin-bg transition-colors">
-                  <td className="px-6 py-4 font-mono font-medium">{order.id}</td>
-                  <td className="px-6 py-4">{order.customerId || 'Guest'}</td>
+                  <td className="px-6 py-4 font-mono font-medium">{order.order_number || order.id}</td>
+                  <td className="px-6 py-4">
+                    <div className="font-medium text-admin-text">{order.customerId || 'Guest'}</div>
+                    {(order as any).customerEmail && <div className="text-xs text-admin-muted mt-0.5">{(order as any).customerEmail}</div>}
+                    {(order as any).customerPhone && <div className="text-xs text-admin-muted font-mono mt-0.5">{(order as any).customerPhone}</div>}
+                  </td>
                   <td className="px-6 py-4">{order.createdAt ? format(new Date(order.createdAt), 'MMM d, yyyy') : 'N/A'}</td>
                   <td className="px-6 py-4 font-medium">${order.total.toLocaleString()}</td>
                   <td className="px-6 py-4">
@@ -177,7 +213,7 @@ function OrderModal({ order, onClose }: { order: Order; onClose: () => void }) {
       <div className="bg-admin-card rounded-xl p-8 max-w-3xl w-full max-h-[90vh] overflow-y-auto border border-admin-border shadow-2xl">
         <div className="flex justify-between items-start mb-6 border-b border-admin-border pb-4">
           <div>
-            <h2 className="text-xl font-medium text-admin-text">Order {order.id}</h2>
+            <h2 className="text-xl font-medium text-admin-text">Order {order.order_number || order.id}</h2>
             <div className="text-sm text-admin-muted mt-1">{order.createdAt ? format(new Date(order.createdAt), 'MMM d, yyyy h:mm a') : 'N/A'}</div>
           </div>
           <button onClick={onClose} className="p-2 text-admin-muted hover:bg-admin-bg hover:text-admin-text rounded-lg transition-colors cursor-pointer">
@@ -189,7 +225,7 @@ function OrderModal({ order, onClose }: { order: Order; onClose: () => void }) {
           <div>
             <h3 className="font-medium text-admin-text mb-3">Customer & shipping</h3>
             <div className="text-sm text-admin-text bg-admin-bg p-4 rounded-xl border border-admin-border">
-              <p><span className="text-admin-muted">Customer ID:</span> {order.customerId || 'Guest'}</p>
+              <p><span className="text-admin-muted">Customer Name:</span> {order.customerId || 'Guest'}</p>
               <p className="mt-3 text-admin-muted">Shipping Address:</p>
               <p className="mt-1 whitespace-pre-wrap">{order.shippingAddress}</p>
             </div>

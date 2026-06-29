@@ -16,6 +16,7 @@ export default function RepairView({
   const [phone, setPhone] = useState('');
   const [deviceType, setDeviceType] = useState('');
   const [issue, setIssue] = useState('');
+  const [generatedTicketCode, setGeneratedTicketCode] = useState('');
   
   const [submitted, setSubmitted] = useState(false);
   const [validationError, setValidationError] = useState('');
@@ -31,7 +32,8 @@ export default function RepairView({
     setValidationError('');
     setIsSubmitting(true);
     
-    const ticketCode = `TH-REP-CASE-${Math.floor(1000 + Math.random() * 9000)}-${Math.random().toString(36).substring(3, 6).toUpperCase()}`;
+    const ticketCode = `REP-${Math.floor(100000 + Math.random() * 900000)}`;
+    setGeneratedTicketCode(ticketCode);
 
     const bookingPayload: RepairBooking = {
       id: ticketCode,
@@ -70,15 +72,30 @@ export default function RepairView({
         <h2 className="text-3xl font-extrabold tracking-tight font-display text-brand-primary-text">
           Your repair request has been received!
         </h2>
-        <p className="text-sm text-brand-secondary-text max-w-md mx-auto">
-          We'll be in touch shortly to confirm the details and get your device fixed.
+        <p className="text-sm text-brand-secondary-text max-w-lg mx-auto leading-relaxed">
+          Our technician will call or message you shortly to discuss your repair details and next steps.
         </p>
-        <button
-          onClick={() => onNavigate('home')}
-          className="mt-8 px-8 py-3.5 bg-brand-luxury text-white hover:bg-black/90 text-xs font-bold rounded-full uppercase tracking-wider transition-colors inline-block cursor-pointer"
-        >
-          Return Home
-        </button>
+        <div className="p-6 bg-white border border-black/5 rounded-2xl max-w-md mx-auto space-y-3 shadow-sm">
+          <span className="text-[10px] font-bold text-brand-muted uppercase tracking-wider block">Your Repair Booking Reference</span>
+          <div className="font-mono text-2xl font-black text-[#111111] tracking-wider select-all">{generatedTicketCode}</div>
+          <p className="text-xs text-brand-secondary-text leading-relaxed">
+            Please save this reference number. You can use it along with your email address to check live status updates at any time.
+          </p>
+        </div>
+        <div className="pt-4 flex flex-col sm:flex-row gap-3 justify-center max-w-sm mx-auto">
+          <button
+            onClick={() => onNavigate('tracking')}
+            className="px-6 py-3.5 bg-brand-primary text-white hover:bg-brand-hover text-xs font-bold rounded-full uppercase tracking-wider transition-all cursor-pointer shadow-md flex-1"
+          >
+            Track Repair Status
+          </button>
+          <button
+            onClick={() => onNavigate('home')}
+            className="px-6 py-3.5 bg-neutral-100 hover:bg-neutral-250 text-stone-900 text-xs font-bold rounded-full uppercase tracking-wider transition-all cursor-pointer border border-black/5 flex-1"
+          >
+            Return Home
+          </button>
+        </div>
       </div>
     );
   }

@@ -119,8 +119,24 @@ export default function App() {
   const [products, setProducts] = useState<Product[]>([]);
   const [loadingProducts, setLoadingProducts] = useState(true);
   const [syncStatus, setSyncStatus] = useState<any>(null);
-  const [cart, setCart] = useState<CartItem[]>([]);
+  const [cart, setCart] = useState<CartItem[]>(() => {
+    try {
+      const saved = localStorage.getItem('techhead_cart_data');
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
   const [wishlist, setWishlist] = useState<Product[]>([]);
+
+  // Persist cart to localStorage
+  useEffect(() => {
+    try {
+      localStorage.setItem('techhead_cart_data', JSON.stringify(cart));
+    } catch (e) {
+      console.error('Failed to persist cart data', e);
+    }
+  }, [cart]);
 
   // Fetch sync status
   useEffect(() => {
@@ -245,6 +261,7 @@ export default function App() {
   }, []);
 
   const [prefilledOrderId, setPrefilledOrderId] = useState<string | null>(null);
+  const [prefilledEmail, setPrefilledEmail] = useState<string | null>(null);
   const [isMiniCartOpen, setIsMiniCartOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -312,6 +329,7 @@ export default function App() {
     // reset tracking prefills
     if (view !== 'tracking') {
       setPrefilledOrderId(null);
+      setPrefilledEmail(null);
     }
 
     if (view === 'product-detail' && targetProduct) {
@@ -358,11 +376,8 @@ export default function App() {
     setTimeout(() => setCartBounce(false), 650);
 
     // Toast notification
-    setToast(`Added "${product.name}" to your reserved bag!`);
+    setToast(`Added "${product.name}" to your cart!`);
     setTimeout(() => setToast(null), 3000);
-
-    // Trigger slide drawer for immediate user response confirmation
-    setIsMiniCartOpen(true);
   };
 
   const handleUpdateCartQuantity = (idx: number, newQty: number) => {
@@ -415,6 +430,8 @@ export default function App() {
       
       // Update local state only after successful save
       setBookings([booking, ...bookings]);
+      setPrefilledOrderId(booking.id);
+      setPrefilledEmail(booking.contactEmail);
 
       // Trigger Email Stub
       fetch('/api/repairs/email', {
@@ -432,6 +449,7 @@ export default function App() {
   const handleCompleteCheckout = async (orderId: string, orderDetails: any) => {
     setOrders([orderDetails, ...orders]);
     setPrefilledOrderId(orderId);
+    setPrefilledEmail(orderDetails.shippingAddress.email);
     
     // Save to Supabase for POS integration
     try {
@@ -499,19 +517,12 @@ export default function App() {
       </AnimatePresence>
 
       <Toaster position="bottom-right" richColors />
-      {/* SECURE ADMINISTRATOR ALERT HEADER BAR (Quiet and ultra clean) */}
-      <div className="bg-stone-950 text-[#1687C7] text-[10px] py-2 px-5 flex justify-between items-center font-mono font-bold select-none tracking-wider font-sans">
-        <span className="flex items-center gap-1">
-          <Terminal className="w-3.5 h-3.5 text-[#1687C7]" />
-          TechHead Electronics — Mock Sandbox Store Demo
-        </span>
-        <button 
-          onClick={() => handleNavigate(currentView === 'admin' ? 'home' : 'admin')}
-          className="underline hover:brightness-110 flex items-center gap-1 cursor-pointer"
-        >
-          <Settings className="w-3 h-3" />
-          {currentView === 'admin' ? 'Exit Store Manager' : 'Open Store Manager'}
-        </button>
+      {/* GOLD PROMOTIONAL MARQUEE BAR */}
+      <div className="bg-stone-950 text-[#D4AF37] text-[10px] py-1.5 overflow-hidden font-mono font-bold tracking-widest whitespace-nowrap">
+        <div className="flex animate-marquee">
+          <span className="inline-block px-4">Genuine Products • Fast Repairs • Great Deals • Leave the Headache to Us!</span>
+          <span className="inline-block px-4">Genuine Products • Fast Repairs • Great Deals • Leave the Headache to Us!</span>
+        </div>
       </div>
 
       {/* PRIMARY GLASSMORPHIC DESKTOP HEADER NAVBAR */}
@@ -587,7 +598,7 @@ export default function App() {
               </button>
 
               <button 
-                onClick={() => setIsMiniCartOpen(true)}
+                onClick={() => handleNavigate('cart')}
                 className={`w-10 h-10 rounded-full hover:bg-white border border-black/[0.04] bg-white flex items-center justify-center text-stone-700 transition-all icon-micro btn-micro cursor-pointer relative ${cartBounce ? 'animate-cart-bounce' : ''}`}
                 title="My Cart"
               >
@@ -726,8 +737,8 @@ export default function App() {
           } />
           <Route path="/tracking" element={
             <OrderTrackingView 
-              orders={orders}
               prefilledOrderId={prefilledOrderId}
+              prefilledEmail={prefilledEmail}
             />
           } />
           <Route path="/contact" element={<ContactView />} />
@@ -802,6 +813,13 @@ export default function App() {
               <span className="hover:text-neutral-400 cursor-pointer">Store Locations</span>
               <span>•</span>
               <span className="hover:text-neutral-400 cursor-pointer">Privacy Policy</span>
+              <span>•</span>
+              <button 
+                onClick={() => handleNavigate(currentView === 'admin' ? 'home' : 'admin')}
+                className="hover:text-neutral-400 cursor-pointer"
+              >
+                Store Manager
+              </button>
             </div>
           </div>
         </footer>

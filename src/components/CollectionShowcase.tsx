@@ -16,16 +16,27 @@ export function CollectionShowcase({ onNavigate }: CollectionShowcaseProps) {
     const fetchCollections = async () => {
       try {
         const { data, error } = await supabase
-          .from('collections')
+          .from('categories')
           .select('*')
-          .eq('type', 'manual')
-          .eq('active', true)
-          .order('display_order', { ascending: true });
+          .order('name', { ascending: true });
 
         if (error) throw error;
         
         if (mounted) {
-          setCollections(data as Collection[]);
+          const mappedData: Collection[] = (data || []).map((c: any, idx: number) => ({
+            id: c.id,
+            name: c.name,
+            slug: c.slug,
+            description: c.description || '',
+            image: c.image_url || '',
+            type: 'manual',
+            autoSort: null,
+            displayOrder: idx + 1,
+            active: true,
+            createdAt: c.created_at,
+            updatedAt: c.updated_at
+          }));
+          setCollections(mappedData);
           setLoading(false);
         }
       } catch (err) {

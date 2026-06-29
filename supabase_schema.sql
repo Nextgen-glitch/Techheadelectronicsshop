@@ -78,6 +78,7 @@ CREATE TABLE IF NOT EXISTS public.repair_bookings (
     status TEXT DEFAULT 'pending', -- 'pending', 'in-progress', 'completed', 'cancelled'
     assigned_to TEXT,
     estimated_cost DECIMAL(12, 2) DEFAULT 0.00,
+    delivery_date TEXT,
     notes TEXT,
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
@@ -87,6 +88,7 @@ CREATE TABLE IF NOT EXISTS public.repair_bookings (
 -- ALTER TABLE public.repair_bookings ADD COLUMN IF NOT EXISTS contact_name TEXT;
 -- ALTER TABLE public.repair_bookings ADD COLUMN IF NOT EXISTS contact_email TEXT;
 -- ALTER TABLE public.repair_bookings ADD COLUMN IF NOT EXISTS contact_phone TEXT;
+-- ALTER TABLE public.repair_bookings ADD COLUMN IF NOT EXISTS delivery_date TEXT;
 
 -- 5. Orders Table
 CREATE TABLE IF NOT EXISTS public.orders (

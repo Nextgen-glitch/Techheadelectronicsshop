@@ -198,6 +198,7 @@ export interface RepairBooking {
   device?: any;
   issueType?: string;
   description?: string;
+  deliveryDate?: string;
   customerId?: string;
   priority?: string;
 }

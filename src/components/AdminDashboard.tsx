@@ -13,7 +13,6 @@ import { CollectionsPage } from './admin/CollectionsPage';
 import { OrdersPage } from './admin/OrdersPage';
 import { RepairsPage } from './admin/RepairsPage';
 import { CustomersPage } from './admin/CustomersPage';
-import { MarketingPage } from './admin/MarketingPage';
 import { StaffPage } from './admin/StaffPage';
 import { SettingsPage } from './admin/SettingsPage';
 import { PosIntegrationPage } from './admin/PosIntegrationPage';
@@ -109,12 +108,11 @@ export default function AdminDashboard({ onNavigate }: { onNavigate: (view: stri
       {activeView === 'orders' && <OrdersPage onNavigate={setActiveView} />}
       {activeView === 'repairs' && <RepairsPage onNavigate={setActiveView} />}
       {activeView === 'customers' && <CustomersPage onNavigate={setActiveView} />}
-      {activeView === 'marketing' && <MarketingPage onNavigate={setActiveView} />}
       {activeView === 'staff' && <StaffPage onNavigate={setActiveView} />}
       {activeView === 'settings' && <SettingsPage onNavigate={setActiveView} />}
       {activeView === 'pos' && <PosIntegrationPage onNavigate={setActiveView} />}
       
-      {activeView !== 'dashboard' && activeView !== 'products' && activeView !== 'collections' && activeView !== 'orders' && activeView !== 'repairs' && activeView !== 'customers' && activeView !== 'marketing' && activeView !== 'staff' && activeView !== 'settings' && activeView !== 'pos' && (
+      {activeView !== 'dashboard' && activeView !== 'products' && activeView !== 'collections' && activeView !== 'orders' && activeView !== 'repairs' && activeView !== 'customers' && activeView !== 'staff' && activeView !== 'settings' && activeView !== 'pos' && (
         <div className="bg-white p-8 rounded-3xl border border-black/5 shadow-sm text-center text-stone-500">
           <h1 className="text-2xl font-extrabold text-stone-950 capitalize">{activeView}</h1>
           {activeView} module under construction.

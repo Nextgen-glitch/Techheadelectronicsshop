@@ -31,9 +31,12 @@ export function CollectionProducts({
     let mounted = true;
     const fetchCollectionAndProducts = async () => {
       try {
-        // 1. Get collection info
+        // 1. Get category info
+        const isAutomatic = slug === 'newest-arrivals' || slug === 'best-sellers';
+        const autoSort = slug === 'newest-arrivals' ? 'newest' : 'bestsellers';
+
         const { data: cData, error: cError } = await supabase
-          .from('collections')
+          .from('categories')
           .select('*')
           .eq('slug', slug)
           .single();
@@ -43,21 +46,35 @@ export function CollectionProducts({
           return;
         }
 
-        if (mounted) setColData(cData as Collection);
+        if (mounted) {
+          setColData({
+            id: cData.id,
+            name: cData.name,
+            slug: cData.slug,
+            description: cData.description || '',
+            image: cData.image_url || '',
+            type: isAutomatic ? 'automatic' : 'manual',
+            autoSort: isAutomatic ? autoSort : null,
+            displayOrder: 1,
+            active: true,
+            createdAt: cData.created_at,
+            updatedAt: cData.updated_at
+          } as Collection);
+        }
 
         // 2. Query products based on type
         let query = supabase.from('products').select('*');
         
-        if (cData.type === 'automatic') {
-          if (cData.auto_sort === 'newest') {
+        if (isAutomatic) {
+          if (autoSort === 'newest') {
             query = query.order('created_at', { ascending: false });
           } else {
             // bestsellers
             query = query.order('sales_count', { ascending: false });
           }
         } else {
-          // manual
-          query = query.contains('collections', [slug]);
+          // Manual category: filter by category_id or category column matching the name/slug
+          query = query.or(`category_id.eq.${cData.id},category.ilike.${cData.name},category.ilike.${cData.slug}`);
         }
 
         const { data: pList, error: pError } = await query.limit(maxItems);

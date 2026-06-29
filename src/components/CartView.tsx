@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useMemo, FormEvent } from 'react';
+import React, { useState, useMemo, FormEvent, useEffect } from 'react';
 import { 
   ShoppingBag, Trash2, ArrowRight, Minus, Plus, ShieldCheck, 
   Tag, Heart, Check, HelpCircle, Sparkles, RefreshCw
@@ -11,6 +11,7 @@ import {
 import { CartItem, Product, ColorSwatch } from '../types';
 import { PRODUCTS } from '../data';
 import ProductImage from './ProductImage';
+import { supabase } from '../supabaseClient';
 
 interface CartViewProps {
   cartItems: CartItem[];
@@ -38,6 +39,29 @@ export default function CartView({
   // "Save for Later" shelf simulation
   const [savedForLater, setSavedForLater] = useState<Product[]>([]);
 
+  const [storeSettings, setStoreSettings] = useState<any>({
+    taxRate: 0,
+    freeShippingThreshold: 0
+  });
+
+  useEffect(() => {
+    async function loadSettings() {
+      try {
+        const { data, error } = await supabase
+          .from('website_settings')
+          .select('settings')
+          .eq('id', 'general')
+          .single();
+        if (data && data.settings) {
+          setStoreSettings(data.settings);
+        }
+      } catch (err) {
+        console.error('Error loading store settings in CartView:', err);
+      }
+    }
+    loadSettings();
+  }, []);
+
   // Apply Coupon Logic
   const handleApplyPromo = (e: FormEvent) => {
     e.preventDefault();
@@ -61,14 +85,19 @@ export default function CartView({
     const discountVal = Math.round(subtotal * (discountPercent / 100));
     
     // shipping cost rules
-    const shipping = subtotal > 350 ? 0 : (shippingMethod === 'express' ? 25 : 12);
+    const threshold = Number(storeSettings.freeShippingThreshold) || 0;
+    const taxRatePercent = Number(storeSettings.taxRate) || 0;
+
+    const shipping = threshold > 0 
+      ? (subtotal >= threshold ? 0 : (shippingMethod === 'express' ? 25 : 12)) 
+      : 0;
     
-    // estimated sales tax at standard 8%
-    const tax = Math.round((subtotal - discountVal) * 0.08);
+    // estimated sales tax
+    const tax = taxRatePercent > 0 ? Math.round((subtotal - discountVal) * (taxRatePercent / 100)) : 0;
     const total = subtotal - discountVal + shipping + tax;
 
     return { subtotal, discountVal, shipping, tax, total };
-  }, [cartItems, appliedDiscount, shippingMethod]);
+  }, [cartItems, appliedDiscount, shippingMethod, storeSettings]);
 
   // Handle Save for Later
   const handleSaveForLater = (item: CartItem, idx: number) => {
@@ -291,16 +320,16 @@ export default function CartView({
                 <div className="flex justify-between">
                   <span className="inline-flex items-center gap-1">
                     Shipping
-                    <HelpCircle className="w-3.5 h-3.5 text-brand-muted" title="Free shopping on orders over $350." />
+                    <HelpCircle className="w-3.5 h-3.5 text-brand-muted" title={Number(storeSettings.freeShippingThreshold) > 0 ? `Free shipping on orders over $${storeSettings.freeShippingThreshold}.` : "Shipping cost calculations."} />
                   </span>
                   <span className="font-mono text-brand-primary-text font-bold">
-                    {metrics.shipping === 0 ? 'FREE' : `$${metrics.shipping}`}
+                    {metrics.shipping === 0 ? (Number(storeSettings.freeShippingThreshold) > 0 ? 'FREE' : '$0.00') : `$${metrics.shipping}`}
                   </span>
                 </div>
 
                 <div className="flex justify-between">
-                  <span>Estimated Tax (8%)</span>
-                  <span className="font-mono text-brand-primary-text font-bold">${metrics.tax}</span>
+                  <span>Estimated Tax ({storeSettings.taxRate || 0}%)</span>
+                  <span className="font-mono text-brand-primary-text font-bold">${metrics.tax.toFixed(2)}</span>
                 </div>
 
                 {/* Shipping priority picker */}

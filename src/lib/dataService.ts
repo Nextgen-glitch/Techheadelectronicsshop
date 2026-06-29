@@ -83,19 +83,54 @@ export async function fetchOrders(forceRefresh = false): Promise<Order[]> {
   }
 
   return getCachedData<Order>('orders', async () => {
-    const { data, error } = await supabase
-      .from('orders')
-      .select('*')
-      .order('created_at', { ascending: false });
-    
-    if (error) {
-      if (error.code === '42P01') {
-        console.warn('Orders table not found. Returning empty list.');
-        return [];
-      }
-      throw error;
+    const response = await fetch('/api/orders');
+    if (!response.ok) {
+      throw new Error('Failed to fetch orders from server');
     }
-    return data as Order[];
+    const data = await response.json();
+    
+    // Map database orders and order_items to Order structure expected by frontend
+    return (data || []).map((row: any) => {
+      const addressObj = row.shipping_address || {};
+      const formattedAddress = typeof addressObj === 'string'
+        ? addressObj
+        : [
+            addressObj.name,
+            addressObj.address,
+            [addressObj.city, addressObj.postalCode, addressObj.country].filter(Boolean).join(', '),
+            addressObj.phone ? `Phone: ${addressObj.phone}` : null,
+            addressObj.email ? `Email: ${addressObj.email}` : null
+          ].filter(Boolean).join('\n');
+
+      return {
+        id: row.id, // Keep the database UUID as the unique component key and target ID
+        order_number: row.order_number,
+        customerId: addressObj.name || 'Guest', // Map name to customerId for list view
+        customerEmail: addressObj.email || '',
+        customerPhone: addressObj.phone || '',
+        createdAt: row.created_at,
+        date: row.created_at,
+        total: Number(row.total) || 0,
+        subtotal: Number(row.subtotal) || 0,
+        shipping: Number(row.shipping) || 0,
+        tax: Number(row.tax) || 0,
+        paymentStatus: row.payment_status || 'unpaid',
+        fulfillmentStatus: row.status || 'pending', // maps db status ('pending', 'shipped' etc)
+        paymentMethod: row.payment_method || '',
+        trackingNumber: row.tracking_number || '',
+        estimatedDelivery: row.estimated_delivery ? new Date(row.estimated_delivery).toLocaleDateString() : '',
+        shippingAddress: formattedAddress,
+        shippingDetails: addressObj,
+        items: (row.order_items || []).map((item: any) => ({
+          productId: item.product_id,
+          name: item.name,
+          price: Number(item.price) || 0,
+          quantity: Number(item.quantity) || 1,
+          color: item.color,
+          storage: item.storage
+        }))
+      };
+    }) as any[];
   });
 }
 
@@ -233,11 +268,11 @@ export async function createRepairBooking(bookingData: any) {
   return await response.json();
 }
 
-export async function updateRepairStatus(repairId: string, newStatus: string) {
+export async function updateRepairStatus(repairId: string, newStatus: string, deliveryDate?: string) {
   const response = await fetch(`/api/repairs/${repairId}/status`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ status: newStatus })
+    body: JSON.stringify({ status: newStatus, deliveryDate })
   });
 
   if (!response.ok) {

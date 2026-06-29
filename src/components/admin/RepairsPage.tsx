@@ -18,8 +18,63 @@ export function RepairsPage({ onNavigate }: { onNavigate: (view: string) => void
   useEffect(() => {
     const loadRepairs = async () => {
       try {
-        const data = await fetchRepairs();
-        setRepairs(data);
+        setLoading(true);
+        const { data, error } = await supabase
+          .from('repair_bookings')
+          .select('*')
+          .order('created_at', { ascending: false });
+          
+        if (error) {
+          if (error.code === '42P01') {
+            console.warn('Repair bookings table not found. Returning empty list.');
+            setRepairs([]);
+            return;
+          }
+          throw error;
+        }
+
+        console.log("Repair bookings fetched:", data);
+
+        const mappedData: RepairBooking[] = (data || []).map((item: any) => {
+          let parsedNotes: any = {};
+          try {
+            if (item.notes && item.notes.startsWith('{')) {
+              parsedNotes = JSON.parse(item.notes);
+            } else if (item.notes) {
+              const nameMatch = item.notes.match(/Name:\s*(.*)/);
+              const emailMatch = item.notes.match(/Email:\s*(.*)/);
+              const phoneMatch = item.notes.match(/Phone:\s*(.*)/);
+              const deliveryMatch = item.notes.match(/Delivery Date:\s*(.*)/i);
+              if (nameMatch) parsedNotes.contact_name = nameMatch[1].trim();
+              if (emailMatch) parsedNotes.contact_email = emailMatch[1].trim();
+              if (phoneMatch) parsedNotes.contact_phone = phoneMatch[1].trim();
+              if (deliveryMatch) parsedNotes.delivery_date = deliveryMatch[1].trim();
+            }
+          } catch (e) {
+            // ignore
+          }
+
+          return {
+            id: item.booking_number || item.case_id || item.id,
+            deviceType: item.device_type,
+            brandModel: item.brand || item.model || item.brand_model,
+            issue: item.problem_description || item.issue,
+            serviceMode: parsedNotes.service_mode || item.service_mode,
+            date: parsedNotes.scheduled_date || item.scheduled_date || item.date,
+            time: parsedNotes.scheduled_time || item.scheduled_time || item.time,
+            contactName: item.contact_name || parsedNotes.contact_name || 'Unknown Customer',
+            contactEmail: item.contact_email || parsedNotes.contact_email || '',
+            contactPhone: item.contact_phone || parsedNotes.contact_phone || '',
+            notes: item.notes,
+            status: item.status,
+            priceQuote: item.estimated_cost || item.price_quote || 0,
+            createdAt: item.created_at,
+            description: item.problem_description || item.description,
+            deliveryDate: item.delivery_date || parsedNotes.delivery_date || ''
+          };
+        });
+
+        setRepairs(mappedData);
       } catch (error: any) {
         toast.error('Failed to load repairs: ' + error.message);
       } finally {
@@ -29,12 +84,16 @@ export function RepairsPage({ onNavigate }: { onNavigate: (view: string) => void
     loadRepairs();
   }, []);
 
-  const handleUpdateStatus = async (repairId: string, newStatus: string) => {
+  const handleUpdateStatus = async (repairId: string, newStatus: string, deliveryDate?: string) => {
     try {
-      await updateRepairStatus(repairId, newStatus);
+      await updateRepairStatus(repairId, newStatus, deliveryDate);
       toast.success('Repair status updated');
       
-      setRepairs(repairs.map(r => r.id === repairId ? { ...r, status: newStatus } : r));
+      setRepairs(repairs.map(r => r.id === repairId ? { 
+        ...r, 
+        status: newStatus, 
+        deliveryDate: deliveryDate !== undefined ? deliveryDate : r.deliveryDate 
+      } : r));
     } catch (error: any) {
       toast.error(error.message);
     }
@@ -163,7 +222,14 @@ export function RepairsPage({ onNavigate }: { onNavigate: (view: string) => void
                   <td className="px-6 py-4">
                     <select 
                       value={repair.status} 
-                      onChange={e => handleUpdateStatus(repair.id, e.target.value)}
+                      onChange={e => {
+                        const newStatus = e.target.value;
+                        if (['Accepted', 'In Progress', 'Done'].includes(newStatus)) {
+                          setSelectedRepair({ ...repair, status: newStatus });
+                        } else {
+                          handleUpdateStatus(repair.id, newStatus);
+                        }
+                      }}
                       className={`px-3 py-1 rounded-full text-xs font-medium capitalize outline-none cursor-pointer appearance-none ${getStatusBadgeClass(repair.status)}`}
                     >
                       <option value="Pending">Pending</option>
@@ -176,7 +242,7 @@ export function RepairsPage({ onNavigate }: { onNavigate: (view: string) => void
                   <td className="px-6 py-4 text-right flex justify-end gap-2 items-center">
                     {repair.status === 'Pending' && (
                       <>
-                        <button onClick={() => handleUpdateStatus(repair.id, 'Accepted')} className="p-1.5 bg-admin-teal-bg text-admin-primary hover:bg-admin-primary hover:text-white rounded transition-colors cursor-pointer" title="Accept Request">
+                        <button onClick={() => setSelectedRepair({ ...repair, status: 'Accepted' })} className="p-1.5 bg-admin-teal-bg text-admin-primary hover:bg-admin-primary hover:text-white rounded transition-colors cursor-pointer" title="Accept Request">
                           <Check className="w-4 h-4" />
                         </button>
                         <button onClick={() => handleUpdateStatus(repair.id, 'Declined')} className="p-1.5 bg-admin-danger-bg text-admin-danger hover:bg-admin-danger hover:text-white rounded transition-colors cursor-pointer" title="Decline Request">
@@ -202,7 +268,23 @@ export function RepairsPage({ onNavigate }: { onNavigate: (view: string) => void
   );
 }
 
-function RepairModal({ repair, onClose, onUpdateStatus }: { repair: RepairBooking; onClose: () => void; onUpdateStatus: (id: string, status: string) => void }) {
+function RepairModal({ 
+  repair, 
+  onClose, 
+  onUpdateStatus 
+}: { 
+  repair: RepairBooking; 
+  onClose: () => void; 
+  onUpdateStatus: (id: string, status: string, deliveryDate?: string) => void 
+}) {
+  const [localStatus, setLocalStatus] = useState(repair.status);
+  const [deliveryDate, setDeliveryDate] = useState(repair.deliveryDate || '');
+
+  const handleSave = () => {
+    onUpdateStatus(repair.id, localStatus, ['Accepted', 'In Progress', 'Done'].includes(localStatus) ? deliveryDate : undefined);
+    onClose();
+  };
+
   return (
     <div className="fixed inset-0 z-50 bg-admin-sidebar/40 backdrop-blur-sm flex items-center justify-center p-4">
       <div className="bg-admin-card rounded-xl p-8 max-w-2xl w-full max-h-[90vh] overflow-y-auto border border-admin-border shadow-2xl">
@@ -249,31 +331,44 @@ function RepairModal({ repair, onClose, onUpdateStatus }: { repair: RepairBookin
         </div>
 
         <div className="space-y-4 border-t border-admin-border pt-6 mt-6">
-          <h3 className="font-medium text-admin-text">Status Management</h3>
-          <div className="flex flex-wrap gap-3">
-            <select 
-              value={repair.status} 
-              onChange={e => {
-                onUpdateStatus(repair.id, e.target.value);
-                onClose();
-              }}
-              className="px-4 py-2 rounded-lg border border-admin-border bg-white text-sm font-medium focus:outline-none focus:border-admin-primary"
-            >
-              <option value="Pending">Pending</option>
-              <option value="Accepted">Accepted</option>
-              <option value="In Progress">In Progress</option>
-              <option value="Done">Done</option>
-              <option value="Declined">Declined</option>
-            </select>
+          <h3 className="font-medium text-admin-text">Status & Delivery Details</h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <label className="block text-xs font-medium text-admin-muted">Fulfillment Status</label>
+              <select 
+                value={localStatus} 
+                onChange={e => setLocalStatus(e.target.value)}
+                className="w-full px-4 py-2 rounded-lg border border-admin-border bg-white text-sm font-medium focus:outline-none focus:border-admin-primary text-admin-text cursor-pointer"
+              >
+                <option value="Pending">Pending</option>
+                <option value="Accepted">Accepted (Approved)</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Done">Done (Ready for Pickup)</option>
+                <option value="Declined">Declined</option>
+              </select>
+            </div>
+
+            {['Accepted', 'In Progress', 'Done'].includes(localStatus) && (
+              <div className="space-y-1.5">
+                <label className="block text-xs font-medium text-admin-muted">Delivery / Ready Date</label>
+                <input 
+                  type="date" 
+                  value={deliveryDate}
+                  onChange={e => setDeliveryDate(e.target.value)}
+                  className="w-full px-4 py-2 rounded-lg border border-admin-border bg-white text-sm font-medium focus:outline-none focus:border-admin-primary text-admin-text cursor-pointer"
+                />
+              </div>
+            )}
           </div>
           
           <div className="mt-4 p-4 bg-admin-bg rounded-lg border border-admin-border text-sm text-admin-muted">
-            <p><strong>Note:</strong> Email notifications will be integrated here later. For now, changes are only saved to the database.</p>
+            <p><strong>Note:</strong> Saving will update the customer tracking status. An approval email with the delivery date will be sent in background stubs.</p>
           </div>
         </div>
 
         <div className="mt-8 flex justify-end gap-3 border-t border-admin-border pt-6">
-          <button onClick={onClose} className="px-5 py-2.5 rounded-lg bg-white border border-admin-border text-admin-text font-medium hover:bg-admin-bg transition-colors cursor-pointer">Close</button>
+          <button onClick={onClose} className="px-5 py-2.5 rounded-lg bg-white border border-admin-border text-admin-text font-medium hover:bg-admin-bg transition-colors cursor-pointer">Cancel</button>
+          <button onClick={handleSave} className="px-5 py-2.5 rounded-lg bg-admin-sidebar text-white font-medium hover:bg-admin-sidebar/80 transition-colors cursor-pointer">Save Changes</button>
         </div>
       </div>
     </div>

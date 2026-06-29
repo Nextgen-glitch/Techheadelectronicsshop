@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useMemo, FormEvent } from 'react';
+import React, { useState, useMemo, FormEvent, useEffect } from 'react';
 import { 
   Lock, CreditCard, ChevronRight, CheckCircle, ArrowLeft, 
   Plus, Sparkles, ClipboardCheck, ArrowRight,
@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { CartItem, Product, ColorSwatch } from '../types';
 import ProductImage from './ProductImage';
+import { supabase } from '../supabaseClient';
 
 interface CheckoutViewProps {
   cartItems: CartItem[];
@@ -44,15 +45,42 @@ export default function CheckoutView({
   // Generated attributes
   const [generatedOrderId, setGeneratedOrderId] = useState('');
   const [validationError, setValidationError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+
+  const [storeSettings, setStoreSettings] = useState<any>({
+    taxRate: 0,
+    freeShippingThreshold: 0
+  });
+
+  useEffect(() => {
+    async function loadSettings() {
+      try {
+        const { data, error } = await supabase
+          .from('website_settings')
+          .select('settings')
+          .eq('id', 'general')
+          .single();
+        if (data && data.settings) {
+          setStoreSettings(data.settings);
+        }
+      } catch (err) {
+        console.error('Error loading store settings in CheckoutView:', err);
+      }
+    }
+    loadSettings();
+  }, []);
 
   // Calculations
   const calculations = useMemo(() => {
     const subtotal = cartItems.reduce((acc, item) => acc + (item.product.price * item.quantity), 0);
-    const shipping = subtotal > 350 ? 0 : 12;
-    const tax = Math.round(subtotal * 0.08);
+    const threshold = Number(storeSettings.freeShippingThreshold) || 0;
+    const taxRatePercent = Number(storeSettings.taxRate) || 0;
+
+    const shipping = threshold > 0 ? (subtotal >= threshold ? 0 : 12) : 0;
+    const tax = taxRatePercent > 0 ? Math.round(subtotal * (taxRatePercent / 100)) : 0;
     const total = subtotal + shipping + tax;
     return { subtotal, shipping, tax, total };
-  }, [cartItems]);
+  }, [cartItems, storeSettings]);
 
   const handleStep1Submit = (e: FormEvent) => {
     e.preventDefault();
@@ -74,7 +102,7 @@ export default function CheckoutView({
     setStep(3);
   };
 
-  const handleStep3Submit = (e: FormEvent) => {
+  const handleStep3Submit = async (e: FormEvent) => {
     e.preventDefault();
     if (!cardName.trim() || !cardNumber.trim() || !cardExpiry.trim() || !cardCVV.trim()) {
       setValidationError('Please populate credit card transaction fields.');
@@ -82,46 +110,100 @@ export default function CheckoutView({
     }
 
     setValidationError('');
-    
-    // Generate a unique beautiful techhead receipt code
-    const uniqueReceiptCode = `TH-2026-${Math.floor(1000 + Math.random() * 9000)}-${Math.random().toString(36).substring(3, 7).toUpperCase()}`;
-    setGeneratedOrderId(uniqueReceiptCode);
+    setSubmitting(true);
 
-    // Save mock order globally in App.tsx state
-    const simulatedOrder = {
-      id: uniqueReceiptCode,
-      date: new Date().toLocaleDateString(),
-      items: cartItems.map(item => ({
-        productId: item.product.id,
-        name: item.product.name,
-        image: item.product.images[0],
-        price: item.product.price,
-        quantity: item.quantity,
-        color: item.selectedColor.name,
-        storage: item.selectedStorage
-      })),
-      subtotal: calculations.subtotal,
-      shipping: calculations.shipping,
-      tax: calculations.tax,
-      discount: 0,
-      total: calculations.total,
-      shippingAddress: {
-        name: `${firstName} ${lastName}`,
-        email: email,
-        phone: phone,
-        address: address,
-        city: city,
-        postalCode: postalCode,
-        country: 'United States'
-      },
-      paymentMethod: `Credit Card (•••• •••• •••• ${cardNumber.slice(-4) || '1234'})`,
-      status: 'Order Placed',
-      trackingNumber: `TH-TRACK-${Math.floor(500000 + Math.random() * 400000)}`,
-      estimatedDelivery: new Date(Date.now() + 5 * 24 * 60 * 60 * 1000).toLocaleDateString()
-    };
+    try {
+      // Generate unique beautiful order fields
+      const uniqueReceiptCode = `ORD-${Math.floor(100000 + Math.random() * 900000)}`;
+      const trackingNumber = `TH-TRACK-${Math.floor(500000 + Math.random() * 400000)}`;
+      const estimatedDelivery = new Date(Date.now() + 5 * 24 * 60 * 60 * 1000).toISOString();
 
-    onCompleteCheckout(uniqueReceiptCode, simulatedOrder);
-    setStep(4); // Trigger beautiful confirmation panel
+      const orderPayload = {
+        order_number: uniqueReceiptCode,
+        status: 'pending',
+        payment_status: 'unpaid',
+        fulfillment_status: 'unfulfilled',
+        subtotal: calculations.subtotal,
+        tax: calculations.tax,
+        discount: 0,
+        total: calculations.total,
+        shipping_address: {
+          name: `${firstName} ${lastName}`,
+          email: email,
+          phone: phone,
+          address: address,
+          city: city,
+          postalCode: postalCode,
+          country: 'United States'
+        },
+        payment_method: `Credit Card (•••• •••• •••• ${cardNumber.slice(-4) || '1234'})`,
+        tracking_number: trackingNumber,
+        estimated_delivery: estimatedDelivery,
+        items: cartItems.map(item => ({
+          productId: item.product.id,
+          name: item.product.name,
+          price: item.product.price,
+          quantity: item.quantity,
+          color: item.selectedColor.name,
+          storage: item.selectedStorage
+        }))
+      };
+
+      const response = await fetch('/api/orders', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ order: orderPayload })
+      });
+
+      if (!response.ok) {
+        const errData = await response.json();
+        throw new Error(errData.error || 'Failed to save order to database');
+      }
+
+      setGeneratedOrderId(uniqueReceiptCode);
+
+      const simulatedOrder = {
+        id: uniqueReceiptCode,
+        date: new Date().toLocaleDateString(),
+        items: cartItems.map(item => ({
+          productId: item.product.id,
+          name: item.product.name,
+          image: item.product.images[0],
+          price: item.product.price,
+          quantity: item.quantity,
+          color: item.selectedColor.name,
+          storage: item.selectedStorage
+        })),
+        subtotal: calculations.subtotal,
+        shipping: calculations.shipping,
+        tax: calculations.tax,
+        discount: 0,
+        total: calculations.total,
+        shippingAddress: {
+          name: `${firstName} ${lastName}`,
+          email: email,
+          phone: phone,
+          address: address,
+          city: city,
+          postalCode: postalCode,
+          country: 'United States'
+        },
+        paymentMethod: `Credit Card (•••• •••• •••• ${cardNumber.slice(-4) || '1234'})`,
+        status: 'pending',
+        trackingNumber: trackingNumber,
+        estimatedDelivery: new Date(estimatedDelivery).toLocaleDateString()
+      };
+
+      onCompleteCheckout(uniqueReceiptCode, simulatedOrder);
+      setStep(4); // Trigger beautiful confirmation panel
+    } catch (err: any) {
+      console.error('Error placing order:', err);
+      setValidationError(err.message || 'Error processing payment. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const handleFinishAndClear = () => {
@@ -404,10 +486,11 @@ export default function CheckoutView({
               <button 
                 type="submit"
                 id="checkout-payment-btn"
-                className="flex-[2] py-4 bg-brand-success text-brand-primary-text hover:bg-emerald-400 text-xs font-extrabold rounded-full active:scale-95 transition-all text-center flex items-center justify-center gap-1.5 cursor-pointer shadow-heavy"
+                disabled={submitting}
+                className="flex-[2] py-4 bg-brand-success text-brand-primary-text hover:bg-emerald-400 disabled:opacity-50 text-xs font-extrabold rounded-full active:scale-95 transition-all text-center flex items-center justify-center gap-1.5 cursor-pointer shadow-heavy"
               >
                 <Lock className="w-3.5 h-3.5 text-brand-primary-text" />
-                Pay Now — ${calculations.total}
+                {submitting ? 'Processing...' : `Pay Now — $${calculations.total}`}
               </button>
             </div>
           </form>
@@ -542,12 +625,12 @@ function OrdersSidebarCalculations({ calculations, items }: { calculations: any,
         <div className="flex justify-between">
           <span>Shipping</span>
           <span className="font-mono text-brand-primary-text font-bold">
-            {calculations.shipping === 0 ? 'FREE' : `$${calculations.shipping}`}
+            {calculations.shipping === 0 ? (Number(storeSettings.freeShippingThreshold) > 0 ? 'FREE' : '$0.00') : `$${calculations.shipping}`}
           </span>
         </div>
         <div className="flex justify-between">
-          <span>Estimated Tax</span>
-          <span className="font-mono text-brand-primary-text font-bold">${calculations.tax}</span>
+          <span>Estimated Tax ({storeSettings.taxRate || 0}%)</span>
+          <span className="font-mono text-brand-primary-text font-bold">${calculations.tax.toFixed(2)}</span>
         </div>
         <div className="flex justify-between text-sm font-extrabold text-brand-primary-text pt-2 leading-none border-t border-black/[0.04]">
           <span>Total</span>

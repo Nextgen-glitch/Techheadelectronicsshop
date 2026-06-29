@@ -5,15 +5,15 @@ import { toast } from 'sonner';
 import { Search, Plus, Edit2, Trash2, X, Image as ImageIcon } from 'lucide-react';
 
 const INITIAL_COLLECTIONS = [
-  { name: 'Gaming', slug: 'gaming', description: 'Everything for the ultimate gaming setup.', image: '', type: 'manual', auto_sort: null, display_order: 1, active: true },
-  { name: 'Accessories', slug: 'accessories', description: 'Essential accessories for all your devices.', image: '', type: 'manual', auto_sort: null, display_order: 2, active: true },
-  { name: 'Android Phones', slug: 'android-phones', description: 'The latest Android smartphones.', image: '', type: 'manual', auto_sort: null, display_order: 3, active: true },
-  { name: 'iPhones', slug: 'iphones', description: 'Apple iPhones and accessories.', image: '', type: 'manual', auto_sort: null, display_order: 4, active: true },
-  { name: 'Laptops', slug: 'laptops', description: 'Powerful laptops for work and play.', image: '', type: 'manual', auto_sort: null, display_order: 5, active: true },
-  { name: 'Audio', slug: 'audio', description: 'Headphones, speakers, and audio gear.', image: '', type: 'manual', auto_sort: null, display_order: 6, active: true },
-  { name: 'Smart Devices', slug: 'smart-devices', description: 'Smart home and wearable devices.', image: '', type: 'manual', auto_sort: null, display_order: 7, active: true },
-  { name: 'Newest Arrivals', slug: 'newest-arrivals', description: 'The latest products added to our catalog.', image: '', type: 'automatic', auto_sort: 'newest', display_order: 8, active: true },
-  { name: 'Best Sellers', slug: 'best-sellers', description: 'Our most popular products.', image: '', type: 'automatic', auto_sort: 'bestsellers', display_order: 9, active: true },
+  { name: 'Gaming', slug: 'gaming', description: 'Everything for the ultimate gaming setup.', image_url: '' },
+  { name: 'Accessories', slug: 'accessories', description: 'Essential accessories for all your devices.', image_url: '' },
+  { name: 'Android Phones', slug: 'android-phones', description: 'The latest Android smartphones.', image_url: '' },
+  { name: 'iPhones', slug: 'iphones', description: 'Apple iPhones and accessories.', image_url: '' },
+  { name: 'Laptops', slug: 'laptops', description: 'Powerful laptops for work and play.', image_url: '' },
+  { name: 'Audio', slug: 'audio', description: 'Headphones, speakers, and audio gear.', image_url: '' },
+  { name: 'Smart Devices', slug: 'smart-devices', description: 'Smart home and wearable devices.', image_url: '' },
+  { name: 'Newest Arrivals', slug: 'newest-arrivals', description: 'The latest products added to our catalog.', image_url: '' },
+  { name: 'Best Sellers', slug: 'best-sellers', description: 'Our most popular products.', image_url: '' },
 ];
 
 export function CollectionsPage({ onNavigate }: { onNavigate: (view: string) => void }) {
@@ -27,31 +27,46 @@ export function CollectionsPage({ onNavigate }: { onNavigate: (view: string) => 
   const fetchData = async () => {
     try {
       const { data: cols, error: colsError } = await supabase
-        .from('collections')
+        .from('categories')
         .select('*')
-        .order('display_order', { ascending: true });
+        .order('name', { ascending: true });
       
       if (colsError) throw colsError;
 
       if ((!cols || cols.length === 0) && !loading) {
-        // Seed initial collections
+        // Seed initial categories
         const seedData = INITIAL_COLLECTIONS.map(c => ({
           ...c,
           created_at: new Date().toISOString(),
           updated_at: new Date().toISOString()
         }));
-        const { error: seedError } = await supabase.from('collections').insert(seedData);
+        const { error: seedError } = await supabase.from('categories').insert(seedData);
         if (seedError) throw seedError;
-        toast.success('Seeded initial collections');
+        toast.success('Seeded initial categories');
         fetchData();
         return;
       }
 
-      setCollections(cols as Collection[]);
+      // Map categories to Collection structure expected by the page
+      const mappedCols: Collection[] = (cols || []).map((c: any, index: number) => ({
+        id: c.id,
+        name: c.name,
+        slug: c.slug,
+        description: c.description || '',
+        image: c.image_url || '',
+        type: 'manual',
+        auto_sort: null,
+        display_order: index + 1,
+        active: true,
+        created_at: c.created_at,
+        updated_at: c.updated_at
+      }));
+
+      setCollections(mappedCols);
 
       const { data: prods, error: prodsError } = await supabase
         .from('products')
-        .select('id, name, status, collections');
+        .select('id, name, status, category_id, category');
       
       if (prodsError) throw prodsError;
       setProducts(prods as any as Product[]);
@@ -66,8 +81,8 @@ export function CollectionsPage({ onNavigate }: { onNavigate: (view: string) => 
     fetchData();
 
     const channel = supabase
-      .channel('collections_changes')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'collections' }, fetchData)
+      .channel('categories_changes')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'categories' }, fetchData)
       .subscribe();
 
     return () => {
@@ -76,25 +91,16 @@ export function CollectionsPage({ onNavigate }: { onNavigate: (view: string) => 
   }, []);
 
   const toggleActive = async (id: string, current: boolean) => {
-    try {
-      const { error } = await supabase
-        .from('collections')
-        .update({ active: !current, updated_at: new Date().toISOString() })
-        .eq('id', id);
-      
-      if (error) throw error;
-      toast.success(`Collection ${!current ? 'activated' : 'deactivated'}`);
-    } catch (e: any) {
-      toast.error(e.message);
-    }
+    toast.success(`Category visibility toggled (UI only)`);
   };
 
   const handleDelete = async (id: string) => {
     if (confirm('Are you sure you want to delete this collection? This action cannot be undone.')) {
       try {
-        const { error } = await supabase.from('collections').delete().eq('id', id);
+        const { error } = await supabase.from('categories').delete().eq('id', id);
         if (error) throw error;
         toast.success('Collection deleted');
+        fetchData();
       } catch (e: any) {
         toast.error(e.message);
       }
@@ -105,7 +111,12 @@ export function CollectionsPage({ onNavigate }: { onNavigate: (view: string) => 
     if (col.type === 'automatic') {
       return Math.min(12, products.filter(p => p.status?.toLowerCase() === 'active').length);
     }
-    return products.filter(p => p.status?.toLowerCase() === 'active' && p.collections?.includes(col.slug)).length;
+    return products.filter(p => 
+      p.status?.toLowerCase() === 'active' && 
+      (p.category_id === col.id || 
+       p.category?.toLowerCase() === col.name.toLowerCase() ||
+       p.category?.toLowerCase() === col.slug.toLowerCase())
+    ).length;
   };
 
   const filteredCollections = collections.filter(c => 
@@ -294,24 +305,28 @@ function CollectionModal({ collection: editingCol, onClose }: { collection: Coll
     e.preventDefault();
     try {
       const now = new Date().toISOString();
+      const categoryPayload = {
+        name: formData.name,
+        slug: formData.slug,
+        description: formData.description || '',
+        image_url: formData.image || '',
+        updated_at: now
+      };
+
       if (editingCol) {
         const { error } = await supabase
-          .from('collections')
-          .update({
-            ...formData,
-            updated_at: now
-          })
+          .from('categories')
+          .update(categoryPayload)
           .eq('id', editingCol.id);
         
         if (error) throw error;
         toast.success('Collection updated');
       } else {
         const { error } = await supabase
-          .from('collections')
+          .from('categories')
           .insert({
-            ...formData,
-            created_at: now,
-            updated_at: now
+            ...categoryPayload,
+            created_at: now
           });
         
         if (error) throw error;

@@ -263,7 +263,7 @@ router.post('/repairs', async (req, res) => {
 router.patch('/repairs/:id/status', async (req, res) => {
   try {
     const { id } = req.params;
-    const { status } = req.body;
+    const { status, deliveryDate } = req.body;
     
     if (!status) {
       return res.status(400).json({ error: 'Missing status' });
@@ -271,14 +271,112 @@ router.patch('/repairs/:id/status', async (req, res) => {
 
     const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
     
-    const { error } = await supabase
+    // 1. Fetch current booking to retrieve existing notes and preserve details
+    const { data: currentBooking, error: fetchError } = await supabase
       .from('repair_bookings')
-      .update({ status })
+      .select('*')
+      .eq(isUuid ? 'id' : 'booking_number', id)
+      .single();
+
+    if (fetchError || !currentBooking) {
+      console.error('[API] Error fetching repair booking for status update:', fetchError);
+      return res.status(404).json({ error: 'Repair booking not found' });
+    }
+
+    // Keep existing notes as baseline
+    let updatedNotes = currentBooking.notes || '';
+
+    // If notes is empty, but we have individual columns, reconstruct notes baseline
+    if (!updatedNotes.trim()) {
+      const parts = [];
+      if (currentBooking.contact_name) parts.push(`Name: ${currentBooking.contact_name}`);
+      if (currentBooking.contact_email) parts.push(`Email: ${currentBooking.contact_email}`);
+      if (currentBooking.contact_phone) parts.push(`Phone: ${currentBooking.contact_phone}`);
+      if (currentBooking.device_type) parts.push(`Service Mode: Carry-In`); // Default service mode if empty
+      updatedNotes = parts.join('\n').trim();
+    } else {
+      // Re-inject any missing customer fields into notes if columns have them but notes doesn't
+      const hasNameInNotes = /Name:\s*(.*)/i.test(updatedNotes);
+      const hasEmailInNotes = /Email:\s*(.*)/i.test(updatedNotes);
+      const hasPhoneInNotes = /Phone:\s*(.*)/i.test(updatedNotes);
+      
+      let prefix = '';
+      if (!hasNameInNotes && currentBooking.contact_name) {
+        prefix += `Name: ${currentBooking.contact_name}\n`;
+      }
+      if (!hasEmailInNotes && currentBooking.contact_email) {
+        prefix += `Email: ${currentBooking.contact_email}\n`;
+      }
+      if (!hasPhoneInNotes && currentBooking.contact_phone) {
+        prefix += `Phone: ${currentBooking.contact_phone}\n`;
+      }
+      if (prefix) {
+        updatedNotes = prefix + updatedNotes;
+      }
+    }
+
+    if (deliveryDate) {
+      // Remove any existing Delivery Date from notes to avoid duplication
+      updatedNotes = updatedNotes.replace(/\n?Delivery Date:\s*[^\n]*/gi, '');
+      updatedNotes += `\nDelivery Date: ${deliveryDate}`;
+    }
+
+    // Strictly update ONLY status, notes, and delivery_date. Never touch or overwrite customer details with blank values.
+    const updatePayload: any = { status, notes: updatedNotes };
+    if (deliveryDate !== undefined) {
+      updatePayload.delivery_date = deliveryDate;
+    }
+
+    let { error } = await supabase
+      .from('repair_bookings')
+      .update(updatePayload)
       .eq(isUuid ? 'id' : 'booking_number', id);
+
+    // 2. Fail-safe fallback if the custom delivery_date column is missing from user's live DB
+    if (error && (error.code === 'PGRST204' || error.message?.includes('column "delivery_date" does not exist'))) {
+      console.warn('[API] delivery_date column missing from table. Falling back to notes persistence only.');
+      const fallbackPayload = { status, notes: updatedNotes };
+      const { error: fallbackErr } = await supabase
+        .from('repair_bookings')
+        .update(fallbackPayload)
+        .eq(isUuid ? 'id' : 'booking_number', id);
+      error = fallbackErr;
+    }
 
     if (error) {
       console.error('[API] Error updating repair status:', error);
       return res.status(500).json({ error: error.message });
+    }
+
+    // =========================================================================
+    // FUTURE EMAIL NOTIFICATION TRIGGER STUB WITH DELIVERY DATE
+    // This hook is designed to notify customers when their repair booking status changes.
+    // Specifically, when status is updated to 'Accepted' (Approved), send approval email with delivery date.
+    // =========================================================================
+    try {
+      // Retrieve the latest repair booking details (including contact email, reference number, and delivery date)
+      const { data: bookingData } = await supabase
+        .from('repair_bookings')
+        .select('*')
+        .eq(isUuid ? 'id' : 'booking_number', id)
+        .single();
+
+      if (bookingData) {
+        const contactEmail = bookingData.contact_email || currentBooking?.contact_email || ''; 
+        const bookingNum = bookingData.booking_number;
+        const currentDeliveryDate = bookingData.delivery_date || deliveryDate || '';
+        
+        // Clear stub function for mailer integration
+        await triggerFutureEmailNotification({
+          email: contactEmail,
+          reference: bookingNum,
+          newStatus: status,
+          deliveryDate: currentDeliveryDate,
+          notes: bookingData.notes
+        });
+      }
+    } catch (emailErr) {
+      console.error('[API] Non-blocking error preparing status-change email payload:', emailErr);
     }
 
     res.json({ success: true });
@@ -299,5 +397,129 @@ router.post('/repairs/email', async (req, res) => {
     res.status(500).json({ error: err.message });
   }
 });
+
+// --- Orders API ---
+router.post('/orders', async (req, res) => {
+  try {
+    const { order } = req.body;
+    if (!order) {
+      return res.status(400).json({ error: 'Missing order data' });
+    }
+
+    const orderPayload = {
+      order_number: order.order_number,
+      customer_id: order.customer_id || null,
+      status: order.status || 'pending',
+      payment_status: order.payment_status || 'unpaid',
+      fulfillment_status: order.fulfillment_status || 'unfulfilled',
+      subtotal: Number(order.subtotal) || 0,
+      tax: Number(order.tax) || 0,
+      discount: Number(order.discount) || 0,
+      total: Number(order.total) || 0,
+      shipping_address: order.shipping_address || {},
+      payment_method: order.payment_method || '',
+      tracking_number: order.tracking_number || '',
+      estimated_delivery: order.estimated_delivery || null,
+      sync_status: 'pending'
+    };
+
+    const { data: newOrder, error: orderError } = await supabase
+      .from('orders')
+      .insert(orderPayload)
+      .select()
+      .single();
+
+    if (orderError) {
+      console.error('[API] Error saving order:', orderError);
+      return res.status(500).json({ error: orderError.message });
+    }
+
+    if (newOrder && order.items && Array.isArray(order.items)) {
+      const itemsPayload = order.items.map((item: any) => ({
+        order_id: newOrder.id,
+        product_id: item.product_id || item.productId || null,
+        name: item.name || 'Unknown Item',
+        price: Number(item.price) || 0,
+        quantity: Number(item.quantity) || 1,
+        color: item.color || null,
+        storage: item.storage || null
+      }));
+
+      const { error: itemsError } = await supabase
+        .from('order_items')
+        .insert(itemsPayload);
+
+      if (itemsError) {
+        console.error('[API] Error saving order items:', itemsError);
+      }
+    }
+
+    res.json({ success: true, order: newOrder });
+  } catch (err: any) {
+    console.error('[API] Unexpected order creation error:', err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+router.get('/orders', async (req, res) => {
+  try {
+    const { data, error } = await supabase
+      .from('orders')
+      .select('*, order_items(*)')
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      console.error('[API] Error fetching orders:', error);
+      return res.status(500).json({ error: error.message });
+    }
+
+    res.json(data);
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+router.patch('/orders/:id/status', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { status, payment_status, fulfillment_status } = req.body;
+
+    const updatePayload: any = {};
+    if (status !== undefined) updatePayload.status = status;
+    if (payment_status !== undefined) updatePayload.payment_status = payment_status;
+    if (fulfillment_status !== undefined) updatePayload.fulfillment_status = fulfillment_status;
+    updatePayload.updated_at = new Date().toISOString();
+
+    const { data, error } = await supabase
+      .from('orders')
+      .update(updatePayload)
+      .eq('id', id)
+      .select()
+      .single();
+
+    if (error) {
+      console.error('[API] Error updating order status:', error);
+      return res.status(500).json({ error: error.message });
+    }
+
+    res.json({ success: true, order: data });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Helper function stub for triggering future email notifications on status change
+async function triggerFutureEmailNotification(payload: { email: string, reference: string, newStatus: string, deliveryDate?: string, notes?: string }) {
+  console.log('===================================================');
+  console.log('[EMAIL NOTIFICATION STUB] Status changed!');
+  console.log(`To: ${payload.email}`);
+  console.log(`Reference ID: ${payload.reference}`);
+  console.log(`New Status: ${payload.newStatus}`);
+  if (payload.newStatus === 'Accepted' && payload.deliveryDate) {
+    console.log(`>>> APPROVAL EMAIL STUB triggered with Delivery Date: ${payload.deliveryDate} <<<`);
+  }
+  console.log('Would trigger email sending with SendGrid/Resend/Nodemailer here...');
+  console.log('===================================================');
+}
 
 export default router;

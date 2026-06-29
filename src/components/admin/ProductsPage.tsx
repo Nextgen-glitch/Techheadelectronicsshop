@@ -6,6 +6,7 @@ import { ProductForm } from './ProductForm';
 import { Plus, Trash2, Edit2, Upload, Download, RefreshCw, AlertCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import { fetchProducts } from '../../lib/dataService';
+import ProductImage from '../ProductImage';
 
 export function ProductsPage({ onNavigate }: { onNavigate: (view: string) => void }) {
   const [products, setProducts] = useState<Product[]>([]);
@@ -218,7 +219,12 @@ export function ProductsPage({ onNavigate }: { onNavigate: (view: string) => voi
   };
 
   const columns = [
-    { header: 'Image', accessor: (p: Product) => p.images && p.images[0] ? <img src={p.images[0]} alt={p.name} className="w-10 h-10 rounded-lg object-cover border border-admin-border" /> : <div className="w-10 h-10 rounded-lg bg-admin-bg border border-admin-border" /> },
+    { header: 'Image', accessor: (p: Product) => (
+        <div className="w-10 h-10 shrink-0">
+          <ProductImage product={p} className="w-full h-full rounded-lg object-cover border border-admin-border" />
+        </div>
+      ) 
+    },
     { header: 'Name', accessor: (p: Product) => <span className="font-medium text-admin-text">{p.name}</span> },
     { header: 'SKU', accessor: (p: Product) => <span className="text-admin-muted font-mono">{p.sku}</span> },
     { header: 'Category', accessor: (p: Product) => p.category },

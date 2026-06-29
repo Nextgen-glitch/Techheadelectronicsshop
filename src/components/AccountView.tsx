@@ -9,6 +9,7 @@ import {
   Trash2, ShoppingBag, Eye, Calendar, Clock, Sparkles, AlertCircle, HelpCircle
 } from 'lucide-react';
 import { Order, RepairBooking, Product } from '../types';
+import ProductImage from './ProductImage';
 
 interface AccountViewProps {
   orders: Order[];
@@ -294,7 +295,7 @@ export default function AccountView({
                 >
                   <div>
                     <div className="relative h-44 rounded-xl overflow-hidden bg-[#FAFAF8]">
-                      <img src={prod.images[0]} alt={prod.name} className="w-full h-full object-cover group-hover:scale-103 duration-300" />
+                      <ProductImage product={prod} className="w-full h-full object-cover group-hover:scale-103 duration-300" />
                       <button
                         onClick={() => onRemoveFromWishlist(prod)}
                         className="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-white/95 backdrop-blur-sm border border-black/5 flex items-center justify-center text-red-400 hover:bg-white active:scale-90"

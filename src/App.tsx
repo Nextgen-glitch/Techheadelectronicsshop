@@ -30,6 +30,7 @@ import ContactView from './components/ContactView';
 import AdminDashboard from './components/AdminDashboard';
 import CollectionDetailView from './components/CollectionDetailView';
 import SplashScreen from './components/SplashScreen';
+import ProductImage from './components/ProductImage';
 import { fetchProducts, fetchRepairs, fetchOrders, createOrder } from './lib/dataService';
 
 export default function App() {
@@ -789,7 +790,9 @@ export default function App() {
                 ) : (
                   cart.map((item, idx) => (
                      <div key={idx} className="flex gap-4 pt-4 leading-tight text-xs items-center justify-between text-left">
-                      <img src={item.product.images[0]} alt="" className="w-14 h-14 object-cover rounded-lg bg-neutral-50 border border-black/5 shrink-0" />
+                      <div className="w-14 h-14 shrink-0">
+                        <ProductImage product={item.product} className="w-full h-full object-cover rounded-lg bg-neutral-50 border border-black/5" />
+                      </div>
                       <div className="flex-1 min-w-0">
                         <h4 className="font-bold text-stone-950 truncate">{item.product.name}</h4>
                         <span className="text-[10px] font-bold text-brand-muted uppercase tracking-wider block mt-0.5">
@@ -955,7 +958,9 @@ export default function App() {
                       }}
                       className="flex items-center gap-3.5 p-2 rounded-xl hover:bg-stone-50 cursor-pointer transition-colors"
                     >
-                      <img src={prod.images?.[0] || 'https://via.placeholder.com/150'} alt="" className="w-10 h-10 object-cover rounded-lg border border-black/5 bg-neutral-50" />
+                      <div className="w-10 h-10 shrink-0">
+                        <ProductImage product={prod} className="w-full h-full object-cover rounded-lg border border-black/5 bg-neutral-50" />
+                      </div>
                       <div>
                         <div className="text-xs font-bold text-stone-950">{prod.name}</div>
                         <div className="text-[10px] text-[#1687C7] font-mono font-bold">${prod.price}</div>

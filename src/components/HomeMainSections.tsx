@@ -6,6 +6,7 @@ import {
   Watch, MousePointer2, Flame, Sparkles, Box
 } from 'lucide-react';
 import { Product } from '../types';
+import ProductImage from './ProductImage';
 
 interface SectionProps {
   products: Product[];
@@ -31,17 +32,10 @@ const ProductCard = ({ product, onNavigate, badge }: { product: Product, onNavig
       className="min-w-[230px] flex-shrink-0 group cursor-pointer"
     >
       <div className="relative aspect-square bg-[#F4F6F8] rounded-2xl overflow-hidden mb-3 border border-black/5 transition-all group-hover:shadow-md">
-        {product.images && product.images[0] ? (
-          <img 
-            src={product.images[0]} 
-            alt={product.name} 
-            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-          />
-        ) : (
-          <div className="w-full h-full flex items-center justify-center text-brand-muted">
-            <Package className="w-12 h-12 opacity-20" />
-          </div>
-        )}
+        <ProductImage 
+          product={product} 
+          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" 
+        />
         
         {badge && (
           <div className={`absolute top-3 left-3 px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider text-white shadow-sm ${badge.color}`}>

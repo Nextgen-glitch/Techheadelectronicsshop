@@ -10,6 +10,7 @@ import {
   ShieldCheck, HelpCircle, Truck, ShoppingBag
 } from 'lucide-react';
 import { CartItem, Product, ColorSwatch } from '../types';
+import ProductImage from './ProductImage';
 
 interface CheckoutViewProps {
   cartItems: CartItem[];
@@ -519,7 +520,9 @@ function OrdersSidebarCalculations({ calculations, items }: { calculations: any,
       <div className="space-y-3 overflow-y-auto max-h-52 divide-y divide-black/[0.04]">
         {items.map((item, idx) => (
           <div key={idx} className="flex gap-3 pt-2.5 items-center justify-between text-xs">
-            <img src={item.product.images[0]} alt={item.product.name} className="w-10 h-10 object-cover rounded-lg bg-white border border-black/5 shrink-0" />
+            <div className="w-10 h-10 shrink-0">
+              <ProductImage product={item.product} className="w-full h-full object-cover rounded-lg bg-white border border-black/5" />
+            </div>
             <div className="flex-1 min-w-0">
               <h4 className="font-bold text-brand-primary-text truncate">{item.product.name}</h4>
               <p className="text-[10px] text-brand-muted">Qty: {item.quantity} • {item.selectedColor.name}</p>

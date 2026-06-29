@@ -416,6 +416,13 @@ export default function App() {
 
       await createRepairBooking(supabaseBooking);
 
+      // Trigger Email Stub
+      fetch('/api/repairs/email', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ booking: supabaseBooking })
+      }).catch(console.error);
+
       // Trigger POS Repair Sync async
       const syncSecret = import.meta.env.VITE_SYNC_SECRET || '';
       fetch('/api/sync/repairs', { 

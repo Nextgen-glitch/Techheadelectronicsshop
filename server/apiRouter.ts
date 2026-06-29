@@ -200,4 +200,17 @@ router.get('/test-phppos', async (req, res) => {
   }
 });
 
+router.post('/repairs/email', async (req, res) => {
+  try {
+    const { booking } = req.body;
+    // TODO: Implement email sending logic here (e.g., using SendGrid, Resend, or Nodemailer)
+    // Send email to admin (new booking) and confirmation email to customer
+    console.log('[API] Stub: would send email for repair booking', booking?.id);
+    
+    res.json({ success: true, message: 'Email stub called successfully' });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 export default router;

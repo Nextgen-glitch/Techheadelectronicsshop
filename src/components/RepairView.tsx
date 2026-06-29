@@ -3,7 +3,7 @@ import { Wrench, Check, ArrowRight, ShieldAlert } from 'lucide-react';
 import { RepairBooking } from '../types';
 
 interface RepairViewProps {
-  onAddBooking: (booking: RepairBooking) => void;
+  onAddBooking: (booking: RepairBooking) => Promise<void>;
   onNavigate: (view: string) => void;
 }
 
@@ -19,6 +19,7 @@ export default function RepairView({
   
   const [submitted, setSubmitted] = useState(false);
   const [validationError, setValidationError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -28,6 +29,7 @@ export default function RepairView({
     }
 
     setValidationError('');
+    setIsSubmitting(true);
     
     const ticketCode = `TH-REP-CASE-${Math.floor(1000 + Math.random() * 9000)}-${Math.random().toString(36).substring(3, 6).toUpperCase()}`;
 
@@ -48,8 +50,15 @@ export default function RepairView({
       description: issue.trim(),
     };
 
-    onAddBooking(bookingPayload);
-    setSubmitted(true);
+    try {
+      await onAddBooking(bookingPayload);
+      setSubmitted(true);
+    } catch (err: any) {
+      console.error(err);
+      setValidationError(err.message || 'Failed to submit repair request. Please try again.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   if (submitted) {
@@ -160,10 +169,11 @@ export default function RepairView({
         <div className="pt-4 flex justify-end">
           <button
             type="submit"
-            className="px-8 py-3.5 bg-brand-luxury text-white hover:bg-black/90 text-xs font-bold rounded-full uppercase tracking-wider transition-colors flex items-center gap-2 cursor-pointer shadow-md"
+            disabled={isSubmitting}
+            className={`px-8 py-3.5 bg-brand-luxury text-white hover:bg-black/90 text-xs font-bold rounded-full uppercase tracking-wider transition-colors flex items-center gap-2 cursor-pointer shadow-md ${isSubmitting ? 'opacity-70 pointer-events-none' : ''}`}
           >
-            Submit Repair Request
-            <ArrowRight className="w-4 h-4" />
+            {isSubmitting ? 'Submitting...' : 'Submit Repair Request'}
+            {!isSubmitting && <ArrowRight className="w-4 h-4" />}
           </button>
         </div>
       </form>

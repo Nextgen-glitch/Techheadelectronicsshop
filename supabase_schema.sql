@@ -67,6 +67,9 @@ CREATE TABLE IF NOT EXISTS public.repair_bookings (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     booking_number TEXT UNIQUE,
     customer_id UUID REFERENCES public.customers(id),
+    contact_name TEXT,
+    contact_email TEXT,
+    contact_phone TEXT,
     device_type TEXT,
     brand TEXT,
     model TEXT,
@@ -79,6 +82,11 @@ CREATE TABLE IF NOT EXISTS public.repair_bookings (
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
+
+-- Note: If updating an existing database, run:
+-- ALTER TABLE public.repair_bookings ADD COLUMN IF NOT EXISTS contact_name TEXT;
+-- ALTER TABLE public.repair_bookings ADD COLUMN IF NOT EXISTS contact_email TEXT;
+-- ALTER TABLE public.repair_bookings ADD COLUMN IF NOT EXISTS contact_phone TEXT;
 
 -- 5. Orders Table
 CREATE TABLE IF NOT EXISTS public.orders (

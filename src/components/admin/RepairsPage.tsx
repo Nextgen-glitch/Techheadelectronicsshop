@@ -5,12 +5,14 @@ import { toast } from 'sonner';
 import { Search, Eye, Plus, X, Upload as UploadIcon, FileText, Check, XCircle } from 'lucide-react';
 import { format } from 'date-fns';
 
-import { fetchRepairs } from '../../lib/dataService';
+import { fetchRepairs, updateRepairStatus } from '../../lib/dataService';
 
 export function RepairsPage({ onNavigate }: { onNavigate: (view: string) => void }) {
   const [repairs, setRepairs] = useState<RepairBooking[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
+  const [startDate, setStartDate] = useState('');
+  const [endDate, setEndDate] = useState('');
   const [selectedRepair, setSelectedRepair] = useState<RepairBooking | null>(null);
 
   useEffect(() => {
@@ -29,14 +31,7 @@ export function RepairsPage({ onNavigate }: { onNavigate: (view: string) => void
 
   const handleUpdateStatus = async (repairId: string, newStatus: string) => {
     try {
-      const { error } = await supabase
-        .from('repair_bookings')
-        .update({
-          status: newStatus
-        })
-        .eq('id', repairId);
-      
-      if (error) throw error;
+      await updateRepairStatus(repairId, newStatus);
       toast.success('Repair status updated');
       
       setRepairs(repairs.map(r => r.id === repairId ? { ...r, status: newStatus } : r));
@@ -45,12 +40,31 @@ export function RepairsPage({ onNavigate }: { onNavigate: (view: string) => void
     }
   };
 
-  const filteredRepairs = repairs.filter(r => 
-    r.id.toLowerCase().includes(search.toLowerCase()) || 
-    r.contactName?.toLowerCase().includes(search.toLowerCase()) ||
-    r.contactEmail?.toLowerCase().includes(search.toLowerCase()) ||
-    r.deviceType?.toLowerCase().includes(search.toLowerCase())
-  );
+  const filteredRepairs = repairs.filter(r => {
+    // 1. Search Query Filter
+    const matchesSearch = 
+      r.id.toLowerCase().includes(search.toLowerCase()) || 
+      (r.contactName || '').toLowerCase().includes(search.toLowerCase()) ||
+      (r.contactEmail || '').toLowerCase().includes(search.toLowerCase()) ||
+      (r.contactPhone || '').toLowerCase().includes(search.toLowerCase()) ||
+      (r.deviceType || '').toLowerCase().includes(search.toLowerCase()) ||
+      (r.issue || '').toLowerCase().includes(search.toLowerCase()) ||
+      (r.description || '').toLowerCase().includes(search.toLowerCase());
+
+    if (!matchesSearch) return false;
+
+    // 2. Date Range Filter
+    if (r.createdAt) {
+      const itemDateStr = r.createdAt.split('T')[0]; // "YYYY-MM-DD"
+      if (startDate && itemDateStr < startDate) return false;
+      if (endDate && itemDateStr > endDate) return false;
+    } else if (r.date) {
+      if (startDate && r.date < startDate) return false;
+      if (endDate && r.date > endDate) return false;
+    }
+
+    return true;
+  });
 
   const getStatusBadgeClass = (status: string) => {
     if (['Done', 'Completed'].includes(status)) return 'bg-admin-success-bg text-admin-success-text';
@@ -63,7 +77,7 @@ export function RepairsPage({ onNavigate }: { onNavigate: (view: string) => void
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
           <h1 className="text-xl font-medium text-admin-text hidden md:block">Repairs Management</h1>
           {pendingCount > 0 && (
@@ -72,17 +86,47 @@ export function RepairsPage({ onNavigate }: { onNavigate: (view: string) => void
             </span>
           )}
         </div>
-        <div className="flex gap-4 ml-auto">
-          <div className="relative">
+        <div className="flex flex-col sm:flex-row flex-wrap gap-3 items-stretch sm:items-center">
+          <div className="relative flex-1 sm:flex-initial">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-admin-muted" />
             <input 
               type="text" 
               placeholder="Search repairs..." 
               value={search}
               onChange={e => setSearch(e.target.value)}
-              className="pl-10 pr-4 py-2 bg-white border border-admin-border rounded-lg text-sm focus:outline-none focus:border-admin-primary focus:ring-1 focus:ring-admin-primary text-admin-text w-64"
+              className="pl-10 pr-4 py-2 bg-white border border-admin-border rounded-lg text-sm focus:outline-none focus:border-admin-primary focus:ring-1 focus:ring-admin-primary text-admin-text w-full sm:w-64"
             />
           </div>
+          
+          <div className="flex items-center gap-2 border border-admin-border bg-white rounded-lg px-3 py-1.5 text-sm text-admin-text">
+            <span className="text-xs font-medium text-admin-muted">From:</span>
+            <input 
+              type="date" 
+              value={startDate}
+              onChange={e => setStartDate(e.target.value)}
+              className="bg-transparent border-none outline-none text-xs text-admin-text cursor-pointer focus:ring-0 p-0"
+            />
+          </div>
+
+          <div className="flex items-center gap-2 border border-admin-border bg-white rounded-lg px-3 py-1.5 text-sm text-admin-text">
+            <span className="text-xs font-medium text-admin-muted">To:</span>
+            <input 
+              type="date" 
+              value={endDate}
+              onChange={e => setEndDate(e.target.value)}
+              className="bg-transparent border-none outline-none text-xs text-admin-text cursor-pointer focus:ring-0 p-0"
+            />
+          </div>
+
+          {(startDate || endDate) && (
+            <button 
+              onClick={() => { setStartDate(''); setEndDate(''); }}
+              className="px-3 py-2 bg-admin-danger-bg text-admin-danger hover:bg-admin-danger hover:text-white rounded-lg transition-colors text-xs font-medium cursor-pointer flex items-center gap-1"
+              title="Clear Date Filters"
+            >
+              <X className="w-3.5 h-3.5" /> Clear Filters
+            </button>
+          )}
         </div>
       </div>
 

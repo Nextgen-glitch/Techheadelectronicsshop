@@ -149,7 +149,42 @@ export async function fetchRepairs(forceRefresh = false): Promise<RepairBooking[
       }
       throw error;
     }
-    return data as any as RepairBooking[];
+    
+    return data.map((item: any) => {
+      let parsedNotes: any = {};
+      try {
+        if (item.notes && item.notes.startsWith('{')) {
+          parsedNotes = JSON.parse(item.notes);
+        } else if (item.notes) {
+          const nameMatch = item.notes.match(/Name:\s*(.*)/);
+          const emailMatch = item.notes.match(/Email:\s*(.*)/);
+          const phoneMatch = item.notes.match(/Phone:\s*(.*)/);
+          if (nameMatch) parsedNotes.contact_name = nameMatch[1].trim();
+          if (emailMatch) parsedNotes.contact_email = emailMatch[1].trim();
+          if (phoneMatch) parsedNotes.contact_phone = phoneMatch[1].trim();
+        }
+      } catch (e) {
+        // ignore
+      }
+
+      return {
+        id: item.booking_number || item.case_id || item.id,
+        deviceType: item.device_type,
+        brandModel: item.brand || item.model || item.brand_model,
+        issue: item.problem_description || item.issue,
+        serviceMode: parsedNotes.service_mode || item.service_mode,
+        date: parsedNotes.scheduled_date || item.scheduled_date || item.date,
+        time: parsedNotes.scheduled_time || item.scheduled_time || item.time,
+        contactName: parsedNotes.contact_name || item.contact_name,
+        contactEmail: parsedNotes.contact_email || item.contact_email,
+        contactPhone: parsedNotes.contact_phone || item.contact_phone,
+        notes: item.notes,
+        status: item.status,
+        priceQuote: item.estimated_cost || item.price_quote || 0,
+        createdAt: item.created_at,
+        description: item.problem_description || item.description
+      };
+    });
   });
 }
 
@@ -184,14 +219,33 @@ export async function createOrder(orderData: any, items: any[]) {
 }
 
 export async function createRepairBooking(bookingData: any) {
-  const { data, error } = await supabase
-    .from('repair_bookings')
-    .insert(bookingData)
-    .select()
-    .single();
+  const response = await fetch('/api/repairs', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ booking: bookingData })
+  });
 
-  if (error) throw error;
-  return data;
+  if (!response.ok) {
+    const errorData = await response.json();
+    throw new Error(errorData.error || 'Failed to create repair booking');
+  }
+
+  return await response.json();
+}
+
+export async function updateRepairStatus(repairId: string, newStatus: string) {
+  const response = await fetch(`/api/repairs/${repairId}/status`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ status: newStatus })
+  });
+
+  if (!response.ok) {
+    const errorData = await response.json();
+    throw new Error(errorData.error || 'Failed to update repair status');
+  }
+
+  return await response.json();
 }
 
 export function clearAllCaches() {

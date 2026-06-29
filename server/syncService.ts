@@ -452,70 +452,8 @@ export class SyncService {
   }
 
   async syncRepairs() {
-    const startedAt = new Date().toISOString();
-    let count = 0;
-    try {
-      // PHP POS repairs are usually in Work Orders
-      const url = this.baseUrl.endsWith('/') ? `${this.baseUrl}work_orders` : `${this.baseUrl}/work_orders`;
-      let hasMore = true;
-      let offset = 0;
-      const limit = 100;
-
-      while (hasMore) {
-        try {
-          const response = await this.makeRequest(url, { offset, limit });
-
-          const workOrders = Array.isArray(response.data) ? response.data : (response.data?.data || []);
-          if (workOrders.length === 0) break;
-
-          for (const wo of workOrders) {
-            try {
-              let customerId = null;
-              if (wo.customer_id) {
-                const { data: cust } = await supabase.from('customers').select('id').eq('php_pos_customer_id', String(wo.customer_id)).single();
-                customerId = cust?.id;
-              }
-
-              const repairData = {
-                booking_number: `WO-${wo.id}`,
-                customer_id: customerId,
-                device_type: wo.device_type || 'Device',
-                brand: wo.brand || '',
-                model: wo.model || '',
-                serial_number: wo.serial_number || '',
-                problem_description: wo.problem_description || '',
-                status: wo.status || 'pending',
-                estimated_cost: Number(wo.estimated_cost) || 0,
-                notes: wo.notes || '',
-                created_at: wo.created_at || new Date().toISOString(),
-                updated_at: new Date().toISOString()
-              };
-
-              await supabase.from('repair_bookings').upsert(repairData, { onConflict: 'booking_number' });
-              count++;
-            } catch (woErr) {
-              console.error(`Failed to sync work order ${wo.id}:`, woErr);
-            }
-          }
-
-          if (workOrders.length < limit) hasMore = false;
-          else offset += limit;
-        } catch (fetchErr: any) {
-          if (fetchErr.response?.status === 404) {
-            console.warn('Work Orders endpoint not found in PHP POS. Skipping repairs sync.');
-            hasMore = false;
-          } else {
-            throw fetchErr;
-          }
-        }
-      }
-
-      await this.logSync('repairs', 'success', count, undefined, startedAt);
-      return { status: 'success', count };
-    } catch (err: any) {
-      await this.logSync('repairs', 'failure', count, err.message, startedAt);
-      throw err;
-    }
+    // Repairs are stored directly in Supabase and do not sync with PHP POS.
+    return { status: 'success', count: 0 };
   }
 
   async syncInventory() {

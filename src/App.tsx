@@ -31,7 +31,7 @@ import AdminDashboard from './components/AdminDashboard';
 import CollectionDetailView from './components/CollectionDetailView';
 import SplashScreen from './components/SplashScreen';
 import ProductImage from './components/ProductImage';
-import { fetchProducts, fetchRepairs, fetchOrders, createOrder } from './lib/dataService';
+import { fetchProducts, fetchRepairs, fetchOrders, createOrder, createRepairBooking } from './lib/dataService';
 
 // Wrapper to handle direct navigation to product pages
 const ProductDetailWrapper = ({ products, selectedProduct, onNavigate, onAddToCart, onAddToWishlist, wishlistIds }: any) => {
@@ -393,9 +393,6 @@ export default function App() {
   };
 
   const handleAddBooking = async (booking: RepairBooking) => {
-    setBookings([booking, ...bookings]);
-    
-    // Save to Supabase for POS integration
     try {
       const supabaseBooking = {
         case_id: booking.id,
@@ -415,6 +412,9 @@ export default function App() {
       };
 
       await createRepairBooking(supabaseBooking);
+      
+      // Update local state only after successful save
+      setBookings([booking, ...bookings]);
 
       // Trigger Email Stub
       fetch('/api/repairs/email', {
@@ -423,14 +423,9 @@ export default function App() {
         body: JSON.stringify({ booking: supabaseBooking })
       }).catch(console.error);
 
-      // Trigger POS Repair Sync async
-      const syncSecret = import.meta.env.VITE_SYNC_SECRET || '';
-      fetch('/api/sync/repairs', { 
-        method: 'POST',
-        headers: { 'x-sync-secret': syncSecret }
-      }).catch(console.error);
     } catch (err) {
       console.error('Failed to save repair booking to Supabase', err);
+      throw err;
     }
   };
 

@@ -2,8 +2,13 @@ import express from 'express';
 import { SyncService } from './syncService.js';
 import axios from 'axios';
 import dotenv from 'dotenv';
+import { createClient } from '@supabase/supabase-js';
 
 dotenv.config();
+
+const supabaseUrl = process.env.VITE_SUPABASE_URL || '';
+const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.VITE_SUPABASE_ANON_KEY || '';
+const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
 const router = express.Router();
 const syncService = new SyncService();
@@ -197,6 +202,88 @@ router.get('/test-phppos', async (req, res) => {
     });
 
     res.status(err.response?.status || 500).json(diagnostics);
+  }
+});
+
+router.post('/repairs', async (req, res) => {
+  try {
+    const { booking } = req.body;
+    
+    if (!booking) {
+      return res.status(400).json({ error: 'Missing booking data' });
+    }
+
+    const dbPayload = {
+      booking_number: booking.case_id || booking.id,
+      contact_name: booking.contact_name || '',
+      contact_email: booking.contact_email || '',
+      contact_phone: booking.contact_phone || '',
+      device_type: booking.device_type || 'Unknown',
+      brand: booking.brand_model || '',
+      model: booking.brand_model || '',
+      problem_description: booking.issue || '',
+      status: booking.status || 'Pending',
+      notes: `Name: ${booking.contact_name || ''}\nEmail: ${booking.contact_email || ''}\nPhone: ${booking.contact_phone || ''}\nService Mode: ${booking.service_mode || ''}\nScheduled: ${booking.scheduled_date || ''} ${booking.scheduled_time || ''}`.trim()
+    };
+
+    let { data, error } = await supabase
+      .from('repair_bookings')
+      .insert(dbPayload)
+      .select()
+      .single();
+
+    // Fallback if schema hasn't been updated yet (columns missing)
+    if (error && error.code === 'PGRST204') {
+      const fallbackPayload = { ...dbPayload };
+      delete (fallbackPayload as any).contact_name;
+      delete (fallbackPayload as any).contact_email;
+      delete (fallbackPayload as any).contact_phone;
+      
+      const fallbackResult = await supabase
+        .from('repair_bookings')
+        .insert(fallbackPayload)
+        .select()
+        .single();
+        
+      data = fallbackResult.data;
+      error = fallbackResult.error;
+    }
+
+    if (error) {
+      console.error('[API] Error saving repair booking:', error);
+      return res.status(500).json({ error: error.message });
+    }
+
+    res.json(data);
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+router.patch('/repairs/:id/status', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { status } = req.body;
+    
+    if (!status) {
+      return res.status(400).json({ error: 'Missing status' });
+    }
+
+    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+    
+    const { error } = await supabase
+      .from('repair_bookings')
+      .update({ status })
+      .eq(isUuid ? 'id' : 'booking_number', id);
+
+    if (error) {
+      console.error('[API] Error updating repair status:', error);
+      return res.status(500).json({ error: error.message });
+    }
+
+    res.json({ success: true });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
   }
 });
 

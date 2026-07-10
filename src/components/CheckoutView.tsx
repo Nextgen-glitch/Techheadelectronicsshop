@@ -281,7 +281,7 @@ export default function CheckoutView({
 
             <button 
               type="submit"
-              className="w-full py-4 bg-brand-luxury hover:bg-black/90 text-white text-xs font-bold rounded-full active:scale-95 transition-transform flex items-center justify-center gap-1 cursor-pointer"
+              className="w-full py-4 bg-brand-luxury hover:bg-black/95 text-white text-xs font-bold rounded-full active:scale-95 transition-all duration-200 hover:shadow-lg flex items-center justify-center gap-1 cursor-pointer"
             >
               Continue to Shipping
               <ArrowRight className="w-4 h-4 text-white" />
@@ -380,14 +380,14 @@ export default function CheckoutView({
               <button 
                 type="button" 
                 onClick={() => setStep(1)}
-                className="flex-1 py-4 border border-black/10 text-brand-primary-text text-xs font-bold rounded-full text-center active:scale-95 transition-all"
+                className="flex-1 py-4 border border-black/10 text-brand-primary-text hover:bg-neutral-100 text-xs font-bold rounded-full text-center active:scale-95 transition-all duration-200"
               >
                 Back
               </button>
               
               <button 
                 type="submit"
-                className="flex-[2] py-4 bg-brand-luxury text-white hover:bg-black/90 text-xs font-bold rounded-full active:scale-95 transition-all text-center flex items-center justify-center gap-1 cursor-pointer"
+                className="flex-[2] py-4 bg-brand-luxury text-white hover:bg-black/95 text-xs font-bold rounded-full active:scale-95 transition-all duration-200 hover:shadow-lg text-center flex items-center justify-center gap-1 cursor-pointer"
               >
                 Continue to Payment
                 <ArrowRight className="w-4 h-4 text-white" />
@@ -479,7 +479,7 @@ export default function CheckoutView({
               <button 
                 type="button" 
                 onClick={() => setStep(2)}
-                className="flex-1 py-4 border border-black/10 text-brand-primary-text text-xs font-bold rounded-full text-center active:scale-95 transition-all"
+                className="flex-1 py-4 border border-black/10 text-brand-primary-text hover:bg-neutral-100 text-xs font-bold rounded-full text-center active:scale-95 transition-all duration-200"
               >
                 Back
               </button>
@@ -488,7 +488,7 @@ export default function CheckoutView({
                 type="submit"
                 id="checkout-payment-btn"
                 disabled={submitting}
-                className="flex-[2] py-4 bg-brand-success text-brand-primary-text hover:bg-emerald-400 disabled:opacity-50 text-xs font-extrabold rounded-full active:scale-95 transition-all text-center flex items-center justify-center gap-1.5 cursor-pointer shadow-heavy"
+                className="flex-[2] py-4 bg-brand-success text-brand-primary-text hover:bg-emerald-400 disabled:opacity-50 text-xs font-extrabold rounded-full active:scale-95 transition-all duration-200 hover:shadow-lg text-center flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <Lock className="w-3.5 h-3.5 text-brand-primary-text" />
                 {submitting ? 'Processing...' : `Pay Now — $${calculations.total}`}

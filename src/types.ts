@@ -203,22 +203,44 @@ export interface RepairBooking {
   priority?: string;
 }
 
+export interface Customer {
+  id?: string;
+  first_name: string;
+  last_name: string;
+  email: string;
+  phone: string;
+  address: string;
+  city: string;
+  postal_code?: string;
+  country: string;
+  created_at?: string;
+}
+
+export interface OrderItem {
+  id?: string;
+  order_id: string;
+  product_id: string;
+  name: string;
+  price: number;
+  quantity: number;
+  color?: string | null;
+  storage?: string | null;
+  created_at?: string;
+}
+
 export interface Order {
-  id: string;
-  date: string;
-  createdAt?: string;
-  customerId?: string;
+  id?: string;
+  customer_id: string;
+  status: 'Pending' | 'Preparing' | 'Ready for Pickup' | 'Completed' | 'Cancelled';
+  payment_status: 'Payment Pending' | 'Paid';
+  fulfillment_status: 'Pending' | 'Ready' | 'Fulfilled';
+  subtotal: number;
+  tax: number;
+  discount: number;
   total: number;
-  subtotal?: number;
-  shipping?: number;
-  tax?: number;
-  items: any[];
-  shippingDetails: any;
-  shippingAddress?: any;
-  paymentMethod: string;
-  status: string;
-  trackingNumber: string;
-  estimatedDelivery: string;
+  payment_method: string;
+  shipping_address: string;
+  created_at?: string;
 }
 
 export interface TechInsight {

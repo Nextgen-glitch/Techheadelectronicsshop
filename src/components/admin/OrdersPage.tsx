@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { supabase } from '../../supabaseClient';
 import { Order } from '../../types';
 import { toast } from 'sonner';
-import { Search, Eye, X } from 'lucide-react';
+import { Search, Eye, X, Trash2 } from 'lucide-react';
 import { format } from 'date-fns';
 import { fetchOrders } from '../../lib/dataService';
 
@@ -104,6 +104,19 @@ export function OrdersPage({ onNavigate }: { onNavigate: (view: string) => void 
     }
   };
 
+  const handleDeleteOrder = async (orderId: string) => {
+    if (!confirm('Are you sure you want to delete this order? This cannot be undone.')) return;
+    try {
+      await supabase.from('order_items').delete().eq('order_id', orderId);
+      const { error } = await supabase.from('orders').delete().eq('id', orderId);
+      if (error) throw error;
+      setOrders(prev => prev.filter(o => o.id !== orderId));
+      toast.success('Order deleted');
+    } catch (error: any) {
+      toast.error('Failed to delete order: ' + error.message);
+    }
+  };
+
   const filteredOrders = orders.filter(o => 
     o.id.toLowerCase().includes(search.toLowerCase()) || 
     (o.order_number && o.order_number.toLowerCase().includes(search.toLowerCase())) ||
@@ -188,9 +201,12 @@ export function OrdersPage({ onNavigate }: { onNavigate: (view: string) => void 
                       <option value="cancelled">Cancelled</option>
                     </select>
                   </td>
-                  <td className="px-6 py-4 text-right">
+                  <td className="px-6 py-4 text-right flex justify-end gap-2">
                     <button onClick={() => setSelectedOrder(order)} className="p-2 hover:bg-admin-bg rounded-lg text-admin-muted hover:text-admin-primary transition-colors inline-block cursor-pointer">
                       <Eye className="w-4 h-4" />
+                    </button>
+                    <button onClick={() => handleDeleteOrder(order.id)} className="w-9 h-9 flex items-center justify-center hover:bg-admin-bg rounded-lg text-admin-muted hover:text-admin-danger transition-colors cursor-pointer">
+                      <Trash2 className="w-4 h-4" />
                     </button>
                   </td>
                 </tr>

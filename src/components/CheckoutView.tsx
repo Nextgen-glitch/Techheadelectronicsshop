@@ -114,7 +114,8 @@ export default function CheckoutView({
 
     try {
       // Generate unique beautiful order fields
-      const uniqueReceiptCode = `ORD-${Math.floor(100000 + Math.random() * 900000)}`;
+      const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+      const uniqueReceiptCode = `THE-${dateStr}-${Math.floor(1000 + Math.random() * 9000)}`;
       const trackingNumber = `TH-TRACK-${Math.floor(500000 + Math.random() * 400000)}`;
       const estimatedDelivery = new Date(Date.now() + 5 * 24 * 60 * 60 * 1000).toISOString();
 

@@ -86,7 +86,7 @@ export default function OrderTrackingView({
       const refInput = refNum.trim().toUpperCase();
       const emailInput = emailStr.trim().toLowerCase();
 
-      if (refInput.startsWith('ORD')) {
+      if (refInput.startsWith('THE') || refInput.startsWith('ORD')) {
         const { data: orders } = await supabase
           .from('orders')
           .select('*, order_items(*)')
@@ -135,7 +135,7 @@ export default function OrderTrackingView({
       let orderFound = null;
       let repairFound = null;
 
-      if (refInput.startsWith('ORD')) {
+      if (refInput.startsWith('THE') || refInput.startsWith('ORD')) {
         // Query orders and nested items
         const { data: orders, error } = await supabase
           .from('orders')

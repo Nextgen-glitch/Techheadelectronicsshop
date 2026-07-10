@@ -368,7 +368,7 @@ export default function CartView({
               {/* Secure Checkout Proceed Button */}
               <button
                 id="cart-checkout-proceed-btn"
-                onClick={() => onNavigate('checkout')}
+                onClick={() => onNavigate('order-information')}
                 className="w-full py-4 bg-brand-luxury text-white hover:bg-black/90 text-xs font-extrabold rounded-full active:scale-95 transition-all text-center flex items-center justify-center gap-2 shadow-heavy cursor-pointer"
               >
                 Checkout

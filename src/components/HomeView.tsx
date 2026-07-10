@@ -735,9 +735,14 @@ export default function HomeView({
           {/* Brand Col */}
           <div className="lg:col-span-2 space-y-6">
             <div className="space-y-3">
-              <span className="font-display font-extrabold text-2xl tracking-normal text-brand-luxury">
-                TechHead<span className="text-brand-accent">.</span>
-              </span>
+              <div 
+                className="inline-block cursor-pointer"
+                onDoubleClick={() => onNavigate('admin')}
+              >
+                <span className="font-display font-extrabold text-2xl tracking-normal text-brand-luxury">
+                  TechHead<span className="text-brand-accent">.</span>
+                </span>
+              </div>
               <p className="text-xs text-brand-secondary-text leading-relaxed max-w-sm">
                 High-quality phones, laptops, quiet headphones, and useful accessories from a store you can trust. Serving you since 2018.
               </p>
@@ -801,7 +806,6 @@ export default function HomeView({
               <li><button onClick={() => onNavigate('tracking')} className="hover:text-brand-electric">Track Your Order</button></li>
               <li><button onClick={() => onNavigate('support')} className="hover:text-brand-electric">Contact Us</button></li>
               <li><button onClick={() => onNavigate('support')} className="hover:text-brand-electric">About Us</button></li>
-              <li><button onClick={() => onNavigate('admin')} className="hover:text-brand-electric text-stone-900 font-bold">Store Manager</button></li>
             </ul>
           </div>
 

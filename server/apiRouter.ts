@@ -3,8 +3,18 @@ import { SyncService } from './syncService.js';
 import axios from 'axios';
 import dotenv from 'dotenv';
 import { createClient } from '@supabase/supabase-js';
+import nodemailer from 'nodemailer';
 
 dotenv.config();
+
+const transporter = nodemailer.createTransport({
+  host: process.env.SMTP_HOST,
+  port: parseInt(process.env.SMTP_PORT || '587'),
+  auth: {
+    user: process.env.SMTP_USER,
+    pass: process.env.SMTP_PASS,
+  },
+});
 
 const supabaseUrl = process.env.VITE_SUPABASE_URL || '';
 const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.VITE_SUPABASE_ANON_KEY || '';
@@ -399,6 +409,140 @@ router.post('/repairs/email', async (req, res) => {
 });
 
 // --- Orders API ---
+router.post('/send-order-emails', async (req, res) => {
+  try {
+    const { orderId } = req.body;
+    
+    // Fetch full order data
+    const { data: order, error } = await supabase
+        .from('orders')
+        .select(`
+            *,
+            customer:customers(*),
+            items:order_items(*)
+        `)
+        .eq('id', orderId)
+        .single();
+
+    if (error || !order) {
+        throw new Error('Order not found');
+    }
+
+    const customer = order.customer;
+    const items = order.items;
+
+    const emailStyle = `
+        <style>
+            body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background-color: #f4f4f4; padding: 20px; }
+            .container { max-width: 600px; margin: 0 auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+            .header { text-align: center; margin-bottom: 30px; border-bottom: 2px solid #1687C7; padding-bottom: 20px; }
+            .card { background: #f9f9f9; padding: 20px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #eee; }
+            .button { background-color: #1687C7; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; display: inline-block; font-weight: bold; margin: 5px; }
+            .table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+            .table th, .table td { border-bottom: 1px solid #ddd; padding: 12px; text-align: left; }
+            .summary { text-align: right; margin-top: 20px; padding-top: 10px; border-top: 2px solid #1687C7; }
+        </style>
+    `;
+
+    const productTable = `
+        <table class="table">
+            <thead><tr><th>Product</th><th>Color</th><th>Storage</th><th>Qty</th><th>Price</th><th>Subtotal</th></tr></thead>
+            <tbody>
+                ${items.map((item: any) => `
+                    <tr>
+                        <td>${item.name}</td>
+                        <td>${item.color || 'N/A'}</td>
+                        <td>${item.storage || 'N/A'}</td>
+                        <td>${item.quantity}</td>
+                        <td>$${item.price.toFixed(2)}</td>
+                        <td>$${(item.price * item.quantity).toFixed(2)}</td>
+                    </tr>
+                `).join('')}
+            </tbody>
+        </table>
+    `;
+
+    const summarySection = `
+        <div class="summary">
+            <p>Subtotal: $${order.subtotal.toFixed(2)}</p>
+            <p>Tax: $${order.tax.toFixed(2)}</p>
+            <p>Discount: $${order.discount.toFixed(2)}</p>
+            <h2>Grand Total: $${order.total.toFixed(2)}</h2>
+        </div>
+    `;
+
+    const commonFooter = `
+        <div style="margin-top: 40px; font-size: 12px; color: #888; text-align: center;">
+            <p>TechHead Electronics</p>
+            <p>Thank you for choosing TechHead Electronics.</p>
+        </div>
+    `;
+
+    const adminEmailHtml = `
+    <!DOCTYPE html><html><head>${emailStyle}</head><body>
+        <div class="container">
+            <div class="header">
+                <h1>🛒 New Order Received</h1>
+                <p>Order: <strong>${order.id}</strong></p>
+                <p>Date: ${new Date(order.created_at).toLocaleString()}</p>
+                <p>Status: ${order.status} | Payment: ${order.payment_status}</p>
+            </div>
+            <div class="card">
+                <h3>Customer Information</h3>
+                <p><strong>Name:</strong> ${customer.first_name} ${customer.last_name}</p>
+                <p><strong>Email:</strong> ${customer.email}</p>
+                <p><strong>Phone:</strong> ${customer.phone}</p>
+                <p><strong>Address:</strong> ${order.shipping_address}</p>
+            </div>
+            <h3>Ordered Products</h3>${productTable}${summarySection}
+            <div style="margin-top: 30px; text-align: center;">
+                <a href="tel:${customer.phone}" class="button">📞 Call Customer</a>
+                <a href="mailto:${customer.email}?subject=Regarding your TechHead Electronics Order ${order.id}" class="button" style="background-color: #666;">✉ Email Customer</a>
+            </div>
+            <div style="margin-top: 20px; text-align: center;">
+                <a href="https://ais-dev-dubszywws6eexzc6p7owsv-420331320512.europe-west3.run.app/orders/${order.id}" class="button" style="background-color: #333;">View Order</a>
+                <a href="https://ais-dev-dubszywws6eexzc6p7owsv-420331320512.europe-west3.run.app/admin" class="button" style="background-color: #333;">Manage Order</a>
+            </div>
+            ${commonFooter}
+        </div>
+    </body></html>`;
+
+    const customerEmailHtml = `
+    <!DOCTYPE html><html><head>${emailStyle}</head><body>
+        <div class="container">
+            <div class="header"><h1>Thank you for your order!</h1><p>Order: <strong>${order.id}</strong></p></div>
+            <p>Hello ${customer.first_name},</p>
+            <p>We've received your order and are preparing it for pickup.</p>
+            <h3>Order Details</h3>${productTable}${summarySection}
+            <p><strong>Shipping Address:</strong> ${order.shipping_address}</p>
+            <p>We will contact you shortly.</p>
+            ${commonFooter}
+        </div>
+    </body></html>`;
+    
+    // Customer email
+    await transporter.sendMail({
+      from: '"TechHead Electronics" <orders@techhead.com>',
+      to: customer.email,
+      subject: 'TechHead Electronics - Order Received',
+      html: customerEmailHtml
+    });
+    
+    // Admin email
+    await transporter.sendMail({
+      from: '"TechHead Orders" <orders@techhead.com>',
+      to: 'techheadelectronics15@gmail.com',
+      subject: `New Customer Order Received - ${order.id}`,
+      html: adminEmailHtml
+    });
+    
+    res.json({ success: true });
+  } catch (err: any) {
+    console.error('[API] Error sending emails:', err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
 router.post('/orders', async (req, res) => {
   try {
     const { order } = req.body;

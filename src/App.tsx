@@ -26,8 +26,11 @@ import CheckoutView from './components/CheckoutView';
 import RepairView from './components/RepairView';
 import AccountView from './components/AccountView';
 import OrderTrackingView from './components/OrderTrackingView';
+import AuthView from './components/AuthView';
+import { ProtectedRoute } from './components/ProtectedRoute';
 import ContactView from './components/ContactView';
 import AdminDashboard from './components/AdminDashboard';
+import { OrderInformationPage } from './components/OrderInformationPage';
 import CollectionDetailView from './components/CollectionDetailView';
 import SplashScreen from './components/SplashScreen';
 import ProductImage from './components/ProductImage';
@@ -496,6 +499,10 @@ export default function App() {
     return cart.reduce((acc, item) => acc + (item.product.price * item.quantity), 0);
   }, [cart]);
 
+  const cartTotal = useMemo(() => {
+    return cartSubtotal;
+  }, [cartSubtotal]);
+
   const wishlistIds = useMemo(() => {
     return wishlist.map(p => p.id);
   }, [wishlist]);
@@ -711,13 +718,26 @@ export default function App() {
               onAddToCart={handleAddToCart}
             />
           } />
+          <Route path="/auth" element={<AuthView />} />
+          <Route path="/order-information" element={
+            <ProtectedRoute>
+              <OrderInformationPage 
+                cart={cart}
+                subtotal={cartSubtotal}
+                total={cartTotal}
+                onClearCart={() => setCart([])}
+              />
+            </ProtectedRoute>
+          } />
           <Route path="/checkout" element={
-            <CheckoutView 
-              cartItems={cart}
-              onClearCart={() => setCart([])}
-              onNavigate={handleNavigate}
-              onCompleteCheckout={handleCompleteCheckout}
-            />
+            <ProtectedRoute>
+              <CheckoutView 
+                cartItems={cart}
+                onClearCart={() => setCart([])}
+                onNavigate={handleNavigate}
+                onCompleteCheckout={handleCompleteCheckout}
+              />
+            </ProtectedRoute>
           } />
           <Route path="/repairs" element={
             <RepairView 

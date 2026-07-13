@@ -242,6 +242,7 @@ export default function HomeView({
         products={products} 
         syncStatus={syncStatus}
         onNavigate={onNavigate} 
+        onAddToCart={onAddToCart}
       />
 
       {/* 6. DEAL / TRADE-IN BANNER (High-Contrast Full-Width) */}

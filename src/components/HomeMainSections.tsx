@@ -12,6 +12,7 @@ interface SectionProps {
   products: Product[];
   syncStatus?: any;
   onNavigate: (view: string, targetProduct?: Product) => void;
+  onAddToCart: (product: Product, quantity?: number) => void;
 }
 
 const CategoryIconMap: Record<string, any> = {
@@ -23,7 +24,7 @@ const CategoryIconMap: Record<string, any> = {
   'Smart Devices': Watch,
 };
 
-const ProductCard = ({ product, onNavigate, badge }: { product: Product, onNavigate: any, badge?: { text: string, color: string } }) => {
+const ProductCard = ({ product, onNavigate, onAddToCart, badge }: { product: Product, onNavigate: any, onAddToCart: (product: Product, quantity?: number) => void, badge?: { text: string, color: string } }) => {
   const price = product.salePrice || product.price;
   
   return (
@@ -51,17 +52,24 @@ const ProductCard = ({ product, onNavigate, badge }: { product: Product, onNavig
         <p className="text-sm font-bold text-[#266C86]">
           ${price}
         </p>
+        <button 
+          onClick={(e) => { e.stopPropagation(); onAddToCart(product); }}
+          className="mt-2 w-full py-2 bg-brand-luxury text-white text-[10px] font-bold rounded-full hover:bg-black transition-colors"
+        >
+          Add to Cart
+        </button>
       </div>
     </div>
   );
 };
 
-const CarouselSection = ({ title, subtitle, icon: Icon, items, onNavigate, badge, syncStatus }: { 
+const CarouselSection = ({ title, subtitle, icon: Icon, items, onNavigate, onAddToCart, badge, syncStatus }: { 
   title: string, 
   subtitle: string, 
   icon?: any, 
   items: Product[], 
   onNavigate: any,
+  onAddToCart: (product: Product, quantity?: number) => void,
   badge?: { text: string, color: string },
   syncStatus?: any
 }) => {
@@ -139,7 +147,7 @@ const CarouselSection = ({ title, subtitle, icon: Icon, items, onNavigate, badge
         >
           {items.map((product) => (
             <div key={product.id} className="snap-start">
-              <ProductCard product={product} onNavigate={onNavigate} badge={badge} />
+              <ProductCard product={product} onNavigate={onNavigate} onAddToCart={onAddToCart} badge={badge} />
             </div>
           ))}
         </div>
@@ -203,7 +211,7 @@ const CategoryTile = ({ cat, onNavigate }: { cat: any, onNavigate: any }) => {
   );
 };
 
-export const HomeMainSections = ({ products, syncStatus, onNavigate }: SectionProps) => {
+export const HomeMainSections = ({ products, syncStatus, onNavigate, onAddToCart }: SectionProps) => {
   // Section 1: Newest Arrivals
   const newestArrivals = useMemo(() => {
     return [...products]
@@ -251,6 +259,7 @@ export const HomeMainSections = ({ products, syncStatus, onNavigate }: SectionPr
           subtitle="Just added to the store"
           items={newestArrivals}
           onNavigate={onNavigate}
+          onAddToCart={onAddToCart}
           badge={{ text: 'New', color: 'bg-[#10B981]' }}
           syncStatus={syncStatus}
         />
@@ -287,6 +296,7 @@ export const HomeMainSections = ({ products, syncStatus, onNavigate }: SectionPr
         icon={Flame}
         items={bestSellers}
         onNavigate={onNavigate}
+        onAddToCart={onAddToCart}
         badge={{ text: 'Popular', color: 'bg-[#F59E0B]' }}
         syncStatus={syncStatus}
       />
